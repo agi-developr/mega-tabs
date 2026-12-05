@@ -4,9 +4,10 @@
 // zur Laufzeit auf, in selten genommenen Zweigen womöglich nie (#195).
 //
 // Die Skripte der Erweiterung teilen sich je Umgebung einen globalen Gültigkeitsbereich: der
-// Service Worker alles, was background.js per importScripts lädt, jede Seite ihre
-// <script>-Tags. Geprüft wird deshalb jede Umgebung als Ganzes, ihre Skripte in der Reihenfolge
-// des Ladens zusammengefügt. Ein Fehler erscheint bei der letzten Datei der Umgebung
+// Service Worker alles, was background.js per importScripts lädt (und was ein so geladenes
+// Skript selbst nachlädt, etwa edge.js aus megatabs.js), jede Seite ihre <script>-Tags. Geprüft
+// wird deshalb jede Umgebung als Ganzes, ihre Skripte in der Reihenfolge des Ladens
+// zusammengefügt. Ein Fehler erscheint bei der letzten Datei der Umgebung
 // (background.js, popup.js, …); steht er in einer anderen, nennt die Meldung sie vorn.
 
 const fs = require('node:fs');
@@ -16,11 +17,20 @@ const EXT = path.join(__dirname, 'extension');
 
 // Was eine Umgebung über die Sprache hinaus bereitstellt und die Skripte benutzen. Meldet
 // die Prüfung einen Namen, den es dort wirklich gibt, gehört er hierher.
-const common = ['chrome', 'console', 'fetch', 'history', 'setTimeout', 'clearTimeout', 'URL', 'URLSearchParams', 'setInterval', 'clearInterval', 'Blob', 'TextEncoder', 'btoa', 'crypto', 'navigator', 'OffscreenCanvas'];
+const common = ['chrome', 'console', 'fetch', 'history', 'setTimeout', 'clearTimeout', 'URL', 'URLSearchParams', 'setInterval', 'clearInterval', 'Blob', 'TextEncoder', 'TextDecoder', 'btoa', 'atob', 'crypto', 'navigator', 'OffscreenCanvas'];
 const ENV = {
   worker: [...common, 'importScripts'],
   page: [...common, 'document', 'window', 'location', 'CSS', 'sessionStorage', 'marked', 'DOMPurify', 'OverType', 'globalThis'],
+  // edge-content.js läuft als Content Script in der Seite, in deren eigener Welt (window und document der Seite)
+  content: [...common, 'document', 'window', 'location'],
   kwin: ['workspace', 'readConfig'],
+};
+// Was nur eine bestimmte Seite braucht, weil ihre Skripte es setzen oder benutzen (Seite → Namen)
+const PAGE_EXTRA = {
+  // storage.js setzt MegatabsStorage auf globalThis; das module-Feld prüft es mit typeof selbst
+  'board.html': ['module', 'MegatabsStorage', 'NodeFilter', 'Range', 'Highlight'],
+  // bubble-boot.js (MT-Join) answers the bubble's fetch calls in the page and loads bubble/app.js (built, git-ignored)
+  'bubble.html': ['Response', 'Request', 'addEventListener', 'dispatchEvent', 'Event'],
 };
 // Namen, die eine geteilte Datei benutzt, die es aber nicht in jeder Umgebung gibt, in der
 // sie geladen wird: Umgebung → Datei → Namen
@@ -31,16 +41,27 @@ const ALLOW = {
 
 const read = (f) => fs.readFileSync(f, 'utf8');
 
-// Umgebungen: letzte Datei → { env, Dateien in Ladereihenfolge }
+// Die Skripte, die eine Datei per importScripts lädt, in Ladereihenfolge, und was die wiederum
+// lädt: megatabs.js lädt edge.js (sein importScripts steht am Ende der Datei), also gehört edge.js
+// in den Service Worker und wird mit ihm geprüft.
+const loaded = (file) => [...read(file).matchAll(/importScripts\(([^)]*)\)/g)].flatMap((m) =>
+  [...m[1].matchAll(/'([^']+)'/g)].flatMap((n) => {
+    const f = path.join(EXT, n[1]);
+    return [f, ...loaded(f)];
+  }));
+
+// Umgebungen: letzte Datei → { env, Dateien in Ladereihenfolge, zusätzliche Namen }
 const contexts = new Map();
 {
   const bg = path.join(EXT, 'background.js');
-  const imported = [...read(bg).match(/importScripts\(([^)]*)\)/)[1].matchAll(/'([^']+)'/g)].map((m) => path.join(EXT, m[1]));
-  contexts.set(bg, { env: 'worker', files: [...imported, bg] });
+  contexts.set(bg, { env: 'worker', files: [...loaded(bg), bg] });
   for (const html of fs.readdirSync(EXT).filter((f) => f.endsWith('.html'))) {
     const files = [...read(path.join(EXT, html)).matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((m) => path.join(EXT, m[1])).filter((f) => !f.includes(path.sep + 'vendor' + path.sep));
-    if (files.length) contexts.set(files.at(-1), { env: 'page', files });
+    if (files.length) contexts.set(files.at(-1), { env: 'page', files, extra: PAGE_EXTRA[html] ?? [] });
   }
+  // edge-content.js ist kein Skript einer Seite: Chrome registriert es als Content Script (edge.js)
+  const content = path.join(EXT, 'edge-content.js');
+  contexts.set(content, { env: 'content', files: [content] });
 }
 // Jede Datei, die zu einer Umgebung gehört (und dort mitgeprüft wird)
 const member = new Set([...contexts.values()].flatMap((c) => c.files));
@@ -86,13 +107,13 @@ const processor = {
 
 const globals = (names) => Object.fromEntries(names.map((n) => [n, 'readonly']));
 const rules = { 'no-undef': 'error' };
-const options = (env) => ({ languageOptions: { ecmaVersion: 'latest', sourceType: 'script', globals: globals(ENV[env]) }, rules });
+const options = (env, extra = []) => ({ languageOptions: { ecmaVersion: 'latest', sourceType: 'script', globals: globals([...ENV[env], ...extra]) }, rules });
 const rel = (f) => path.relative(__dirname, f);
 
 module.exports = [
-  { files: ['extension/**/*.js'], ignores: ['extension/**/*.js/*', 'extension/vendor/**'], processor },
+  { files: ['extension/**/*.js'], ignores: ['extension/**/*.js/*', 'extension/vendor/**', 'extension/bubble/**'], processor },
   // Für den zusammengefügten Block und die letzte Datei selbst: Ist der Block gleich der Datei
   // (eine Umgebung aus nur einem Skript), prüft ESLint ihn mit deren Konfiguration
-  ...[...contexts].map(([entry, { env }]) => ({ files: [rel(entry), `${rel(entry)}/*`], ...options(env) })),
+  ...[...contexts].map(([entry, { env, extra }]) => ({ files: [rel(entry), `${rel(entry)}/*`], ...options(env, extra) })),
   { files: ['kwin/**/*.js'], ...options('kwin') },
 ];

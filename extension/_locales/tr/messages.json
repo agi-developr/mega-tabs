@@ -3,10 +3,10 @@
     "message": "tr"
   },
   "extName": {
-    "message": "Mega Tabs: alanlar, notlar ve tuval"
+    "message": "Mega Tabs: sekmeleri geri yükle ve alanlar"
   },
   "extDescription": {
-    "message": "Sekme setlerini projeye göre yeniden yüklemeden değiştirin. Yanda yapay zekânın da düzenleyebildiği notlar ve tuval. Ücretsiz."
+    "message": "Kapattığınız sekmeleri alan alan geri yükleyin. Yeniden yüklemeden set değiştirin. Hesap yok, alan sınırı yok. Ücretsiz."
   },
   "cmdOpen": {
     "message": "Çalışma alanı listesini aç"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Tüm alanlar"
   },
-  "switchSpace": {
-    "message": "Alan değiştir"
-  },
   "board": {
     "message": "Pano"
   },
@@ -249,10 +246,10 @@
     "message": "Kenarda belirme"
   },
   "edgeToggle": {
-    "message": "İşaretçi ekran kenarında durunca mini bir geçiş paneli göster"
+    "message": "Ekran kenarında, her alan için bir kare olacak şekilde renkli karelerden oluşan bir şerit göster"
   },
   "edgeHelp": {
-    "message": "İşaretçiyi kenarda bir an sabit tutun, mega sekmeleriniz sayfanın üzerinde belirir. Chrome, web sayfalarında çalışma izni için bir kez sorar. Panel sayfalardan hiçbir şey okumaz ve hiçbir yere bir şey göndermez. Yeni sekme sayfasında ve chrome:// sayfalarında görünmez."
+    "message": "Her alan için bir kare olacak şekilde renkli karelerden oluşan sakin bir şerit, web sayfalarının kenarında durur. Adları görmek için üzerine gelin, o alanın son mega sekmesini göstermek için bir kareye tıklayın. İlk kare önceki mega sekmeye döner. Chrome web sayfalarında çalışma izni için bir kez sorar. Şerit sayfalardan hiçbir şey okumaz ve hiçbir yere bir şey göndermez. Yeni sekme sayfasında ve chrome:// sayfalarında görünmez."
   },
   "side": {
     "message": "Taraf"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Bu dosyaya yaz (E)"
   },
-  "openCursor": {
-    "message": "Cursor'da aç"
+  "openFile": {
+    "message": "Aç"
   },
-  "openCursorTitle": {
-    "message": "Bu dosyayı Cursor'da aç"
+  "openFileTitle": {
+    "message": "Bu dosyayı varsayılan uygulamada aç"
+  },
+  "openFailed": {
+    "message": "Dosya açılamadı ($1)."
   },
   "typeHere": {
     "message": "Buraya yazın."
@@ -435,7 +435,7 @@
     "message": "Kaydedildi"
   },
   "mixedEol": {
-    "message": "Karışık satır sonları: bu dosyayı Cursor'da düzenleyin."
+    "message": "Karışık satır sonları: bu dosyayı başka bir düzenleyicide düzenleyin."
   },
   "notSavedWhy": {
     "message": "Kaydedilmedi ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Bu dosya burada açılamıyor ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Bu dosya burada açılamıyor ($1). Cursor açabilir."
-  },
   "cannotOpenCanvas": {
     "message": "Bu tuval burada açılamıyor ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Bu tuval burada açılamıyor ($1). Cursor açabilir."
   },
   "waitingStorage": {
     "message": "Pano depolaması bekleniyor."
@@ -642,7 +636,7 @@
     "message": "$1 türünde kart"
   },
   "sInvalid": {
-    "message": "Bu dosya bir JSON Canvas değil ($1). Cursor'da düzeltin; o zamana kadar burada hiçbir şey kaydedilmez."
+    "message": "Bu dosya bir JSON Canvas değil ($1). Başka bir düzenleyicide düzeltin; o zamana kadar burada hiçbir şey kaydedilmez."
   },
   "sInvalidNow": {
     "message": "Diskte değişti ve artık bir JSON Canvas değil ($1). Yeniden geçerli olana kadar burada hiçbir şey kaydedilmez."
@@ -702,7 +696,10 @@
     "message": "Bu tuval çizilemedi ($1)."
   },
   "cvDrawFail2": {
-    "message": "Diskte hiçbir şey değişmedi. Cursor'da açın veya başka bir tuval seçin."
+    "message": "Diskte hiçbir şey değişmedi. Başka bir düzenleyicide açın veya başka bir tuval seçin."
+  },
+  "cvDiagramFailed": {
+    "message": "Bu diyagram çizilemedi ($1)."
   },
   "statusDeleted": {
     "message": "Diskte silindi"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 mega sekme"
+  },
+  "spaceColor": {
+    "message": "Bu alanın rengi"
+  },
+  "colorBlue": {
+    "message": "Mavi"
+  },
+  "colorGreen": {
+    "message": "Yeşil"
+  },
+  "colorAmber": {
+    "message": "Kehribar"
+  },
+  "colorRose": {
+    "message": "Pembe"
+  },
+  "colorViolet": {
+    "message": "Mor"
+  },
+  "colorNone": {
+    "message": "Renk yok"
+  },
+  "moodWork": {
+    "message": "İş"
+  },
+  "moodLearn": {
+    "message": "Öğrenme"
+  },
+  "moodRest": {
+    "message": "Dinlenme"
+  },
+  "moodLabel": {
+    "message": "Etiket, örneğin iş, öğrenme veya dinlenme"
+  },
+  "pickMega": {
+    "message": "Açmak için bir mega sekme seçin ya da yenisini başlatın."
+  },
+  "modeTabs": {
+    "message": "Sekmeler"
+  },
+  "viewLabel": {
+    "message": "Panel görünümü"
+  },
+  "notesHereTitle": {
+    "message": "$1 notlarını burada, panelde göster"
+  },
+  "howToggle": {
+    "message": "Geçerli mega sekmenin altındaki “nasıl çalışır” satırını göster"
+  },
+  "panelHeading": {
+    "message": "Panel"
+  },
+  "edgeSize": {
+    "message": "Şerit boyutu"
+  },
+  "edgeSizeS": {
+    "message": "Küçük"
+  },
+  "edgeSizeM": {
+    "message": "Orta"
+  },
+  "edgeSizeL": {
+    "message": "Büyük"
+  },
+  "edgeSizeHidden": {
+    "message": "İşaretçiyi kenarda bekletene kadar gizli"
+  },
+  "edgeSizeDrawer": {
+    "message": "İşaretçiyi kenarda beklettiğimde panelin tamamı"
+  },
+  "keepOpen": {
+    "message": "Açık tut"
+  },
+  "edgeBack": {
+    "message": "Geri"
+  },
+  "backBtn": {
+    "message": "Geri"
+  },
+  "backTitle": {
+    "message": "$1 öğesine dön"
+  },
+  "closedHead": {
+    "message": "Son kapatılanlar"
+  },
+  "closedReopen": {
+    "message": "$1 sekmesini $2 içinde yeniden aç"
+  },
+  "closedMore": {
+    "message": "Tümünü göster ($1)"
+  },
+  "closedFewer": {
+    "message": "Daha az göster"
+  },
+  "closedFold": {
+    "message": "Kapatılan: $1"
+  },
+  "roomButton": {
+    "message": "Oda"
+  },
+  "compassOpen": {
+    "message": "Bu mega sekmenin odasını 3B aç"
+  },
+  "bubbleFilesOff": {
+    "message": "Notlarınız okunamadı: Board yardımcısı kurulmamış."
+  },
+  "roomBack": {
+    "message": "Önceki odaya dön"
+  },
+  "roomWhere": {
+    "message": "3B'de neredesiniz"
+  },
+  "roomsInside": {
+    "message": "İçerideki odalar"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Bu oda yalnızca bu tarayıcıda tutuluyor; Board yardımcısı güncellenene kadar yapay zekâ onu göremez.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Bu odanın çizimi neredeyse dolu; en eski çizgiler odanın arşivine taşınacak.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "Yer açmak için en eski $COUNT$ çizgi odanın arşivine taşındı.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Plan"
+  },
+  "planFree": {
+    "message": "Ücretsiz plan"
+  },
+  "planPro": {
+    "message": "Pro plan"
+  },
+  "planOwner": {
+    "message": "Bu kopyada tüm özellikler açık."
+  },
+  "planTestMode": {
+    "message": "Test modu: gerçek ödeme yok."
+  },
+  "planUpgrade": {
+    "message": "Pro'ya yükselt"
+  },
+  "planManage": {
+    "message": "Planı yönet"
+  },
+  "planLogin": {
+    "message": "Zaten ödediniz mi? Giriş yapın"
+  },
+  "planPay": {
+    "message": "Test kartıyla öde"
+  },
+  "planPaidDone": {
+    "message": "Ödendi. Bu sekmeyi kapatabilirsiniz."
+  },
+  "asksCount": {
+    "message": "Sizin için istekler: $1"
+  },
+  "asksPaste": {
+    "message": "Yanıtınızı yapıştırın"
+  },
+  "asksSend": {
+    "message": "Yanıtı gönder"
+  },
+  "asksLoose": {
+    "message": "Adsız mega sekme"
+  },
+  "megaUnloadHeading": {
+    "message": "Bellek"
+  },
+  "megaUnloadLabel": {
+    "message": "İçinde olmadığım mega sekmeleri şu süre sonra boşalt"
+  },
+  "unloadNever": {
+    "message": "asla"
+  },
+  "unloadMinutes": {
+    "message": "$1 dakika"
+  },
+  "unloadHour": {
+    "message": "1 saat"
+  },
+  "keptHint": {
+    "message": "Diğer sekmeleriniz saklandı. ‹ Geri ile onlara dönersiniz."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs yüklendi"
+  },
+  "welcomePin": {
+    "message": "Kolay erişim için Chrome'un sağ üstündeki yapboz parçası simgesine, ardından Mega Tabs yanındaki iğneye tıklayın."
+  },
+  "welcomeOpen": {
+    "message": "Panelini açmak için Mega Tabs simgesine tıklayın."
+  },
+  "welcomeOpenKey": {
+    "message": "Panelini açmak için Mega Tabs simgesine tıklayın veya $1 tuşlarına basın."
+  },
+  "welcomeWhat": {
+    "message": "Mega sekme, tek seferde geçtiğiniz bir sekme kümesidir. Panelde + Yeni mega sekme ile bir tane oluşturun."
+  },
+  "notesNeedFolder": {
+    "message": "Not tutmak için bir klasör seçin. Kur'un arkasındaki yardımcı isteğe bağlıdır, şimdilik geliştiriciler için."
   }
 }

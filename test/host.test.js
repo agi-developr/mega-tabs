@@ -10,7 +10,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
-const { createCore, HostError, sha, MAX_FILE, MODEL_CHUNK } = require('../host/core');
+const { createCore, HostError, sha, MAX_FILE, MODEL_CHUNK, MAX_PICTURE } = require('../host/core');
 const { allowedOrigin, startedBy, idFromKey, idFromManifest, originOf } = require('../host/origin');
 const { install, uninstall, extensionId, HOST_NAME } = require('../install-host');
 
@@ -493,18 +493,127 @@ test('host process: refuses to run unless started with our extension origin, or 
   }
 });
 
-test('no network anywhere in the host or the installer: only fs, path, os and crypto are used', () => {
-  const files = ['host/core.js', 'host/board-host.js', 'host/origin.js', 'install-host.js'].map((f) => path.join(ROOT, f));
-  const allowed = new Set(['node:fs', 'node:path', 'node:os', 'node:crypto', './core', './origin', './host/origin']);
+test('no network anywhere in the host or the installer: only fs, path, os and crypto are used (host/open.js alone starts a program, with execFile and no shell)', () => {
+  const files = ['host/core.js', 'host/rooms.js', 'host/board-host.js', 'host/origin.js', 'install-host.js'].map((f) => path.join(ROOT, f));
+  const allowed = new Set(['node:fs', 'node:path', 'node:os', 'node:crypto', './core', './rooms', './origin', './open', './host/origin']);
   for (const f of files) {
     const src = fs.readFileSync(f, 'utf8');
     for (const [, mod] of src.matchAll(/require\('([^']+)'\)/g)) assert.ok(allowed.has(mod), `${path.basename(f)} requires ${mod}`);
     assert.doesNotMatch(src, /\b(fetch|XMLHttpRequest|WebSocket)\b|child_process|node:(net|http|https|dgram|dns|tls)/, path.basename(f));
   }
+  // The one place a program is started: execFile with an argument list. No shell, no exec(), no spawn(), no network module.
+  const open = fs.readFileSync(path.join(ROOT, 'host', 'open.js'), 'utf8').replace(/\/\/.*$/gm, '');
+  assert.deepEqual([...open.matchAll(/require\('([^']+)'\)/g)].map((m) => m[1]), ['node:child_process']);
+  assert.match(open, /\{ execFile \} = require/);
+  assert.doesNotMatch(open, /\bexec\(|\bexecSync\(|\bexecFileSync\(|\bspawn|\bfork\(|shell\s*:|\bfetch\b|XMLHttpRequest|WebSocket|node:(net|http|https|dgram|dns|tls)/);
   // The Board page (extension side) makes no request either: it talks to the host only
   const board = fs.readFileSync(path.join(ROOT, 'extension', 'board.js'), 'utf8');
   assert.match(board, /connectNative\(HOST\)/);
   assert.doesNotMatch(board.replace(/\/\/.*$/gm, ''), /\bfetch\(|XMLHttpRequest|WebSocket/);
+});
+
+
+// ---------------------------------------------------------------- open in the default app (C68)
+
+const { makeOpener } = require('../host/open');
+const { start: startHostIn } = require('../host/board-host');
+const { EventEmitter } = require('node:events');
+
+test('C68 opener: macOS runs `open <absolute path>`, Linux `xdg-open -- <path>`, any other system is refused; execFile with an argument list, never a shell', async () => {
+  const calls = [];
+  const run = (cmd, args, opts, cb) => (calls.push({ cmd, args, opts }), cb(null));
+  await makeOpener({ platform: 'darwin', run })('/tmp/x/Spaces/Me/a b; rm -rf ~ $(x).md');
+  await makeOpener({ platform: 'linux', run })('/tmp/x/Spaces/Me/a.md');
+  assert.deepEqual(calls.map((c) => [c.cmd, c.args]), [['open', ['/tmp/x/Spaces/Me/a b; rm -rf ~ $(x).md']], ['xdg-open', ['--', '/tmp/x/Spaces/Me/a.md']]]);
+  for (const c of calls) assert.ok(!('shell' in c.opts) && c.opts.timeout > 0, 'no shell option, and a time limit');
+  await assert.rejects(makeOpener({ platform: 'win32', run })('/x/a.md'), { code: 'unsupported' });
+  await assert.rejects(makeOpener({ platform: 'darwin', run })('relative.md'), { code: 'bad-name' });
+  await assert.rejects(makeOpener({ platform: 'darwin', run })('-a Calculator'), { code: 'bad-name' });
+  assert.equal(calls.length, 2, 'a refused one never starts anything');
+  await assert.rejects(makeOpener({ platform: 'darwin', run: (c, a, o, cb) => cb(Object.assign(new Error('x'), { code: 1 })) })('/x/a.md'), { code: 'open-failed' });
+  // the real default opener is the system's: execFile from node:child_process, no app named
+  assert.match(fs.readFileSync(path.join(ROOT, 'host', 'open.js'), 'utf8'), /OPENERS = \{ darwin: 'open', linux: 'xdg-open' \}/);
+});
+
+test('C68 core.openTarget: documents, pictures and models in the space or one folder down; nothing that could run, no symlink, no hard link, no other name', () => {
+  const root = spaces();
+  const outside = tmp('megatabs-outside-');
+  try {
+    const core = createCore({ root });
+    const d = path.join(root, 'Me');
+    fs.mkdirSync(path.join(d, 'Reading'));
+    for (const n of ['a.md', 'b.canvas', 'c.txt', 'd.pdf', 'e.png', 'f.JPG', 'g.jpeg', 'h.gif', 'i.webp', 'j.glb', 'k.gltf']) fs.writeFileSync(path.join(d, n), 'x');
+    fs.writeFileSync(path.join(d, 'Reading', 'MEGATAB.md'), 'x');
+    for (const n of ['a.md', 'b.canvas', 'c.txt', 'd.pdf', 'e.png', 'f.JPG', 'g.jpeg', 'h.gif', 'i.webp', 'j.glb', 'k.gltf']) assert.deepEqual(core.openTarget('Me', n), { abs: path.join(d, n), file: n });
+    assert.deepEqual(core.openTarget('Me', 'MEGATAB.md', { folder: 'Reading' }), { abs: path.join(d, 'Reading', 'MEGATAB.md'), file: 'MEGATAB.md', folder: 'Reading' });
+    // a kind that could run, or none
+    for (const n of ['x.command', 'x.app', 'x.sh', 'x.html', 'x.js', 'x.jar', 'x.dmg', 'x.pkg', 'x.webloc', 'x.terminal', 'x', 'x.md.command', 'x.svg']) {
+      fs.writeFileSync(path.join(d, n), 'x');
+      assert.equal(code(() => core.openTarget('Me', n)), 'bad-type', n);
+    }
+    // names the rest of the host refuses are refused here too
+    for (const n of ['../a.md', 'sub/a.md', '.hidden.md', ' a.md', '', 'a.md\n', 'a:b.md', '/etc/passwd']) assert.equal(code(() => core.openTarget('Me', n)), 'bad-name', JSON.stringify(n));
+    assert.equal(code(() => core.openTarget('Me', 'gone.md')), 'gone');
+    assert.equal(code(() => core.openTarget('Nope', 'a.md')), 'no-space');
+    assert.equal(code(() => core.openTarget('Me', 'a.md', { folder: '..' })), 'bad-name');
+    assert.equal(code(() => core.openTarget('Me', 'a.md', { folder: 'Nope' })), 'no-folder');
+    // a symlink, a hard link, a directory named like a document, a symlinked folder
+    fs.writeFileSync(path.join(outside, 'secret.md'), 'x');
+    fs.symlinkSync(path.join(outside, 'secret.md'), path.join(d, 'link.md'));
+    assert.equal(code(() => core.openTarget('Me', 'link.md')), 'symlink');
+    fs.linkSync(path.join(d, 'a.md'), path.join(d, 'hard.md'));
+    assert.equal(code(() => core.openTarget('Me', 'hard.md')), 'hardlink');
+    fs.mkdirSync(path.join(d, 'dir.md'));
+    assert.equal(code(() => core.openTarget('Me', 'dir.md')), 'not-file');
+    fs.symlinkSync(outside, path.join(d, 'Out'));
+    assert.equal(code(() => core.openTarget('Me', 'secret.md', { folder: 'Out' })), 'symlink');
+  } finally {
+    rm(root, outside);
+  }
+});
+
+test('C68 host `open`: answers { file, folder? }, starts the opener once with the absolute path, and starts nothing for a refused file; a failing opener is an answer, not a crash', async () => {
+  const root = spaces();
+  try {
+    const d = path.join(root, 'Me');
+    fs.mkdirSync(path.join(d, 'Reading'));
+    fs.writeFileSync(path.join(d, 'a.md'), '# A\n');
+    fs.writeFileSync(path.join(d, 'Reading', 'MEGATAB.md'), '# M\n');
+    fs.writeFileSync(path.join(d, 'run.command'), 'echo hi\n');
+    const opened = [];
+    let fail = null;
+    const out = [];
+    const stdin = new EventEmitter();
+    const host = startHostIn({ root, stdin, stdout: { write: (b) => out.push(JSON.parse(b.subarray(4).toString('utf8'))) }, exit: () => {}, opener: async (abs) => { if (fail) throw fail; opened.push(abs); } });
+    const ask = async (msg, n = out.length) => {
+      host.handle(msg);
+      await new Promise((r) => setTimeout(r, 20)); // `open` answers after the opener has returned
+      assert.equal(out.length, n + 1);
+      return out[n];
+    };
+    const a = await ask({ id: 1, type: 'open', space: 'Me', file: 'a.md' });
+    assert.deepEqual(a, { file: 'a.md', id: 1, ok: true });
+    const b = await ask({ id: 2, type: 'open', space: 'Me', folder: 'Reading', file: 'MEGATAB.md' });
+    assert.deepEqual(b, { file: 'MEGATAB.md', folder: 'Reading', id: 2, ok: true });
+    assert.deepEqual(opened, [path.join(d, 'a.md'), path.join(d, 'Reading', 'MEGATAB.md')]);
+    for (const [i, m] of [{ file: 'run.command' }, { file: '../a.md' }, { file: 'nope.md' }, { file: 'a.md', space: '../x' }, { file: 'a.md', folder: 'Nope' }].entries()) {
+      const r = await ask({ id: 10 + i, type: 'open', space: 'Me', ...m });
+      assert.ok(r.error && !r.ok, `${JSON.stringify(m)}: ${JSON.stringify(r)}`);
+    }
+    assert.equal(opened.length, 2, 'no refused file reached the opener');
+    fail = Object.assign(new Error('open failed: 1'), { code: 'open-failed' });
+    const f = await ask({ id: 20, type: 'open', space: 'Me', file: 'a.md' });
+    assert.deepEqual([f.error, f.id], ['open-failed', 20]);
+    fail = Object.assign(new Error('not supported'), { code: 'unsupported' });
+    assert.equal((await ask({ id: 21, type: 'open', space: 'Me', file: 'a.md' })).error, 'unsupported');
+    // the host is still up for the next request
+    host.handle({ id: 22, type: 'ping' });
+    assert.equal(out.at(-1).ok, true);
+    assert.ok(out.at(-1).ops.includes('open'));
+    host.unwatch();
+  } finally {
+    rm(root);
+  }
 });
 
 // ---------------------------------------------------------------- .canvas files
@@ -1292,7 +1401,7 @@ test('host process: every new op answers with its documented shape, errors come 
     const d = path.join(root, 'Me');
     const p = await h.call('ping');
     assert.equal(p.max, MAX_FILE);
-    assert.deepEqual([...p.ops].sort(), ['cover', 'create', 'list', 'mkspace', 'model', 'ping', 'putcover', 'read', 'rename', 'renamespace', 'search', 'spaces', 'trash', 'untrash', 'watch', 'write']);
+    assert.deepEqual([...p.ops].sort(), ['askanswer', 'askplace', 'cover', 'create', 'list', 'mkspace', 'model', 'models', 'open', 'picture', 'ping', 'putcover', 'read', 'rename', 'renamespace', 'roomasks', 'roomget', 'roomput', 'roomside', 'roomtick', 'search', 'spaces', 'trash', 'untrash', 'watch', 'write']);
     assert.deepEqual((await h.call('spaces')).spaces, [{ name: 'Me', notes: 0, cover: null }]);
     const mk = await h.call('mkspace', { space: 'Satellite' });
     assert.deepEqual([mk.ok, mk.space], [true, 'Satellite']);
@@ -1365,6 +1474,31 @@ test('model (C52): a symlinked or hard-linked model, and one in a symlinked fold
   }
 });
 
+test('models (MT-Join): the .glb and .gltf names in a space or one folder down, read-only; no symlink, no hard link, no hidden file', () => {
+  const root = spaces();
+  const outside = tmp('megatabs-outside-');
+  try {
+    const c = createCore({ root });
+    const glb = fs.readFileSync(path.join(__dirname, 'fixtures', 'vase.glb'));
+    const d = path.join(root, 'Me', 'Brain');
+    fs.mkdirSync(d);
+    fs.writeFileSync(path.join(d, 'brain.glb'), glb);
+    fs.writeFileSync(path.join(d, '.hidden.glb'), glb);
+    fs.writeFileSync(path.join(d, 'notes.md'), '# n\n');
+    fs.writeFileSync(path.join(outside, 't.glb'), glb);
+    fs.symlinkSync(path.join(outside, 't.glb'), path.join(d, 'link.glb'));
+    fs.linkSync(path.join(outside, 't.glb'), path.join(d, 'hard.glb'));
+    const before = fs.readdirSync(d).sort();
+    const r = c.models('Me', { folder: 'Brain' });
+    assert.deepEqual(r.models.map((m) => [m.file, m.size]), [['brain.glb', glb.length]]);
+    assert.deepEqual(c.models('Me').models, []);
+    assert.equal(code(() => c.models('Me', { folder: 'Nope' })), 'no-folder');
+    assert.deepEqual(fs.readdirSync(d).sort(), before, 'nothing written');
+  } finally {
+    rm(root, outside);
+  }
+});
+
 test('host process: model answers in chunks with the documented shape; a bad one is an answer, not a crash', async () => {
   const root = spaces();
   const h = startHost(root);
@@ -1388,5 +1522,392 @@ test('host process: model answers in chunks with the documented shape; a bad one
   } finally {
     h.proc.kill();
     rm(root);
+  }
+});
+
+test('picture (MT-Ship4 T10): a note\'s own picture beside it or in a subfolder is read; "..", absolute, a link out, a hard link, a non-picture, a fake and a too-big one are refused; nothing written', async () => {
+  const root = spaces();
+  const outside = tmp('megatabs-outside-');
+  try {
+    const c = createCore({ root });
+    const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    const GIF = Buffer.from('R0lGODlhAQABAAAAACw=', 'base64');
+    const d = path.join(root, 'Me', 'Brain');
+    fs.mkdirSync(path.join(d, 'img', 'deep'), { recursive: true });
+    fs.writeFileSync(path.join(d, 'pic.png'), PNG);
+    fs.writeFileSync(path.join(d, 'img', 'a.png'), PNG);
+    fs.writeFileSync(path.join(d, 'img', 'deep', 'b.gif'), GIF);
+    fs.writeFileSync(path.join(d, 'fake.png'), '<svg onload="x()"></svg>');
+    fs.writeFileSync(path.join(d, 'draw.svg'), '<svg></svg>');
+    fs.writeFileSync(path.join(d, 'note.md'), '# n\n');
+    fs.writeFileSync(path.join(root, 'Me', 'up.png'), PNG); // in the space, one level above the note's folder
+    fs.writeFileSync(path.join(outside, 'secret.png'), PNG);
+    fs.symlinkSync(path.join(outside, 'secret.png'), path.join(d, 'out.png'));
+    fs.symlinkSync(outside, path.join(d, 'outdir'));
+    fs.symlinkSync(path.join(d, 'pic.png'), path.join(d, 'in.png')); // a link that stays inside
+    fs.linkSync(path.join(outside, 'secret.png'), path.join(d, 'hard.png'));
+    const before = JSON.stringify(fs.readdirSync(d, { recursive: true }).sort());
+    const at = { folder: 'Brain' };
+    const a = c.picture('Me', 'pic.png', at);
+    assert.deepEqual([a.mime, a.size, a.offset, a.done], ['image/png', PNG.length, 0, true]);
+    assert.ok(Buffer.from(a.data, 'base64').equals(PNG), 'beside the note: its bytes');
+    assert.ok(Buffer.from(c.picture('Me', 'img/a.png', at).data, 'base64').equals(PNG), 'in a subfolder');
+    assert.equal(c.picture('Me', 'img/deep/b.gif', at).mime, 'image/gif', 'two folders down, a gif');
+    assert.equal(c.picture('Me', 'in.png', at).mime, 'image/png', 'a link that stays inside');
+    assert.equal(c.picture('Me', 'up.png').mime, 'image/png', 'a loose note picture in the space');
+    for (const [p, want] of [['../up.png', 'bad-name'], ['img/../pic.png', 'bad-name'], ['./pic.png', 'bad-name'], ['/etc/x.png', 'bad-name'],
+      [path.join(outside, 'secret.png'), 'bad-name'], ['img\\a.png', 'bad-name'], ['a/b/c/d/e/f.png', 'bad-name'], ['.hidden/a.png', 'bad-name'],
+      ['out.png', 'outside'], ['outdir/secret.png', 'outside'], ['hard.png', 'hardlink'],
+      ['note.md', 'bad-type'], ['draw.svg', 'bad-type'], ['fake.png', 'bad-image'], ['nope.png', 'gone'], ['nope/a.png', 'gone']]) {
+      assert.equal(code(() => c.picture('Me', p, at)), want, p);
+    }
+    // a gif named .png is not that picture
+    fs.writeFileSync(path.join(d, 'gif.png'), GIF);
+    assert.equal(code(() => c.picture('Me', 'gif.png', at)), 'bad-image');
+    fs.rmSync(path.join(d, 'gif.png'));
+    // over the cap: refused (a sparse file, nothing big is written)
+    const big = path.join(d, 'big.png');
+    fs.writeFileSync(big, PNG);
+    fs.truncateSync(big, MAX_PICTURE + 1);
+    assert.equal(code(() => c.picture('Me', 'big.png', at)), 'too-large');
+    fs.rmSync(big);
+    // chunks: a picture past one answer comes in MODEL_CHUNK pieces that join to its bytes
+    const long = Buffer.concat([PNG, Buffer.alloc(MODEL_CHUNK + 1000, 7)]);
+    fs.writeFileSync(path.join(d, 'long.png'), long);
+    const p1 = c.picture('Me', 'long.png', at);
+    const p2 = c.picture('Me', 'long.png', { ...at, offset: p1.length });
+    assert.deepEqual([p1.length, p1.done, p2.done, p2.mime], [MODEL_CHUNK, false, true, 'image/png']);
+    assert.ok(Buffer.concat([Buffer.from(p1.data, 'base64'), Buffer.from(p2.data, 'base64')]).equals(long));
+    fs.rmSync(path.join(d, 'long.png'));
+    assert.equal(JSON.stringify(fs.readdirSync(d, { recursive: true }).sort()), before, 'nothing written');
+    assert.ok(fs.readFileSync(path.join(outside, 'secret.png')).equals(PNG), 'what the links point to is untouched');
+    // over the host process: the same answers, an error is an answer
+    const h = startHost(root);
+    try {
+      const r = await h.call('picture', { space: 'Me', folder: 'Brain', file: 'img/a.png' });
+      assert.deepEqual([r.ok, r.mime, r.size, r.done], [true, 'image/png', PNG.length, true]);
+      assert.equal((await h.call('picture', { space: 'Me', folder: 'Brain', file: '../up.png' })).error, 'bad-name');
+      assert.equal((await h.call('picture', { space: 'Me', folder: 'Brain', file: 'out.png' })).error, 'outside');
+      h.close();
+    } finally {
+      h.proc.kill();
+    }
+  } finally {
+    rm(root, outside);
+  }
+});
+
+// ---------------------------------------------------------------- MT-Bridge: rooms on disk, one file shared with the AI door
+const { createRooms } = require('../host/rooms');
+const aRoom = (nodes = []) => ({ nodes, edges: [], 'x-aidoor': { v: 1, rev: 0, base: 0, room: 'x' } });
+const aNode = (id, at = [0, 0]) => ({ id, type: 'text', text: id, x: 0, y: 0, width: 10, height: 10, x3d: { kind: 'square', at } });
+
+test('rooms (MT-Bridge): one file per mega tab outside Spaces, rev-checked writes with history, stale refused, nothing written under Spaces', () => {
+  const root = spaces();
+  const home = tmp('megatabs-rooms-');
+  fs.mkdirSync(path.join(root, 'Me', 'Brain'));
+  const before = fs.readdirSync(root, { recursive: true }).sort();
+  try {
+    const r = createRooms({ core: createCore({ root }), rooms: home });
+    assert.deepEqual(r.get('Me', 'Brain'), { key: 'Me/Brain/Bubble', doc: null, rev: 0 });
+    assert.deepEqual(r.put('Me', 'Brain', aRoom([aNode('a')]), 0), { key: 'Me/Brain/Bubble', rev: 1 });
+    const file = path.join(home, 'Me', 'Brain', 'Bubble.room.json');
+    const disk = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.deepEqual([disk['x-aidoor'].rev, disk['x-aidoor'].base, disk['x-aidoor'].room, disk.nodes[0].id], [1, 1, 'Me/Brain/Bubble', 'a']);
+    assert.ok(fs.existsSync(path.join(home, 'Me', 'Brain', 'Bubble.room.history', '1.json')));
+    // a stale write: refused, nothing changes
+    assert.equal(code(() => r.put('Me', 'Brain', aRoom([aNode('b')]), 0)), 'stale');
+    assert.equal(JSON.parse(fs.readFileSync(file, 'utf8')).nodes[0].id, 'a');
+    // the fresh rev writes; an undo keeps base
+    const d2 = r.get('Me', 'Brain').doc;
+    d2.nodes.push(aNode('b', [1, 2]));
+    assert.equal(r.put('Me', 'Brain', d2, 1).rev, 2);
+    const d3 = r.get('Me', 'Brain').doc;
+    d3.nodes.pop();
+    d3['x-aidoor'].base = 1;
+    assert.equal(r.put('Me', 'Brain', d3, 2, { undo: true }).rev, 3);
+    assert.equal(r.get('Me', 'Brain').doc['x-aidoor'].base, 1);
+    // a space-level room, and no room for a place that is not in Spaces
+    assert.equal(r.put('Me', undefined, aRoom(), 0).key, 'Me/Bubble');
+    assert.ok(fs.existsSync(path.join(home, 'Me', 'Bubble.room.json')));
+    for (const [s, f] of [['Nope', undefined], ['Nope', 'Brain'], ['../x', undefined], ['Me', '..']]) assert.ok(['no-space', 'no-folder', 'bad-name'].includes(code(() => r.get(s, f))), `${s}/${f}`);
+    // MT-Ship4 T11: a mega tab with no folder yet (Me/Later) has its own room, kept by name; nothing is made under Spaces.
+    // A name that is a file or a link in the space is still refused.
+    assert.equal(r.get('Me', 'Later').doc ?? null, null, 'no room yet');
+    assert.equal(r.put('Me', 'Later', aRoom(), 0).key, 'Me/Later/Bubble');
+    assert.equal(r.get('Me', 'Later').rev, 1);
+    assert.ok(!fs.existsSync(path.join(root, 'Me', 'Later')), 'no folder made under Spaces');
+    fs.writeFileSync(path.join(root, 'Me', 'AFile'), 'x');
+    assert.equal(code(() => r.put('Me', 'AFile', aRoom(), 0)), 'no-folder', 'a file with that name is not a folder');
+    fs.symlinkSync(os.tmpdir(), path.join(root, 'Me', 'ALink'));
+    assert.equal(code(() => r.put('Me', 'ALink', aRoom(), 0)), 'symlink', 'a linked folder is refused');
+    fs.symlinkSync(path.join(root, 'gone'), path.join(root, 'Me', 'Dangling'));
+    assert.equal(code(() => r.put('Me', 'Dangling', aRoom(), 0)), 'symlink', 'a link to nothing is refused');
+    for (const n of ['AFile', 'ALink', 'Dangling']) fs.rmSync(path.join(root, 'Me', n));
+    // what would not validate is refused before the disk is touched
+    for (const bad of [null, [], { nodes: [], edges: [] }, aRoom([aNode('a'), aNode('a')]), aRoom([{ ...aNode('a'), x3d: { at: [1] } }]), { ...aRoom([aNode('a')]), edges: [{ id: 'e', fromNode: 'a', toNode: 'z' }] }]) {
+      assert.equal(code(() => r.put('Me', 'Brain', bad, 3)), 'bad-room');
+    }
+    assert.equal(r.get('Me', 'Brain').rev, 3);
+    // too big for one native message: refused
+    const big = r.get('Me', 'Brain').doc;
+    big.nodes[0].x3d.strokes = [Array.from({ length: 200000 }, (_, i) => i / 7)];
+    assert.equal(code(() => r.put('Me', 'Brain', big, 3)), 'too-large');
+    // Spaces untouched
+    assert.deepEqual(fs.readdirSync(root, { recursive: true }).sort(), before);
+  } finally {
+    rm(root, home);
+  }
+});
+
+test('rooms (MT-Bridge): the door\'s lock file holds a write back; a lock left by a crash is taken over', () => {
+  const root = spaces();
+  const home = tmp('megatabs-rooms-');
+  try {
+    const r = createRooms({ core: createCore({ root }), rooms: home });
+    r.put('Me', undefined, aRoom(), 0);
+    const lock = path.join(home, 'Me', 'Bubble.room.json.lock');
+    fs.writeFileSync(lock, '');
+    const t0 = Date.now();
+    assert.equal(code(() => r.put('Me', undefined, aRoom(), 1)), 'busy');
+    assert.ok(Date.now() - t0 >= 900, 'it waited for the lock');
+    const old = new Date(Date.now() - 60000);
+    fs.utimesSync(lock, old, old);
+    assert.equal(r.put('Me', undefined, aRoom(), 1).rev, 2);
+    assert.ok(!fs.existsSync(lock));
+  } finally {
+    rm(root, home);
+  }
+});
+
+test('rooms (MT-Ship outside read): the full ink budget fits; the archive rotates before it outgrows one native answer', () => {
+  const root = spaces();
+  const home = tmp('megatabs-rooms-');
+  try {
+    const r = createRooms({ core: createCore({ root }), rooms: home });
+    r.put('Me', undefined, aRoom([aNode('a')]), 0);
+    // bubble-store.js STROKE_BUDGET: 100,000 numbers across the strokes, as the page writes them (2 decimals)
+    const doc = r.get('Me', undefined).doc;
+    doc.nodes[0].x3d.strokes = [Array.from({ length: 100000 }, (_, i) => Math.round(Math.sin(i) * 100000) / 100)];
+    assert.equal(r.put('Me', undefined, doc, 1).rev, 2);
+    const file = path.join(home, 'Me', 'Bubble.room.json');
+    assert.ok(fs.statSync(file).size < 900 * 1024, `the room file is ${fs.statSync(file).size} bytes`);
+    assert.equal(r.get('Me', undefined).doc.nodes[0].x3d.strokes[0].length, 100000, 'every number read back');
+    // a small room stays readable (pretty), as before
+    r.put('Me', undefined, aRoom([aNode('b')]), 2);
+    assert.match(fs.readFileSync(file, 'utf8'), /\n "nodes"/);
+    // archive: 12 entries of about 120 KB each; every read of it fits one native answer (1 MB), nothing is dropped
+    const fat = (i) => ({ why: 'removed by him in the bubble', node: { ...aNode('f' + i), x3d: { ...aNode('f' + i).x3d, strokes: [Array.from({ length: 20000 }, (_, k) => Math.round(k * 100 / 3) / 100)] } }, edges: [] });
+    for (let i = 0; i < 12; i++) {
+      r.side('Me', undefined, 'archive', { add: fat(i) });
+      const read = r.get('Me', undefined, { part: 'archive' });
+      assert.ok(Buffer.byteLength(JSON.stringify(read)) < 1024 * 1024, `archive answer after ${i + 1} adds is ${Buffer.byteLength(JSON.stringify(read))} bytes`);
+    }
+    const kept = fs.readdirSync(path.join(home, 'Me')).filter((n) => /^Bubble\.room\.archive.*\.json$/.test(n));
+    const all = kept.flatMap((n) => JSON.parse(fs.readFileSync(path.join(home, 'Me', n), 'utf8')));
+    assert.ok(kept.length >= 2, 'rotated aside at least once: ' + kept.join(', '));
+    assert.equal(all.length, 12, 'every entry kept across the current and rotated archives');
+  } finally {
+    rm(root, home);
+  }
+});
+
+test('rooms (MT-Bridge): tick reads the rev and only this page\'s open glide ask; live poses merge per page; the archive only grows', () => {
+  const root = spaces();
+  const home = tmp('megatabs-rooms-');
+  try {
+    const r = createRooms({ core: createCore({ root }), rooms: home });
+    assert.deepEqual(r.tick('Me'), { key: 'Me/Bubble', rev: 0, ask: null, gather: null }); // gather: the door's gather reaches the page through the tick (door lane 7a89d07)
+    assert.equal(code(() => r.side('Me', undefined, 'live', { pid: 'page1', pose: { pos: [0, 1, 2], yaw: 0, pitch: 0, fov: 50, aspect: 1.8 } })), 'no-room');
+    r.put('Me', undefined, aRoom([aNode('a')]), 0);
+    assert.equal(r.tick('Me').rev, 1);
+    const pose = { pos: [0, 1, 2], yaw: 0.1, pitch: 0, fov: 50, aspect: 1.8 };
+    assert.equal(r.side('Me', undefined, 'live', { pid: 'page1', pose, input: 5 }).following, true);
+    assert.equal(r.side('Me', undefined, 'live', { pid: 'page2', pose, input: 1 }).following, false);
+    const live = JSON.parse(fs.readFileSync(path.join(home, 'Me', 'Bubble.room.live.json'), 'utf8'));
+    assert.deepEqual(Object.keys(live.pages).sort(), ['page1', 'page2']);
+    assert.equal(code(() => r.side('Me', undefined, 'live', { pid: 'x', pose })), 'bad-request');
+    assert.equal(code(() => r.side('Me', undefined, 'live', { pid: 'page1', pose: { pos: [0, 1] } })), 'bad-request');
+    // an ask written by the door: only its page sees it; the answer moves it forward only
+    const askFile = path.join(home, 'Me', 'Bubble.room.ask.json');
+    fs.writeFileSync(askFile, JSON.stringify({ id: 'k1', pid: 'page1', to: 'a', pose: { pos: [0, 1, 0], yaw: 0, pitch: 0 }, status: 'asked', at: Date.now() }));
+    assert.equal(r.tick('Me', undefined, { pid: 'page2' }).ask, null);
+    assert.equal(r.tick('Me', undefined, { pid: 'page1' }).ask.id, 'k1');
+    assert.equal(r.side('Me', undefined, 'ask', { id: 'k1', pid: 'page1', status: 'done' }).ask.status, 'done');
+    assert.equal(r.side('Me', undefined, 'ask', { id: 'k1', pid: 'page1', status: 'cancelled' }).ask.status, 'done');
+    assert.equal(code(() => r.side('Me', undefined, 'ask', { id: 'k2', pid: 'page1', status: 'done' })), 'no-ask');
+    // archive: add, mark, read back; never shorter
+    assert.equal(r.side('Me', undefined, 'archive', { add: { why: 'AI undo', node: aNode('z'), edges: [] } }).count, 1);
+    assert.equal(r.side('Me', undefined, 'archive', { add: { why: 'removed by him in the bubble', node: aNode('y'), edges: [] } }).count, 2);
+    r.side('Me', undefined, 'archive', { mark: 1 });
+    const arch = r.get('Me', undefined, { part: 'archive' }).archive;
+    assert.deepEqual(arch.map((e) => [e.why, !!e.restored]), [['AI undo', false], ['removed by him in the bubble', true]]);
+    assert.equal(code(() => r.side('Me', undefined, 'archive', { mark: 9 })), 'bad-request');
+    assert.equal(code(() => r.side('Me', undefined, 'nope', {})), 'bad-request');
+  } finally {
+    rm(root, home);
+  }
+});
+
+test('host process (MT-Bridge): room ops over native messaging with --rooms; a stale write answers its rev', async () => {
+  const root = spaces();
+  const home = tmp('megatabs-rooms-');
+  const h = startHost(root, { args: ['--rooms', home] });
+  try {
+    assert.deepEqual((await h.call('roomget', { space: 'Me' })).doc, null);
+    assert.equal((await h.call('roomput', { space: 'Me', doc: aRoom([aNode('a')]), rev: 0 })).rev, 1);
+    const s = await h.call('roomput', { space: 'Me', doc: aRoom(), rev: 0 });
+    assert.deepEqual([s.error, s.rev], ['stale', 1]);
+    assert.equal((await h.call('roomtick', { space: 'Me' })).rev, 1);
+    assert.equal((await h.call('roomget', { space: 'Me' })).doc.nodes[0].id, 'a');
+    assert.ok(fs.existsSync(path.join(home, 'Me', 'Bubble.room.json')));
+    assert.ok(!fs.readdirSync(path.join(root, 'Me')).length, 'nothing written under Spaces');
+  } finally {
+    h.close();
+    await h.exited;
+    rm(root, home);
+  }
+});
+
+test('rooms (MT-Bridge): a room path cannot leave the rooms folder: no "..", no "/", no absolute name, no symlinked folder or file', () => {
+  const root = spaces();
+  const home = tmp('megatabs-rooms-');
+  const outside = tmp('megatabs-outside-');
+  fs.mkdirSync(path.join(root, 'Me', 'Brain'));
+  try {
+    const r = createRooms({ core: createCore({ root }), rooms: home });
+    // names are single names, checked by the core's own rules before the disk is touched
+    for (const [s, f] of [['..', undefined], ['Me', '..'], ['/etc', undefined], ['Me', '/tmp'], ['Me/Brain', undefined], ['Me', 'Brain/../..'], ['.hidden', undefined]]) {
+      assert.ok(['bad-name', 'no-space', 'no-folder'].includes(code(() => r.put(s, f, aRoom(), 0))), `${s} / ${f}`);
+    }
+    // a symlinked space folder inside the rooms folder is refused, and nothing lands outside
+    fs.symlinkSync(outside, path.join(home, 'Me'));
+    assert.equal(code(() => r.put('Me', 'Brain', aRoom(), 0)), 'symlink');
+    assert.deepEqual(fs.readdirSync(outside), []);
+    fs.unlinkSync(path.join(home, 'Me'));
+    // a room file that is a symlink is never read or replaced through
+    fs.mkdirSync(path.join(home, 'Me'));
+    fs.writeFileSync(path.join(outside, 'x.json'), JSON.stringify(aRoom()));
+    fs.symlinkSync(path.join(outside, 'x.json'), path.join(home, 'Me', 'Bubble.room.json'));
+    assert.equal(code(() => r.get('Me')), 'not-file');
+    assert.equal(code(() => r.put('Me', undefined, aRoom(), 0)), 'not-file');
+    assert.equal(fs.readFileSync(path.join(outside, 'x.json'), 'utf8'), JSON.stringify(aRoom()));
+    // every file it wrote is inside the rooms folder
+    r.put('Me', 'Brain', aRoom(), 0);
+    for (const f of fs.readdirSync(home, { recursive: true }).map(String)) assert.ok(!path.relative(home, path.resolve(home, f)).startsWith('..'));
+  } finally {
+    rm(root, home, outside);
+  }
+});
+
+// MT-Ship3 T8/T9 (manager 18:1x, from decide/CHECK-MAKE-READ2-1811-cold.md S-f and note 4; lock body agreed with MT-Make4 18:30)
+const { spawn: spawnChild } = require('node:child_process');
+const runChild = (src, args) => new Promise((res) => {
+  const p = spawnChild(process.execPath, ['-e', src, ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let out = '', err = '';
+  p.stdout.on('data', (d) => (out += d)); p.stderr.on('data', (d) => (err += d));
+  p.on('exit', (c) => res({ c, out: out.trim(), err: err.trim() }));
+});
+
+test('rooms (MT-Ship3 T8): the ask file under two writers, 200 rounds: never torn, never lost (the helper reads, checks and writes it under the lock)', async () => {
+  const root = spaces();
+  const home = tmp('megatabs-rooms-');
+  try {
+    createRooms({ core: createCore({ root }), rooms: home }).put('Me', undefined, aRoom([aNode('a')]), 0);
+    const askFile = path.join(home, 'Me', 'Bubble.room.ask.json'), done = askFile + '.done';
+    // the door's side, as aidoor/lock.ts writes an ask: lock <ask without .json>.lock (wx, body pid@host), tmp + rename,
+    // unlock. Before ask n it reads, under the lock, what is there: anything but ask n-1 means a write was lost.
+    const door = `const fs = require('fs'), os = require('os'); const [f, n] = process.argv.slice(1); const lock = f.replace(/\\.json$/, '') + '.lock'; const me = process.pid + '@' + os.hostname();
+      const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); let lost = 0, waits = 0;
+      while (!fs.existsSync(f + '.ready')) sleep(5); // the helper is up: they really race
+      // at least n rounds, and on past n (up to 2000) until the helper has answered 20 times: a busy machine never makes it a race in name only
+      const answered = () => { try { return Number(fs.readFileSync(f + '.applied', 'utf8')) || 0; } catch { return 0; } }; let last = 0;
+      for (let i = 1; i <= Number(n) || (i <= 2000 && answered() < 20); i++) {
+        last = i;
+        for (;;) { try { const fd = fs.openSync(lock, 'wx'); fs.writeSync(fd, me); fs.closeSync(fd); break; } catch (e) { if (e.code !== 'EEXIST') throw e; waits++; sleep(1); } }
+        try {
+          if (i > 1) { let id = null; try { id = JSON.parse(fs.readFileSync(f, 'utf8')).id; } catch {} if (id !== 'k' + (i - 1)) lost++; }
+          const tmp = f + '.' + process.pid + '.tmp'; fs.writeFileSync(tmp, JSON.stringify({ id: 'k' + i, pid: 'page1', to: 'a', status: 'asked', at: Date.now() })); fs.renameSync(tmp, f);
+        } finally { if (fs.readFileSync(lock, 'utf8') === me) fs.unlinkSync(lock); }
+        sleep(Math.floor(Math.random() * 3));
+      }
+      fs.writeFileSync(f + '.done', '1'); console.log(JSON.stringify({ lost, waits, last }));`;
+    // the helper's side: the page answers whatever ask it last saw (read outside any lock, as its tick does), as fast as it can
+    const helper = `const { createRooms } = require(${JSON.stringify(path.join(ROOT, 'host', 'rooms.js'))}); const { createCore } = require(${JSON.stringify(path.join(ROOT, 'host', 'core.js'))});
+      const fs = require('fs'); const [root, home, f] = process.argv.slice(1); const r = createRooms({ core: createCore({ root }), rooms: home }); let applied = 0, refused = 0, busy = 0; fs.writeFileSync(f + '.ready', '1');
+      while (!fs.existsSync(f + '.done')) { let a = null; try { a = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; }
+        try { if (r.side('Me', undefined, 'ask', { id: a.id, pid: 'page1', status: 'done' }).ask.status === 'done') { applied++; fs.writeFileSync(f + '.applied', String(applied)); } } catch (e) { if (e.code === 'busy') busy++; else refused++; } }
+      console.log(JSON.stringify({ applied, refused, busy }));`;
+    // a reader: every read is a whole file
+    const reader = `const fs = require('fs'); const f = process.argv[1]; let reads = 0, torn = 0; while (!fs.existsSync(f + '.done')) { let t; try { t = fs.readFileSync(f, 'utf8'); } catch { continue; } reads++; try { JSON.parse(t); } catch { torn++; } } console.log(JSON.stringify({ reads, torn }));`;
+    fs.writeFileSync(askFile, JSON.stringify({ id: 'k0', pid: 'page1', status: 'asked', at: Date.now() }));
+    const [d, h, rd] = await Promise.all([runChild(door, [askFile, '200']), runChild(helper, [root, home, askFile]), runChild(reader, [askFile])]);
+    for (const x of [d, h, rd]) assert.equal(x.c, 0, x.err);
+    const D = JSON.parse(d.out), H = JSON.parse(h.out), R = JSON.parse(rd.out);
+    assert.equal(D.lost, 0, `asks lost: ${d.out} / helper ${h.out}`);
+    assert.equal(R.torn, 0, `torn reads: ${rd.out}`);
+    assert.ok(H.applied >= 20, `the two really raced (helper answers applied: ${h.out})`);
+    assert.ok(D.last >= 200, `at least 200 rounds: ${d.out}`);
+    assert.equal(JSON.parse(fs.readFileSync(askFile, 'utf8')).id, 'k' + D.last);
+    assert.ok(!fs.existsSync(askFile.replace(/\.json$/, '') + '.lock'), 'no lock left');
+    assert.deepEqual(fs.readdirSync(path.dirname(askFile)).filter((x) => /\.tmp$/.test(x)), [], 'no temp file left');
+    console.log(`# T8: door ${d.out}, helper ${h.out}, reader ${rd.out}`);
+  } finally {
+    rm(root, home);
+  }
+});
+
+test('rooms (MT-Ship3 T9): the helper removes only a lock it took; a live holder is never broken, a gone one at once; the live pose and the ask go through their locks', async () => {
+  const root = spaces();
+  const home = tmp('megatabs-rooms-');
+  try {
+    const r = createRooms({ core: createCore({ root }), rooms: home });
+    r.put('Me', undefined, aRoom([aNode('a')]), 0);
+    const file = path.join(home, 'Me', 'Bubble.room.json'), lock = file + '.lock', host = os.hostname();
+    const ago = (ms) => { const t = new Date(Date.now() - ms); fs.utimesSync(lock, t, t); };
+    // its own lock body is pid@host, byte-identical to the door's
+    r.withLock(file, () => assert.equal(fs.readFileSync(lock, 'utf8'), `${process.pid}@${host}`));
+    assert.ok(!fs.existsSync(lock), 'its own lock is removed at the end');
+    // a foreign fresh lock that took over while the helper held it survives the helper's finish
+    r.withLock(file, () => fs.writeFileSync(lock, `4242@another-machine`));
+    assert.equal(fs.readFileSync(lock, 'utf8'), '4242@another-machine', 'a lock it no longer holds is left alone');
+    fs.unlinkSync(lock);
+    // a fresh lock naming a live process here (this test) is never broken, even when it looks 20 s old; at 31 s it is
+    fs.writeFileSync(lock, `${process.pid}@${host}`); ago(20000);
+    assert.equal(code(() => r.put('Me', undefined, aRoom(), 1)), 'busy');
+    assert.equal(fs.readFileSync(lock, 'utf8'), `${process.pid}@${host}`, 'the live holder\'s lock is untouched');
+    ago(31000);
+    assert.equal(r.put('Me', undefined, aRoom(), 1).rev, 2);
+    // a lock naming a process here that is gone is taken at once
+    const gone = await new Promise((res) => { const p = spawnChild(process.execPath, ['-e', '0']); p.on('exit', () => res(p.pid)); });
+    fs.writeFileSync(lock, `${gone}@${host}`);
+    let t0 = Date.now();
+    assert.equal(r.put('Me', undefined, aRoom(), 2).rev, 3);
+    assert.ok(Date.now() - t0 < 300, `a crashed holder's lock is taken at once (${Date.now() - t0} ms)`);
+    // a lock with no pid: 10 s (the old rule); another machine's: 10 s
+    for (const body of ['', '77@another-machine']) {
+      const rev = r.get('Me').rev;
+      fs.writeFileSync(lock, body); ago(5000);
+      assert.equal(code(() => r.put('Me', undefined, aRoom(), rev)), 'busy', `"${body}" at 5 s`);
+      ago(11000);
+      assert.equal(r.put('Me', undefined, aRoom(), rev).rev, rev + 1, `"${body}" at 11 s`);
+    }
+    assert.ok(!fs.existsSync(lock + '.break'), 'no .break left behind');
+    // the live pose and the ask answer wait for their own locks (the door holds them)
+    const pose = { pos: [0, 1, 2], yaw: 0, pitch: 0, fov: 50, aspect: 1.8 };
+    for (const [part, data] of [['live', { pid: 'page1', pose }], ['ask', { id: 'k1', pid: 'page1', status: 'done' }]]) {
+      const f = path.join(home, 'Me', `Bubble.room.${part}.json`), l = f.replace(/\.json$/, '') + '.lock';
+      if (part === 'ask') fs.writeFileSync(f, JSON.stringify({ id: 'k1', pid: 'page1', status: 'asked', at: Date.now() }));
+      fs.writeFileSync(l, `${process.pid}@${host}`);
+      t0 = Date.now();
+      assert.equal(code(() => r.side('Me', undefined, part, data)), 'busy', `${part} waits for the door's lock`);
+      assert.ok(Date.now() - t0 >= 900, `${part}: it waited`);
+      fs.unlinkSync(l);
+      const out = r.side('Me', undefined, part, data);
+      assert.ok(part === 'live' ? out.ok : out.ask.status === 'done', part);
+      assert.ok(!fs.existsSync(l), `${part}: its lock is removed`);
+    }
+  } finally {
+    rm(root, home);
   }
 });

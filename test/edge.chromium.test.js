@@ -1,10 +1,11 @@
 'use strict';
-// Edge reveal and Settings in a real Chromium (slice 4 of docs/NEXT-SPEC.md): Settings holds Edge reveal
-// (off by default, the side), the auto-backup choice and Export/Import that round-trips (C35, C36); a
-// pointer held still in the edge strip shows the mini switcher, a click switches, a real click on "Open
-// panel" opens the side panel, and with Edge reveal off nothing is registered and no host permission is
-// held (C42); a script in a web page may not ask background.js for anything, and the `mega` port gives it
-// only state, show and openPanel (C43).
+// Edge reveal and Settings in a real Chromium (slice 4 of docs/NEXT-SPEC.md): Settings holds the edge rail
+// (off by default, the side, the size), the auto-backup choice and Export/Import that round-trips (C35, C36);
+// with size "hidden" a pointer held still in the edge strip shows the rail, a click on a space shows its mega
+// tab, a real click on "Open panel" opens the side panel, and with the rail off nothing is registered and no host
+// permission is held (C42); a script in a web page may not ask background.js for anything, and the `mega` port
+// gives it only state, show, openPanel, edgeRail, edgeGo and edgeBack (C43). The sizes S, M, L, hover, Back and
+// the rail's screenshots are in edge-rail.chromium.test.js (C73).
 //
 // Every click here is a real mouse event through the DevTools protocol (Input.dispatchMouseEvent), so the
 // browser's own user-gesture rules apply: chrome.permissions.request() and sidePanel.open() both need one.
@@ -168,7 +169,7 @@ async function switcherOnce(b, s) {
   };
   const attrs = (n) => Object.fromEntries((n.attributes || []).reduce((a, v, i, arr) => (i % 2 ? a : [...a, [v, arr[i + 1]]]), []));
   const textOf = (n) => (n.nodeType === 3 ? n.nodeValue : (n.children || []).map(textOf).join(''));
-  const panel = find(shadow, (n) => n.nodeName === 'DIV' && /\bpanel\b/.test(attrs(n).class || ''));
+  const panel = find(shadow, (n) => n.nodeName === 'NAV' && /\bpanel\b/.test(attrs(n).class || ''));
   const style = async (n, expr) => {
     const { object } = await b.send('DOM.resolveNode', { nodeId: n.nodeId }, s);
     const r = await b.send('Runtime.callFunctionOn', { objectId: object.objectId, functionDeclaration: `function() { return ${expr}; }`, returnByValue: true }, s);
@@ -186,7 +187,6 @@ async function switcherOnce(b, s) {
     });
   }
   return {
-    head: textOf(find(shadow, (n) => /\bhead\b/.test(attrs(n).class || '')) || { children: [] }).trim(),
     buttons,
     side: /\bright\b/.test(attrs(panel).class) ? 'right' : 'left',
     bg: await style(panel, 'getComputedStyle(this).backgroundColor'),
@@ -234,8 +234,8 @@ test('Shipped manifest: Edge reveal is off by default and the box asks Chrome fo
     assert.ok(m.permissions.includes('scripting'));
     assert.equal(m.permissions.includes('unlimitedStorage'), false);
     assert.ok(Number(m.minimum_chrome_version.split('.')[0]) >= 116, 'sidePanel.open() needs Chrome 116');
-    assert.equal(m.version, '0.12.0');
-    assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'kwin', 'metadata.json'), 'utf8')).KPlugin.Version, '0.12.0');
+    assert.equal(m.version, '0.14.0');
+    assert.equal(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'kwin', 'metadata.json'), 'utf8')).KPlugin.Version, '0.14.0');
     assert.equal(fs.readFileSync(path.join(EXT_DIR, 'background.js'), 'utf8').match(/importScripts\(([^)]*)\)/)[1].includes('edge'), false, "background.js's list stays as it is");
     assert.equal(fs.readFileSync(path.join(EXT_DIR, 'megatabs.js'), 'utf8').includes("importScripts('edge.js')"), true, 'edge.js is loaded by megatabs.js');
   });
@@ -326,9 +326,14 @@ test('Edge reveal and Settings: opt-in, the mini switcher, the guard on messages
       await clickEl(b, s.sessionId, '#edge-on');
       await waitFor(async () => assert.deepEqual(await registered(), ['megatabs-edge']));
       assert.equal(await held(), true);
-      assert.deepEqual(await setting(), { on: true, side: 'left' });
+      assert.deepEqual(await setting(), { on: true, side: 'left', size: 'm' });
       assert.equal(await evalIn(b, s.sessionId, 'document.getElementById("edge-on").checked'), true);
-      assert.match(await note(s, 'edge-note'), /^On\. Rest the pointer at the left edge/);
+      assert.equal(await evalIn(b, s.sessionId, 'document.querySelector("input[name=size]:checked").value'), 'm', 'medium by default');
+      assert.equal(await note(s, 'edge-note'), '', 'a rail at the edge needs no instructions');
+      // The rest of this file tests the rail that comes out of the edge: size "hidden", chosen from Settings
+      await clickEl(b, s.sessionId, 'input[name=size][value=hidden]');
+      await waitFor(async () => assert.deepEqual(await setting(), { on: true, side: 'left', size: 'hidden' }));
+      await waitFor(async () => assert.match(await note(s, 'edge-note'), /^On\. Rest the pointer at the left edge/));
       assert.equal(await evalIn(b, s.sessionId, 'performance.timeOrigin'), timeOrigin, 'no reload');
     } finally {
       await detach(b, s);
@@ -340,7 +345,7 @@ test('Edge reveal and Settings: opt-in, the mini switcher, the guard on messages
     assert.equal(cs.allFrames ?? false, false, 'top frame only');
   });
 
-  await t.test('C42: a still pointer for 300 ms in the edge strip shows the switcher; moving resets the wait; not outside the strip', async () => {
+  await t.test('C42, C73: size hidden: a still pointer for 300 ms in the edge strip shows the rail; moving resets the wait; not outside the strip', async () => {
     const s = await attach(b, (u) => u === pageUrl);
     try {
       await b.send('Page.bringToFront', {}, s.sessionId);
@@ -359,8 +364,10 @@ test('Edge reveal and Settings: opt-in, the mini switcher, the guard on messages
       const { sw, ms } = await until(b, s.sessionId, true, t0);
       assert.ok(ms >= 290, `it came ${ms} ms after the pointer came to rest, not 300`);
       assert.ok(ms < 1500, `it came after ${ms} ms`);
-      assert.equal(sw.head, 'Me');
-      assert.deepEqual(sw.buttons.map((x) => x.text), ['Reading', 'Archive', 'Open panel']);
+      const names = sw.buttons.map((x) => x.text);
+      assert.deepEqual([names[0], names.at(-1)], ['Back', 'Open panel'], 'Back on top, Open panel at the bottom');
+      assert.ok(names.includes('Me'), `Me is a square: ${names}`);
+      assert.ok(!names.includes('Reading'), 'mega tabs are not listed until a space has none last used');
       assert.equal(sw.side, 'left');
       assert.ok(JSON.parse(sw.box).x < 20, 'on the left edge');
     } finally {
@@ -426,7 +433,7 @@ test('Edge reveal and Settings: opt-in, the mini switcher, the guard on messages
     try {
       const pageOrigin = await evalIn(b, s.sessionId, 'performance.timeOrigin');
       await clickEl(b, st.sessionId, 'input[name=side][value=right]');
-      await waitFor(async () => assert.deepEqual(await setting(), { on: true, side: 'right' }));
+      await waitFor(async () => assert.deepEqual(await setting(), { on: true, side: 'right', size: 'hidden' }));
       await waitFor(async () => assert.match(await note(st, 'edge-note'), /right edge/));
       const width = await evalIn(b, s.sessionId, 'document.documentElement.clientWidth');
       await b.send('Page.bringToFront', {}, s.sessionId);
@@ -440,7 +447,7 @@ test('Edge reveal and Settings: opt-in, the mini switcher, the guard on messages
       assert.equal(await evalIn(b, s.sessionId, 'performance.timeOrigin'), pageOrigin, 'the page was not reloaded');
       // Back to the left for the rest
       await clickEl(b, st.sessionId, 'input[name=side][value=left]');
-      await waitFor(async () => assert.deepEqual(await setting(), { on: true, side: 'left' }));
+      await waitFor(async () => assert.deepEqual(await setting(), { on: true, side: 'left', size: 'hidden' }));
       await until(b, s.sessionId, false, Date.now());   // a changed side takes it away until the next rest
     } finally {
       await detach(b, s);
@@ -448,7 +455,7 @@ test('Edge reveal and Settings: opt-in, the mini switcher, the guard on messages
     }
   });
 
-  await t.test('C42: a page opened after it was turned on has the script too; clicking a mega tab switches to it, nothing reloads', async () => {
+  await t.test('C42, C73: a page opened after it was turned on has the script too; a space with no last used mega tab lists them, one click shows it, nothing reloads', async () => {
     await b.sw('await chrome.tabs.create({ windowId: args[0], url: args[1], active: true });', win, base + 'after');
     await waitFor(async () => assert.ok((await b.sw('return (await chrome.tabs.query({ windowId: args[0] })).some((t) => t.url === args[1] && t.status === "complete");', win, base + 'after'))));
     const afterUrl = base + 'after';
@@ -460,9 +467,21 @@ test('Edge reveal and Settings: opt-in, the mini switcher, the guard on messages
       const before = { leads: hits.get('before'), after: hits.get('after') };
       const timeOrigin = await evalIn(b, s.sessionId, 'performance.timeOrigin');
       await mouse(b, s.sessionId, 'mouseMoved', 2, 300);
-      const { sw } = await until(b, s.sessionId, true, Date.now());
-      const leads = sw.buttons.find((x) => x.text === 'Reading');
-      assert.ok(leads, 'Reading is listed');
+      await until(b, s.sessionId, true, Date.now());
+      await sleep(350);   // the rail slides in over 200 ms: coordinates read mid-slide miss the button
+      const sw = await switcher(b, s.sessionId);
+      const space = sw.buttons.find((x) => x.text === 'Me');
+      assert.ok(space, 'Me is a square');
+      await click(b, s.sessionId, space.x, space.y);
+      // Me was never used: nothing is switched or opened, its mega tabs are listed to choose from
+      const listed = await waitFor(async () => {
+        const now = await switcher(b, s.sessionId);
+        assert.ok(now?.buttons.some((x) => x.text === 'Reading'), 'the list has not come');
+        return now;
+      });
+      assert.deepEqual(listed.buttons.map((x) => x.text).filter((x) => ['Reading', 'Archive'].includes(x)), ['Reading', 'Archive']);
+      assert.notEqual(await windowWs(), mid['Me · Reading'], 'the click on the space showed no mega tab by itself');
+      const leads = listed.buttons.find((x) => x.text === 'Reading');
       await click(b, s.sessionId, leads.x, leads.y);
       await waitFor(async () => assert.equal(await windowWs(), mid['Me · Reading']));
       await idle();
@@ -481,7 +500,7 @@ test('Edge reveal and Settings: opt-in, the mini switcher, the guard on messages
     await idle();
   });
 
-  await t.test('C43: a script in a web page is refused for every message type; the mega port gives it state, show and openPanel only', async () => {
+  await t.test('C43: a script in a web page is refused for every message type; the mega port gives it state, show, openPanel, edgeRail, edgeGo and edgeBack only', async () => {
     const s = await attach(b, (u) => u === pageUrl);
     try {
       await b.send('Page.bringToFront', {}, s.sessionId);
@@ -500,7 +519,7 @@ test('Edge reveal and Settings: opt-in, the mini switcher, the guard on messages
       } finally {
         await detach(b, own);
       }
-      // The port: only three types, the rest named "not allowed"
+      // The port: only six types, the rest named "not allowed"
       const port = (type, args = {}) => `new Promise((ok) => { const p = chrome.runtime.connect({ name: 'mega' }); p.onMessage.addListener((m) => { p.disconnect(); ok(m); }); p.onDisconnect.addListener(() => ok({ gone: true })); p.postMessage({ id: 7, type: ${JSON.stringify(type)}, ...${JSON.stringify(args)} }); })`;
       for (const type of ['spaces', 'cover', 'putCover', 'switchSpace', 'newSpace', 'renameSpace', 'setEdge', 'edgeState', 'delete', 'import', 'nope']) {
         const r = await inContentScript(b, s, port(type, { space: 'Me', name: 'evil', on: true, wsId: 'x', data: 'x', to: 'evil' }));
@@ -515,6 +534,19 @@ test('Edge reveal and Settings: opt-in, the mini switcher, the guard on messages
       assert.equal(st.result.space, 'Me');
       assert.deepEqual(st.result.megas.map((m) => [m.name, m.current]), [['Reading', false], ['Archive', false]]);
       assert.deepEqual(Object.keys(st.result.megas[0]).sort(), ['current', 'id', 'name']);
+      // edgeRail: each space's name and mood color, which one is shown, whether Back has somewhere to go: no mega tab
+      // names, counts, titles or addresses
+      const rail = await inContentScript(b, s, port('edgeRail', { windowId: 999999 }));
+      assert.equal(rail.ok, true, JSON.stringify(rail));
+      assert.deepEqual(Object.keys(rail.result).sort(), ['back', 'spaces']);
+      assert.ok(rail.result.spaces.length >= 1);
+      for (const sp of rail.result.spaces) assert.deepEqual(Object.keys(sp).sort(), ['current', 'hue', 'name']);
+      assert.ok(rail.result.spaces.find((x) => x.name === 'Me'));
+      assert.ok(!JSON.stringify(rail.result).includes('Reading'), 'no mega tab name');
+      assert.ok(!JSON.stringify(rail.result).includes('http'), 'no address');
+      // edgeGo with a space that does not exist shows nothing and lists nothing
+      const none = await inContentScript(b, s, port('edgeGo', { space: 'No such space', windowId: 999999 }));
+      assert.deepEqual(none, { id: 7, ok: true, result: { wsId: null, megas: [] } });
       // show: allowed (and acts on the page's own window, whatever windowId it names)
       const sh = await inContentScript(b, s, port('show', { wsId: mid['Me · Archive'], windowId: 999999 }));
       assert.equal(sh.ok, true, JSON.stringify(sh));
@@ -534,14 +566,17 @@ test('Edge reveal and Settings: opt-in, the mini switcher, the guard on messages
       const panels = () => b.sw("return (await chrome.runtime.getContexts({ contextTypes: ['SIDE_PANEL'] })).length;");
       assert.equal(await panels(), 0, 'no side panel open yet');
       await mouse(b, s.sessionId, 'mouseMoved', 2, 300);
-      const { sw } = await until(b, s.sessionId, true, Date.now());
+      await until(b, s.sessionId, true, Date.now());
+      await sleep(350);   // the rail slides in over 200 ms
+      const sw = await switcher(b, s.sessionId);
       const open = sw.buttons.find((x) => x.text === 'Open panel');
+      assert.ok(open, 'Open panel is the last square');
       await click(b, s.sessionId, open.x, open.y);
       await waitFor(async () => assert.equal(await panels(), 1, 'the side panel did not open'), { timeout: 8000 }).catch((e) => {
         tt.diagnostic('Chrome refused sidePanel.open() for this click: ' + e.message);
         throw e;
       });
-      assert.equal((await switcher(b, s.sessionId)), null, 'the switcher leaves after the click');
+      await until(b, s.sessionId, false, Date.now(), 2000);   // it slides away after the click
       const ctx = await b.sw("return (await chrome.runtime.getContexts({ contextTypes: ['SIDE_PANEL'] })).map((c) => c.documentUrl);");
       assert.ok(ctx[0].includes('sidepanel.html'), ctx[0]);
       // Close it again: a second real click is not needed here
@@ -651,12 +686,12 @@ test('Edge reveal and Settings: opt-in, the mini switcher, the guard on messages
     await b.sw('chrome.runtime.reload();').catch(() => {});
     await b.attachWorker();
     await waitFor(async () => assert.deepEqual(await registered(), ['megatabs-edge']));
-    assert.deepEqual(await setting(), { on: true, side: 'left' });
+    assert.deepEqual(await setting(), { on: true, side: 'left', size: 'hidden' });
     // Chrome will not take away the permission of this copy (it is a required one), so "the permission is
     // gone" is staged by making the check say so: what edgeSync does then is the real code
     await b.sw('globalThis.__held = edgeHasPermission; edgeHasPermission = async () => false; await edgeSync(); edgeHasPermission = globalThis.__held; return true;');
     assert.deepEqual(await registered(), [], 'no script is left registered');
-    assert.deepEqual(await setting(), { on: false, side: 'left' }, 'the setting is off, the side kept');
+    assert.deepEqual(await setting(), { on: false, side: 'left', size: 'hidden' }, 'the setting is off, the side kept');
   });
 
   await t.test('C36, C42: Edge reveal switched on again and then off from Settings: nothing registered, the open page stops showing it, a page opened now never has it', async () => {
@@ -674,7 +709,7 @@ test('Edge reveal and Settings: opt-in, the mini switcher, the guard on messages
       // Off
       await clickEl(b, st.sessionId, '#edge-on');
       await waitFor(async () => assert.deepEqual(await registered(), []));
-      assert.deepEqual(await setting(), { on: false, side: 'left' });
+      assert.deepEqual(await setting(), { on: false, side: 'left', size: 'hidden' });
       // The last step asks Chrome to drop the host permission. This copy holds it as a required one, which Chrome
       // refuses; the page says so. (With the shipped optional <all_urls> there is nothing to refuse: see the top.)
       await waitFor(async () => assert.match(await note(st, 'edge-note'), /You cannot remove required permissions/));

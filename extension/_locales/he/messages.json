@@ -3,10 +3,10 @@
     "message": "he"
   },
   "extName": {
-    "message": "Mega Tabs: מרחבים, הערות ולוח"
+    "message": "Mega Tabs: שחזור לשוניות ומרחבים"
   },
   "extDescription": {
-    "message": "החליפו ערכת לשוניות לפי פרויקט בלי לטעון מחדש. לצדן הערות ולוח שגם ה-AI שלכם יכול לערוך. פרטי וחינמי."
+    "message": "שחזור לשוניות שנסגרו, לכל מרחב. החלפת ערכות בלי טעינה מחדש. בלי חשבון, בלי הגבלה על מרחבים. חינמי."
   },
   "cmdOpen": {
     "message": "פתיחת רשימת סביבות העבודה"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "כל המרחבים"
   },
-  "switchSpace": {
-    "message": "החלפת מרחב"
-  },
   "board": {
     "message": "לוח"
   },
@@ -249,10 +246,10 @@
     "message": "הצגה בשולי המסך"
   },
   "edgeToggle": {
-    "message": "הצגת מחליף קטן כשהסמן נשאר בשולי המסך"
+    "message": "הצגת פס של ריבועים צבעוניים בשולי המסך, ריבוע אחד לכל מרחב"
   },
   "edgeHelp": {
-    "message": "השאירו את הסמן רגע בשוליים והמגה-לשוניות שלכם יופיעו מעל הדף. Chrome ישאל פעם אחת על הרשאה לפעול בדפי אינטרנט. המחליף לא קורא מהם דבר ולא שולח דבר לשום מקום. הוא לא יופיע בדף הלשונית החדשה ובדפי chrome://."
+    "message": "פס שקט של ריבועים צבעוניים, ריבוע אחד לכל מרחב, יושב בשולי דפי אינטרנט. הצביעו עליו כדי לראות את השמות, ולחצו על ריבוע כדי להציג את המגה-לשונית האחרונה שבה השתמשתם באותו מרחב. הריבוע הראשון חוזר למגה-לשונית הקודמת. Chrome שואל פעם אחת על הרשאה לפעול בדפי אינטרנט. הפס לא קורא מהם דבר ולא שולח דבר לשום מקום. הוא לא מופיע בדף הלשונית החדשה או בדפי chrome://."
   },
   "side": {
     "message": "צד"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "הקלדה בקובץ הזה (E)"
   },
-  "openCursor": {
-    "message": "פתיחה ב-Cursor"
+  "openFile": {
+    "message": "פתיחה"
   },
-  "openCursorTitle": {
-    "message": "פתיחת הקובץ הזה ב-Cursor"
+  "openFileTitle": {
+    "message": "פתיחת הקובץ הזה באפליקציית ברירת המחדל"
+  },
+  "openFailed": {
+    "message": "לא ניתן היה לפתוח את הקובץ ($1)."
   },
   "typeHere": {
     "message": "כתבו כאן."
@@ -435,7 +435,7 @@
     "message": "נשמר"
   },
   "mixedEol": {
-    "message": "סופי שורות מעורבים: ערכו את הקובץ הזה ב-Cursor."
+    "message": "סופי שורות מעורבים: ערכו את הקובץ הזה בעורך אחר."
   },
   "notSavedWhy": {
     "message": "לא נשמר ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "לא ניתן לפתוח את הקובץ הזה כאן ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "לא ניתן לפתוח את הקובץ הזה כאן ($1). Cursor יכול."
-  },
   "cannotOpenCanvas": {
     "message": "לא ניתן לפתוח את הלוח הזה כאן ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "לא ניתן לפתוח את הלוח הזה כאן ($1). Cursor יכול."
   },
   "waitingStorage": {
     "message": "ממתין לאחסון הלוח."
@@ -642,7 +636,7 @@
     "message": "כרטיס מסוג $1"
   },
   "sInvalid": {
-    "message": "הקובץ הזה אינו JSON Canvas ($1). תקנו אותו ב-Cursor; בינתיים דבר לא נשמר כאן."
+    "message": "הקובץ הזה אינו JSON Canvas ($1). תקנו אותו בעורך אחר; בינתיים דבר לא נשמר כאן."
   },
   "sInvalidNow": {
     "message": "השתנה בדיסק וכעת אינו JSON Canvas ($1). דבר לא יישמר כאן עד שיהיה תקין שוב."
@@ -702,7 +696,10 @@
     "message": "לא ניתן היה לצייר את הלוח הזה ($1)."
   },
   "cvDrawFail2": {
-    "message": "דבר לא השתנה בדיסק. פתחו ב-Cursor או בחרו לוח אחר."
+    "message": "דבר לא השתנה בדיסק. פתחו אותו בעורך אחר או בחרו לוח אחר."
+  },
+  "cvDiagramFailed": {
+    "message": "לא ניתן היה לצייר את התרשים הזה ($1)."
   },
   "statusDeleted": {
     "message": "נמחק בדיסק"
@@ -733,5 +730,225 @@
   },
   "megaTabs_two": {
     "message": "$1 מגה-לשוניות"
+  },
+  "spaceColor": {
+    "message": "צבע המרחב הזה"
+  },
+  "colorBlue": {
+    "message": "כחול"
+  },
+  "colorGreen": {
+    "message": "ירוק"
+  },
+  "colorAmber": {
+    "message": "ענבר"
+  },
+  "colorRose": {
+    "message": "ורוד"
+  },
+  "colorViolet": {
+    "message": "סגול"
+  },
+  "colorNone": {
+    "message": "ללא צבע"
+  },
+  "moodWork": {
+    "message": "עבודה"
+  },
+  "moodLearn": {
+    "message": "למידה"
+  },
+  "moodRest": {
+    "message": "מנוחה"
+  },
+  "moodLabel": {
+    "message": "תווית, למשל עבודה, למידה או מנוחה"
+  },
+  "pickMega": {
+    "message": "בחרו מגה-לשונית לפתיחה, או התחילו חדשה."
+  },
+  "modeTabs": {
+    "message": "לשוניות"
+  },
+  "viewLabel": {
+    "message": "תצוגת החלונית"
+  },
+  "notesHereTitle": {
+    "message": "הצגת ההערות של $1 כאן, בחלונית"
+  },
+  "howToggle": {
+    "message": "הצגת שורת ”איך זה עובד” מתחת למגה-לשונית הנוכחית"
+  },
+  "panelHeading": {
+    "message": "חלונית"
+  },
+  "edgeSize": {
+    "message": "גודל הפס"
+  },
+  "edgeSizeS": {
+    "message": "קטן"
+  },
+  "edgeSizeM": {
+    "message": "בינוני"
+  },
+  "edgeSizeL": {
+    "message": "גדול"
+  },
+  "edgeSizeHidden": {
+    "message": "מוסתר עד שאעצור את הסמן בשוליים"
+  },
+  "edgeSizeDrawer": {
+    "message": "כל הלוח, כשאני משאיר את הסמן בקצה"
+  },
+  "keepOpen": {
+    "message": "להשאיר פתוח"
+  },
+  "edgeBack": {
+    "message": "חזרה"
+  },
+  "backBtn": {
+    "message": "חזרה"
+  },
+  "backTitle": {
+    "message": "חזרה אל $1"
+  },
+  "closedHead": {
+    "message": "נסגרו לאחרונה"
+  },
+  "closedReopen": {
+    "message": "פתיחה מחדש של $1 ב-$2"
+  },
+  "closedMore": {
+    "message": "הצג הכול ($1)"
+  },
+  "closedFewer": {
+    "message": "הצג פחות"
+  },
+  "closedFold": {
+    "message": "סגורות: $1"
+  },
+  "roomButton": {
+    "message": "חדר"
+  },
+  "compassOpen": {
+    "message": "פתיחת החדר של מגה־לשונית זו בתלת־ממד"
+  },
+  "bubbleFilesOff": {
+    "message": "לא ניתן היה לקרוא את ההערות: העוזר של Board לא הוגדר."
+  },
+  "roomBack": {
+    "message": "חזרה לחדר הקודם"
+  },
+  "roomWhere": {
+    "message": "איפה אתם בתלת־ממד"
+  },
+  "roomsInside": {
+    "message": "חדרים בפנים"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "החדר הזה נשמר רק בדפדפן הזה; ה-AI לא יראה אותו עד שעוזר ה-Board יעודכן.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "הציור בחדר הזה כמעט מלא; הקווים הישנים ביותר יעברו לארכיון שלו.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ מהקווים הישנים ביותר הועברו לארכיון החדר כדי לפנות מקום.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "תוכנית"
+  },
+  "planFree": {
+    "message": "תוכנית חינמית"
+  },
+  "planPro": {
+    "message": "תוכנית Pro"
+  },
+  "planOwner": {
+    "message": "כל התכונות פעילות בעותק הזה."
+  },
+  "planTestMode": {
+    "message": "מצב בדיקה: אין תשלום אמיתי."
+  },
+  "planUpgrade": {
+    "message": "שדרוג ל-Pro"
+  },
+  "planManage": {
+    "message": "ניהול התוכנית"
+  },
+  "planLogin": {
+    "message": "כבר שילמת? התחברות"
+  },
+  "planPay": {
+    "message": "תשלום בכרטיס בדיקה"
+  },
+  "planPaidDone": {
+    "message": "שולם. אפשר לסגור את הכרטיסייה."
+  },
+  "asksCount": {
+    "message": "בקשות עבורך: $1"
+  },
+  "asksPaste": {
+    "message": "הדבק את התשובה שלך"
+  },
+  "asksSend": {
+    "message": "שלח תשובה"
+  },
+  "asksLoose": {
+    "message": "מגה-לשונית ללא שם"
+  },
+  "megaUnloadHeading": {
+    "message": "זיכרון"
+  },
+  "megaUnloadLabel": {
+    "message": "פרוק מגה-לשוניות שאני לא נמצא בהן אחרי"
+  },
+  "unloadNever": {
+    "message": "אף פעם"
+  },
+  "unloadMinutes": {
+    "message": "$1 דקות"
+  },
+  "unloadHour": {
+    "message": "שעה אחת"
+  },
+  "keptHint": {
+    "message": "הלשוניות האחרות שלכם נשמרו. ‹ חזרה מחזיר אתכם אליהן."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs הותקן"
+  },
+  "welcomePin": {
+    "message": "כדי שיהיה בהישג יד, לחצו על סמל חלק הפאזל בסרגל הכלים של Chrome, ואז על הסיכה שליד Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "לחצו על הסמל של Mega Tabs כדי לפתוח את החלונית שלו."
+  },
+  "welcomeOpenKey": {
+    "message": "לחצו על הסמל של Mega Tabs, או הקישו $1, כדי לפתוח את החלונית שלו."
+  },
+  "welcomeWhat": {
+    "message": "מגה-לשונית היא ערכת לשוניות שעוברים אליה בבת אחת. צרו אחת בחלונית באמצעות + מגה-לשונית חדשה."
+  },
+  "notesNeedFolder": {
+    "message": "כדי לשמור הערות, בחרו תיקייה. העוזר שמאחורי הגדרה הוא אופציונלי, כרגע למפתחים."
   }
 }

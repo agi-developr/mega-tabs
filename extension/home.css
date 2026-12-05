@@ -5,11 +5,12 @@ body.home { display: block; height: auto; min-height: 100%; padding: 48px 56px 6
 .home header .dim { margin: 0; }
 .home h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
 
-.home #setup {
+.home #setup, .home #welcome {
   max-width: 560px; margin: 0 0 32px; padding: 16px 18px;
   border: 1px solid var(--line); border-radius: 12px; background: var(--active-bg); line-height: 1.55;
 }
-.home #setup p { margin: 0 0 8px; }
+.home #setup p, .home #welcome p { margin: 0 0 8px; }
+.home #welcome p:last-child { margin: 0; }
 .home #setup p:last-child { margin: 0; }
 .home code { font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; padding: 1px 5px; border-radius: 5px; background: var(--hover); }
 
@@ -43,3 +44,12 @@ div.tile.new .cover { aspect-ratio: auto; padding: 38px 14px 10px; }
 div.tile.new input.inline { text-align: center; }
 
 .home .error { margin: 18px 0 0; padding: 0; }
+
+/* A space with no last used mega tab: its mega tabs, to choose from */
+.home #choose { max-width: 560px; margin: 0 0 28px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--active-bg); }
+.home #choose p { margin: 0 0 10px; }
+.home #choose .choice { display: block; width: 100%; text-align: start; padding: 8px 10px; margin: 2px 0; border-radius: 8px; font-size: 14px; }
+.home #choose .choice:hover { background: var(--hover); }
+.home #choose .add-mega { display: block; margin: 8px 0 0; padding: 4px 6px; font-size: 13px; }
+.home #choose .add-mega:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.home #choose input.inline { margin-top: 8px; }

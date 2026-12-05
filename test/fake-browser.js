@@ -546,6 +546,7 @@ class Browser {
         getURL: (p) => b.origin + String(p).replace(/^\//, ''),
         onMessage: b.event('runtime.onMessage'),
         onInstalled: b.event('runtime.onInstalled'),
+        onConnect: b.event('runtime.onConnect'),   // extension/make.js (MT-Narrow5 row 11) listens for the room page's port; the fake had none, so every suite that loads background.js died
         onStartup: b.event('runtime.onStartup'),
       },
       i18n: { getMessage: (key, subs) => i18n.getMessage(DE, key, subs) },

@@ -3,10 +3,10 @@
     "message": "ms"
   },
   "extName": {
-    "message": "Mega Tabs: Ruang, Nota & Kanvas"
+    "message": "Mega Tabs: Pulihkan Tab & Ruang"
   },
   "extDescription": {
-    "message": "Tukar set tab mengikut projek tanpa muat semula. Ada nota dan kanvas yang AI anda boleh sunting. Peribadi dan percuma."
+    "message": "Pulihkan tab yang ditutup, bagi setiap ruang. Tukar set tab tanpa muat semula. Tanpa akaun, tiada had ruang. Percuma."
   },
   "cmdOpen": {
     "message": "Buka senarai ruang kerja"
@@ -155,9 +155,6 @@
   "allSpaces": {
     "message": "Semua ruang"
   },
-  "switchSpace": {
-    "message": "Tukar ruang"
-  },
   "board": {
     "message": "Papan"
   },
@@ -243,10 +240,10 @@
     "message": "Muncul di tepi"
   },
   "edgeToggle": {
-    "message": "Tunjuk penukar kecil apabila penuding berhenti di tepi skrin"
+    "message": "Tunjukkan bar petak berwarna di tepi skrin, satu bagi setiap ruang"
   },
   "edgeHelp": {
-    "message": "Biarkan penuding di tepi seketika dan mega tab anda muncul di atas halaman. Chrome meminta kebenaran sekali untuk berjalan pada halaman web. Penukar tidak membaca apa-apa daripadanya dan tidak menghantar ke mana-mana. Ia tidak muncul pada halaman tab baharu dan halaman chrome://."
+    "message": "Bar petak berwarna yang tenang, satu bagi setiap ruang, berada di tepi halaman web. Halakan penuding ke situ untuk melihat nama, dan klik sebuah petak untuk menunjukkan mega tab terakhir ruang itu. Petak pertama kembali ke mega tab sebelumnya. Chrome meminta kebenaran sekali untuk berjalan pada halaman web. Bar ini tidak membaca apa-apa daripadanya dan tidak menghantar apa-apa ke mana-mana. Ia tidak muncul pada halaman tab baharu atau halaman chrome://."
   },
   "side": {
     "message": "Sisi"
@@ -407,11 +404,14 @@
   "typeInFile": {
     "message": "Taip dalam fail ini (E)"
   },
-  "openCursor": {
-    "message": "Buka dalam Cursor"
+  "openFile": {
+    "message": "Buka"
   },
-  "openCursorTitle": {
-    "message": "Buka fail ini dalam Cursor"
+  "openFileTitle": {
+    "message": "Buka fail ini dalam apl lalai"
+  },
+  "openFailed": {
+    "message": "Fail tidak dapat dibuka ($1)."
   },
   "typeHere": {
     "message": "Taip di sini."
@@ -429,7 +429,7 @@
     "message": "Disimpan"
   },
   "mixedEol": {
-    "message": "Pengakhir baris bercampur: sunting fail ini dalam Cursor."
+    "message": "Pengakhir baris bercampur: sunting fail ini dalam editor lain."
   },
   "notSavedWhy": {
     "message": "Belum disimpan ($1)"
@@ -476,14 +476,8 @@
   "cannotOpenNote": {
     "message": "Fail ini tidak dapat dibuka di sini ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Fail ini tidak dapat dibuka di sini ($1). Cursor boleh."
-  },
   "cannotOpenCanvas": {
     "message": "Kanvas ini tidak dapat dibuka di sini ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Kanvas ini tidak dapat dibuka di sini ($1). Cursor boleh."
   },
   "waitingStorage": {
     "message": "Menunggu storan papan."
@@ -636,7 +630,7 @@
     "message": "Kad jenis $1"
   },
   "sInvalid": {
-    "message": "Fail ini bukan JSON Canvas ($1). Betulkan dalam Cursor; sementara itu tiada apa disimpan di sini."
+    "message": "Fail ini bukan JSON Canvas ($1). Betulkan dalam editor lain; sementara itu tiada apa disimpan di sini."
   },
   "sInvalidNow": {
     "message": "Berubah pada cakera dan kini bukan JSON Canvas ($1). Tiada apa akan disimpan di sini sehingga ia sah semula."
@@ -696,7 +690,10 @@
     "message": "Kanvas ini tidak dapat dilukis ($1)."
   },
   "cvDrawFail2": {
-    "message": "Tiada yang berubah pada cakera. Buka dalam Cursor atau pilih kanvas lain."
+    "message": "Tiada yang berubah pada cakera. Buka dalam editor lain atau pilih kanvas lain."
+  },
+  "cvDiagramFailed": {
+    "message": "Rajah ini tidak dapat dilukis ($1)."
   },
   "statusDeleted": {
     "message": "Dipadam pada cakera"
@@ -715,5 +712,225 @@
   },
   "megaTabs_other": {
     "message": "$1 mega tab"
+  },
+  "spaceColor": {
+    "message": "Warna ruang ini"
+  },
+  "colorBlue": {
+    "message": "Biru"
+  },
+  "colorGreen": {
+    "message": "Hijau"
+  },
+  "colorAmber": {
+    "message": "Ambar"
+  },
+  "colorRose": {
+    "message": "Merah jambu"
+  },
+  "colorViolet": {
+    "message": "Ungu"
+  },
+  "colorNone": {
+    "message": "Tiada warna"
+  },
+  "moodWork": {
+    "message": "Kerja"
+  },
+  "moodLearn": {
+    "message": "Belajar"
+  },
+  "moodRest": {
+    "message": "Rehat"
+  },
+  "moodLabel": {
+    "message": "Label, contohnya kerja, belajar atau rehat"
+  },
+  "pickMega": {
+    "message": "Pilih mega tab untuk dibuka, atau mulakan yang baharu."
+  },
+  "modeTabs": {
+    "message": "Tab"
+  },
+  "viewLabel": {
+    "message": "Paparan panel"
+  },
+  "notesHereTitle": {
+    "message": "Tunjukkan nota $1 di sini, dalam panel"
+  },
+  "howToggle": {
+    "message": "Tunjukkan baris “cara ia berfungsi” di bawah mega tab semasa"
+  },
+  "panelHeading": {
+    "message": "Panel"
+  },
+  "edgeSize": {
+    "message": "Saiz bar"
+  },
+  "edgeSizeS": {
+    "message": "Kecil"
+  },
+  "edgeSizeM": {
+    "message": "Sederhana"
+  },
+  "edgeSizeL": {
+    "message": "Besar"
+  },
+  "edgeSizeHidden": {
+    "message": "Tersembunyi sehingga saya biarkan penuding di tepi"
+  },
+  "edgeSizeDrawer": {
+    "message": "Seluruh panel, apabila saya rehatkan penuding di tepi"
+  },
+  "keepOpen": {
+    "message": "Kekalkan terbuka"
+  },
+  "edgeBack": {
+    "message": "Kembali"
+  },
+  "backBtn": {
+    "message": "Kembali"
+  },
+  "backTitle": {
+    "message": "Kembali ke $1"
+  },
+  "closedHead": {
+    "message": "Baru ditutup"
+  },
+  "closedReopen": {
+    "message": "Buka semula $1 dalam $2"
+  },
+  "closedMore": {
+    "message": "Tunjuk semua ($1)"
+  },
+  "closedFewer": {
+    "message": "Tunjuk kurang"
+  },
+  "closedFold": {
+    "message": "Ditutup: $1"
+  },
+  "roomButton": {
+    "message": "Bilik"
+  },
+  "compassOpen": {
+    "message": "Buka bilik mega tab ini dalam 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Nota anda tidak dapat dibaca: pembantu Board belum disediakan."
+  },
+  "roomBack": {
+    "message": "Kembali ke bilik sebelumnya"
+  },
+  "roomWhere": {
+    "message": "Kedudukan anda dalam 3D"
+  },
+  "roomsInside": {
+    "message": "Bilik di dalam"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Bilik ini hanya disimpan dalam pelayar ini; AI tidak dapat melihatnya sehingga pembantu Board dikemas kini.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Lukisan bilik ini hampir penuh; garisan paling lama akan dipindahkan ke arkibnya.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ garisan paling lama dipindahkan ke arkib bilik ini untuk memberi ruang.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Pelan"
+  },
+  "planFree": {
+    "message": "Pelan percuma"
+  },
+  "planPro": {
+    "message": "Pelan Pro"
+  },
+  "planOwner": {
+    "message": "Semua ciri dihidupkan dalam salinan ini."
+  },
+  "planTestMode": {
+    "message": "Mod ujian: tiada bayaran sebenar."
+  },
+  "planUpgrade": {
+    "message": "Naik taraf ke Pro"
+  },
+  "planManage": {
+    "message": "Urus pelan"
+  },
+  "planLogin": {
+    "message": "Sudah bayar? Log masuk"
+  },
+  "planPay": {
+    "message": "Bayar dengan kad ujian"
+  },
+  "planPaidDone": {
+    "message": "Sudah dibayar. Anda boleh menutup tab ini."
+  },
+  "asksCount": {
+    "message": "Permintaan untuk anda: $1"
+  },
+  "asksPaste": {
+    "message": "Tampal jawapan anda"
+  },
+  "asksSend": {
+    "message": "Hantar jawapan"
+  },
+  "asksLoose": {
+    "message": "Mega tab tanpa nama"
+  },
+  "megaUnloadHeading": {
+    "message": "Memori"
+  },
+  "megaUnloadLabel": {
+    "message": "Nyahmuat mega tab yang saya tidak berada di dalamnya selepas"
+  },
+  "unloadNever": {
+    "message": "tidak pernah"
+  },
+  "unloadMinutes": {
+    "message": "$1 minit"
+  },
+  "unloadHour": {
+    "message": "1 jam"
+  },
+  "keptHint": {
+    "message": "Tab anda yang lain disimpan. ‹ Kembali akan membawa anda kepadanya."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs telah dipasang"
+  },
+  "welcomePin": {
+    "message": "Untuk memudahkan akses, klik kepingan teka-teki di bahagian atas kanan Chrome, kemudian pin di sebelah Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Klik ikon Mega Tabs untuk membuka panelnya."
+  },
+  "welcomeOpenKey": {
+    "message": "Klik ikon Mega Tabs, atau tekan $1, untuk membuka panelnya."
+  },
+  "welcomeWhat": {
+    "message": "Mega tab ialah set tab yang anda tukar sekali gus. Buat satu dalam panel dengan + Mega tab baharu."
+  },
+  "notesNeedFolder": {
+    "message": "Untuk menyimpan nota, pilih folder. Pembantu di sebalik Sediakan adalah pilihan, untuk pembangun buat masa ini."
   }
 }

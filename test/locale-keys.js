@@ -19,7 +19,8 @@ const LEGACY_FILES = ['popup.js', 'popup.html', 'transfer.js', 'transfer.html', 
 // Not translated beyond English and German: messages thrown for a call no page of ours makes (a bad choice sent by hand
 // to the background page), and the field-level diagnostics of the import check
 const TECHNICAL_KEYS = [
-  'unloadInvalid', 'importModeUnknown', 'importReplaceUnconfirmed', 'earlierGone', 'autoBackupInvalid',
+  'unloadInvalid',
+  'importModeUnknown', 'importReplaceUnconfirmed', 'earlierGone', 'autoBackupInvalid',
   // What the import check says about one field of a file that is not an export (it names JSON fields: id, collapsed, groups).
   // Shown in Settings only for a damaged file; Chrome falls back to English where a language lacks them.
   'exNotText', 'exTooLong', 'exNotList', 'exBadUrl', 'exJavascript', 'exOwnPage', 'exBadVersion', 'exNewerVersion', 'exNotObject',

@@ -3,10 +3,10 @@
     "message": "sr"
   },
   "extName": {
-    "message": "Mega Tabs: простори, белешке и платно"
+    "message": "Mega Tabs: враћање картица и простори"
   },
   "extDescription": {
-    "message": "Мењајте скуп картица по пројекту без поновног учитавања. Уз то белешке и платно које уређује и ваш AI. Приватно и бесплатно."
+    "message": "Вратите затворене картице, по простору. Мењајте скуп без поновног учитавања. Без налога и без ограничења простора. Бесплатно."
   },
   "cmdOpen": {
     "message": "Отвори листу радних простора"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Сви простори"
   },
-  "switchSpace": {
-    "message": "Промени простор"
-  },
   "board": {
     "message": "Табла"
   },
@@ -249,10 +246,10 @@
     "message": "Приказ на ивици"
   },
   "edgeToggle": {
-    "message": "Прикажи мали мењач када показивач застане на ивици екрана"
+    "message": "Прикажи траку обојених квадрата на ивици екрана, по један за сваки простор"
   },
   "edgeHelp": {
-    "message": "Задржите показивач на ивици тренутак и ваше мегакартице се појаве изнад странице. Chrome једном тражи дозволу за рад на веб-страницама. Мењач са њих ништа не чита и никуда ништа не шаље. Не појављује се на страници нове картице ни на страницама chrome://."
+    "message": "Мирна трака обојених квадрата, по један за сваки простор, налази се на ивици веб-страница. Покажите на њу да видите називе и кликните на квадрат да се прикаже последња мегакартица тог простора. Први квадрат враћа на претходну мегакартицу. Chrome једном тражи дозволу за рад на веб-страницама. Трака са њих ништа не чита и нигде ништа не шаље. Не појављује се на страници нове картице ни на страницама chrome://."
   },
   "side": {
     "message": "Страна"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Пишите у ову датотеку (E)"
   },
-  "openCursor": {
-    "message": "Отвори у Cursor-у"
+  "openFile": {
+    "message": "Отвори"
   },
-  "openCursorTitle": {
-    "message": "Отвори ову датотеку у Cursor-у"
+  "openFileTitle": {
+    "message": "Отвори ову датотеку у подразумеваној апликацији"
+  },
+  "openFailed": {
+    "message": "Датотеку није могуће отворити ($1)."
   },
   "typeHere": {
     "message": "Пишите овде."
@@ -435,7 +435,7 @@
     "message": "Сачувано"
   },
   "mixedEol": {
-    "message": "Помешани завршеци редова: уредите ову датотеку у Cursor-у."
+    "message": "Помешани завршеци редова: уредите ову датотеку у другом уређивачу."
   },
   "notSavedWhy": {
     "message": "Није сачувано ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Ова датотека не може овде да се отвори ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Ова датотека не може овде да се отвори ($1). Cursor може."
-  },
   "cannotOpenCanvas": {
     "message": "Ово платно не може овде да се отвори ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Ово платно не може овде да се отвори ($1). Cursor може."
   },
   "waitingStorage": {
     "message": "Чекам складиште табле."
@@ -642,7 +636,7 @@
     "message": "Картица врсте $1"
   },
   "sInvalid": {
-    "message": "Ова датотека није JSON Canvas ($1). Поправите је у Cursor-у; дотле се овде ништа не чува."
+    "message": "Ова датотека није JSON Canvas ($1). Поправите је у другом уређивачу; дотле се овде ништа не чува."
   },
   "sInvalidNow": {
     "message": "Промењено на диску и сада није JSON Canvas ($1). Овде се ништа неће чувати док не постане поново исправно."
@@ -702,7 +696,10 @@
     "message": "Ово платно није могло да се нацрта ($1)."
   },
   "cvDrawFail2": {
-    "message": "На диску се ништа није променило. Отворите у Cursor-у или изаберите друго платно."
+    "message": "На диску се ништа није променило. Отворите је у другом уређивачу или изаберите друго платно."
+  },
+  "cvDiagramFailed": {
+    "message": "Овај дијаграм није могуће нацртати ($1)."
   },
   "statusDeleted": {
     "message": "Обрисано на диску"
@@ -733,5 +730,225 @@
   },
   "megaTabs_few": {
     "message": "$1 мегакартице"
+  },
+  "spaceColor": {
+    "message": "Боја овог простора"
+  },
+  "colorBlue": {
+    "message": "Плава"
+  },
+  "colorGreen": {
+    "message": "Зелена"
+  },
+  "colorAmber": {
+    "message": "Ћилибарска"
+  },
+  "colorRose": {
+    "message": "Розе"
+  },
+  "colorViolet": {
+    "message": "Љубичаста"
+  },
+  "colorNone": {
+    "message": "Без боје"
+  },
+  "moodWork": {
+    "message": "Посао"
+  },
+  "moodLearn": {
+    "message": "Учење"
+  },
+  "moodRest": {
+    "message": "Одмор"
+  },
+  "moodLabel": {
+    "message": "Ознака, нпр. посао, учење или одмор"
+  },
+  "pickMega": {
+    "message": "Изаберите мегакартицу да је отворите или започните нову."
+  },
+  "modeTabs": {
+    "message": "Картице"
+  },
+  "viewLabel": {
+    "message": "Приказ панела"
+  },
+  "notesHereTitle": {
+    "message": "Прикажи белешке простора $1 овде, у панелу"
+  },
+  "howToggle": {
+    "message": "Прикажи ред „како ово ради“ испод тренутне мегакартице"
+  },
+  "panelHeading": {
+    "message": "Панел"
+  },
+  "edgeSize": {
+    "message": "Величина траке"
+  },
+  "edgeSizeS": {
+    "message": "Мала"
+  },
+  "edgeSizeM": {
+    "message": "Средња"
+  },
+  "edgeSizeL": {
+    "message": "Велика"
+  },
+  "edgeSizeHidden": {
+    "message": "Скривена док не задржим показивач на ивици"
+  },
+  "edgeSizeDrawer": {
+    "message": "Цео панел, када задржим показивач на ивици"
+  },
+  "keepOpen": {
+    "message": "Остави отворено"
+  },
+  "edgeBack": {
+    "message": "Назад"
+  },
+  "backBtn": {
+    "message": "Назад"
+  },
+  "backTitle": {
+    "message": "Назад на $1"
+  },
+  "closedHead": {
+    "message": "Недавно затворено"
+  },
+  "closedReopen": {
+    "message": "Поново отвори $1 у $2"
+  },
+  "closedMore": {
+    "message": "Прикажи све ($1)"
+  },
+  "closedFewer": {
+    "message": "Прикажи мање"
+  },
+  "closedFold": {
+    "message": "Затворено: $1"
+  },
+  "roomButton": {
+    "message": "Соба"
+  },
+  "compassOpen": {
+    "message": "Отвори собу ове мега картице у 3Д"
+  },
+  "bubbleFilesOff": {
+    "message": "Белешке нису могле да се прочитају: помоћник Board није подешен."
+  },
+  "roomBack": {
+    "message": "Назад у претходну собу"
+  },
+  "roomWhere": {
+    "message": "Где сте у 3Д"
+  },
+  "roomsInside": {
+    "message": "Собе унутра"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Ова соба се чува само у овом прегледачу; АИ је не види док се помоћник за Board не ажурира.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Цртеж у овој соби је скоро пун; најстарије линије прелазе у њену архиву.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ најстаријих линија премештено је у архиву собе да би било места.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "План"
+  },
+  "planFree": {
+    "message": "Бесплатни план"
+  },
+  "planPro": {
+    "message": "План Pro"
+  },
+  "planOwner": {
+    "message": "У овој копији су укључене све функције."
+  },
+  "planTestMode": {
+    "message": "Тест режим: нема правог плаћања."
+  },
+  "planUpgrade": {
+    "message": "Пређи на Pro"
+  },
+  "planManage": {
+    "message": "Управљај планом"
+  },
+  "planLogin": {
+    "message": "Већ сте платили? Пријавите се"
+  },
+  "planPay": {
+    "message": "Плати тест картицом"
+  },
+  "planPaidDone": {
+    "message": "Плаћено. Можете да затворите ову картицу."
+  },
+  "asksCount": {
+    "message": "Захтеви за вас: $1"
+  },
+  "asksPaste": {
+    "message": "Налепите свој одговор"
+  },
+  "asksSend": {
+    "message": "Пошаљи одговор"
+  },
+  "asksLoose": {
+    "message": "Мегакартица без назива"
+  },
+  "megaUnloadHeading": {
+    "message": "Меморија"
+  },
+  "megaUnloadLabel": {
+    "message": "Растеретити мегакартице у којима нисам након"
+  },
+  "unloadNever": {
+    "message": "никада"
+  },
+  "unloadMinutes": {
+    "message": "$1 мин"
+  },
+  "unloadHour": {
+    "message": "1 сат"
+  },
+  "keptHint": {
+    "message": "Ваше остале картице су сачуване. ‹ Назад вас враћа на њих."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs је инсталиран"
+  },
+  "welcomePin": {
+    "message": "Да бисте га имали при руци, кликните на слагалицу горе десно у Chrome-у, а затим на чиоду поред Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Кликните на иконицу Mega Tabs да отворите његов панел."
+  },
+  "welcomeOpenKey": {
+    "message": "Кликните на иконицу Mega Tabs или притисните $1 да отворите његов панел."
+  },
+  "welcomeWhat": {
+    "message": "Мегакартица је скуп картица на који прелазите одједном. Направите је у панелу преко + Нова мегакартица."
+  },
+  "notesNeedFolder": {
+    "message": "Да бисте чували белешке, изаберите фасциклу. Помоћник иза Подеси је опциони, за сада за програмере."
   }
 }

@@ -3,10 +3,10 @@
     "message": "es"
   },
   "extName": {
-    "message": "Mega Tabs: espacios, notas y lienzo"
+    "message": "Mega Tabs: restaurar pestañas y espacios"
   },
   "extDescription": {
-    "message": "Cambia de grupo de pestañas por proyecto sin recargar. Notas y un lienzo al lado, que tu IA también puede editar. Privado y gratis."
+    "message": "Restaura pestañas cerradas, por espacio. Cambia de grupo sin recargar. Sin cuenta ni límite de espacios. Gratis."
   },
   "cmdOpen": {
     "message": "Abrir la lista de espacios de trabajo"
@@ -227,9 +227,6 @@
   "allSpaces": {
     "message": "Todos los espacios"
   },
-  "switchSpace": {
-    "message": "Cambiar de espacio"
-  },
   "board": {
     "message": "Tablero"
   },
@@ -315,10 +312,10 @@
     "message": "Aparición en el borde"
   },
   "edgeToggle": {
-    "message": "Mostrar un mini selector cuando el puntero reposa en el borde de la pantalla"
+    "message": "Mostrar una barra de cuadrados de colores en el borde de la pantalla, uno por espacio"
   },
   "edgeHelp": {
-    "message": "Mantén el puntero quieto un momento en el borde y tus mega tabs aparecen sobre la página. Chrome pide permiso una vez para ejecutarse en páginas web. El selector no lee nada de ellas ni envía nada a ningún sitio. No aparece en la página de nueva pestaña ni en páginas chrome://."
+    "message": "Una barra discreta de cuadrados de colores, uno por espacio, queda en el borde de las páginas web. Apunta a ella para ver los nombres y haz clic en un cuadrado para mostrar la última mega tab de ese espacio. El primer cuadrado vuelve a la mega tab anterior. Chrome pide una vez permiso para ejecutarse en páginas web. La barra no lee nada de ellas y no envía nada a ninguna parte. No aparece en la página de nueva pestaña ni en páginas chrome://."
   },
   "side": {
     "message": "Lado"
@@ -479,11 +476,14 @@
   "typeInFile": {
     "message": "Escribir en este archivo (E)"
   },
-  "openCursor": {
-    "message": "Abrir en Cursor"
+  "openFile": {
+    "message": "Abrir"
   },
-  "openCursorTitle": {
-    "message": "Abrir este archivo en Cursor"
+  "openFileTitle": {
+    "message": "Abrir este archivo con la aplicación predeterminada"
+  },
+  "openFailed": {
+    "message": "No se pudo abrir el archivo ($1)."
   },
   "typeHere": {
     "message": "Escribe aquí."
@@ -501,7 +501,7 @@
     "message": "Guardado"
   },
   "mixedEol": {
-    "message": "Finales de línea mezclados: edita este archivo en Cursor."
+    "message": "Finales de línea mezclados: edita este archivo en otro editor."
   },
   "notSavedWhy": {
     "message": "No guardado ($1)"
@@ -548,14 +548,8 @@
   "cannotOpenNote": {
     "message": "Este archivo no se puede abrir aquí ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Este archivo no se puede abrir aquí ($1). Cursor sí puede."
-  },
   "cannotOpenCanvas": {
     "message": "Este lienzo no se puede abrir aquí ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Este lienzo no se puede abrir aquí ($1). Cursor sí puede."
   },
   "waitingStorage": {
     "message": "Esperando al almacenamiento del tablero."
@@ -708,7 +702,7 @@
     "message": "Tarjeta de tipo $1"
   },
   "sInvalid": {
-    "message": "Este archivo no es un JSON Canvas ($1). Arréglalo en Cursor; mientras tanto aquí no se guarda nada."
+    "message": "Este archivo no es un JSON Canvas ($1). Arréglalo en otro editor; mientras tanto aquí no se guarda nada."
   },
   "sInvalidNow": {
     "message": "Cambiado en el disco y ahora no es un JSON Canvas ($1). Aquí no se guarda nada hasta que vuelva a ser válido."
@@ -768,7 +762,10 @@
     "message": "No se pudo dibujar este lienzo ($1)."
   },
   "cvDrawFail2": {
-    "message": "No se cambió nada en el disco. Ábrelo en Cursor o elige otro lienzo."
+    "message": "No se cambió nada en el disco. Ábrelo en otro editor o elige otro lienzo."
+  },
+  "cvDiagramFailed": {
+    "message": "No se pudo dibujar este diagrama ($1)."
   },
   "statusDeleted": {
     "message": "Eliminado en el disco"
@@ -790,5 +787,225 @@
   },
   "megaTabs_other": {
     "message": "$1 mega tabs"
+  },
+  "spaceColor": {
+    "message": "Color de este espacio"
+  },
+  "colorBlue": {
+    "message": "Azul"
+  },
+  "colorGreen": {
+    "message": "Verde"
+  },
+  "colorAmber": {
+    "message": "Ámbar"
+  },
+  "colorRose": {
+    "message": "Rosa"
+  },
+  "colorViolet": {
+    "message": "Violeta"
+  },
+  "colorNone": {
+    "message": "Sin color"
+  },
+  "moodWork": {
+    "message": "Trabajo"
+  },
+  "moodLearn": {
+    "message": "Aprender"
+  },
+  "moodRest": {
+    "message": "Descanso"
+  },
+  "moodLabel": {
+    "message": "Etiqueta, como trabajo, aprender o descanso"
+  },
+  "pickMega": {
+    "message": "Elige un mega tab para abrirlo o empieza uno nuevo."
+  },
+  "modeTabs": {
+    "message": "Pestañas"
+  },
+  "viewLabel": {
+    "message": "Vista del panel"
+  },
+  "notesHereTitle": {
+    "message": "Mostrar aquí, en el panel, las notas de $1"
+  },
+  "howToggle": {
+    "message": "Mostrar la línea «cómo funciona» bajo el mega tab actual"
+  },
+  "panelHeading": {
+    "message": "Panel"
+  },
+  "edgeSize": {
+    "message": "Tamaño de la barra"
+  },
+  "edgeSizeS": {
+    "message": "Pequeña"
+  },
+  "edgeSizeM": {
+    "message": "Mediana"
+  },
+  "edgeSizeL": {
+    "message": "Grande"
+  },
+  "edgeSizeHidden": {
+    "message": "Oculta hasta que deje el puntero en el borde"
+  },
+  "edgeSizeDrawer": {
+    "message": "El panel entero, cuando dejo el puntero en el borde"
+  },
+  "keepOpen": {
+    "message": "Mantener abierto"
+  },
+  "edgeBack": {
+    "message": "Atrás"
+  },
+  "backBtn": {
+    "message": "Atrás"
+  },
+  "backTitle": {
+    "message": "Volver a $1"
+  },
+  "closedHead": {
+    "message": "Cerradas recientemente"
+  },
+  "closedReopen": {
+    "message": "Reabrir $1 en $2"
+  },
+  "closedMore": {
+    "message": "Mostrar todo ($1)"
+  },
+  "closedFewer": {
+    "message": "Mostrar menos"
+  },
+  "closedFold": {
+    "message": "Cerradas: $1"
+  },
+  "roomButton": {
+    "message": "Sala"
+  },
+  "compassOpen": {
+    "message": "Abrir la sala de esta megapestaña en 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "No se pudieron leer tus notas: el ayudante del Board no está configurado."
+  },
+  "roomBack": {
+    "message": "Volver a la sala anterior"
+  },
+  "roomWhere": {
+    "message": "Dónde estás en 3D"
+  },
+  "roomsInside": {
+    "message": "Salas dentro"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Esta sala solo se guarda en este navegador; la IA no puede verla hasta que se actualice el asistente del Board.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "El dibujo de esta sala está casi lleno; las líneas más antiguas pasarán a su archivo.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ de las líneas más antiguas se movieron al archivo de la sala para hacer sitio.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Plan"
+  },
+  "planFree": {
+    "message": "Plan gratuito"
+  },
+  "planPro": {
+    "message": "Plan Pro"
+  },
+  "planOwner": {
+    "message": "Todas las funciones están activas en esta copia."
+  },
+  "planTestMode": {
+    "message": "Modo de prueba: sin pago real."
+  },
+  "planUpgrade": {
+    "message": "Pasar a Pro"
+  },
+  "planManage": {
+    "message": "Gestionar el plan"
+  },
+  "planLogin": {
+    "message": "¿Ya pagaste? Inicia sesión"
+  },
+  "planPay": {
+    "message": "Pagar con una tarjeta de prueba"
+  },
+  "planPaidDone": {
+    "message": "Pagado. Ya puedes cerrar esta pestaña."
+  },
+  "asksCount": {
+    "message": "Peticiones para ti: $1"
+  },
+  "asksPaste": {
+    "message": "Pega tu respuesta"
+  },
+  "asksSend": {
+    "message": "Enviar respuesta"
+  },
+  "asksLoose": {
+    "message": "Mega tab sin nombre"
+  },
+  "megaUnloadHeading": {
+    "message": "Memoria"
+  },
+  "megaUnloadLabel": {
+    "message": "Descargar los mega tabs en los que no estoy tras"
+  },
+  "unloadNever": {
+    "message": "nunca"
+  },
+  "unloadMinutes": {
+    "message": "$1 minutos"
+  },
+  "unloadHour": {
+    "message": "1 hora"
+  },
+  "keptHint": {
+    "message": "Tus otras pestañas se conservan. ‹ Atrás te devuelve a ellas."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs está instalado"
+  },
+  "welcomePin": {
+    "message": "Para tenerlo a mano, haz clic en la pieza de puzle arriba a la derecha de Chrome y luego en la chincheta junto a Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Haz clic en el icono de Mega Tabs para abrir su panel."
+  },
+  "welcomeOpenKey": {
+    "message": "Haz clic en el icono de Mega Tabs, o pulsa $1, para abrir su panel."
+  },
+  "welcomeWhat": {
+    "message": "Un mega tab es un conjunto de pestañas al que cambias de golpe. Crea uno en el panel con + Nuevo mega tab."
+  },
+  "notesNeedFolder": {
+    "message": "Para guardar notas, elige una carpeta. El ayudante de Configurar es opcional, de momento para desarrolladores."
   }
 }

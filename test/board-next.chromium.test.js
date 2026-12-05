@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
-const { Chromium, EXT, waitFor, sleep } = require('./chromium');
+const { Chromium, EXT, waitFor, sleep, stillExpr } = require('./chromium');
 const { install } = require('../install-host');
 
 const bin = process.env.CHROME;
@@ -100,7 +100,7 @@ async function start(t, { host = true, build, space = SPACE, hash = '' } = {}) {
     // the list: [{ key, title }] of every file row, in order
     rows: async () => JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll('#list .file')].map((n) => ({ key: n.title, title: n.querySelector('.title').textContent })))`)),
     titles: async () => (await x.rows()).map((r) => r.title),
-    box: async (sel) => JSON.parse(await ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect(); return r ? JSON.stringify({ x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2, cy: r.y + r.height / 2 }) : 'null'; })()`)),
+    box: async (sel) => (await ev(stillExpr(sel)), JSON.parse(await ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect(); return r ? JSON.stringify({ x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2, cy: r.y + r.height / 2 }) : 'null'; })()`))),
     // keys and text as a person types them
     press: (k, code, text, modifiers = 0) => page(async (s) => {
       await b.send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, text, unmodifiedText: text, modifiers, windowsVirtualKeyCode: k.length === 1 ? k.toUpperCase().charCodeAt(0) : undefined }, s);
@@ -244,13 +244,15 @@ test('Board: notes in mega tab folders, delete and Undo, rename, search, the fil
     await waitFor(async () => assert.notEqual(await x.ev(`document.querySelector('.doc-bar .bar-left span')?.textContent.startsWith('Alpha.md') ?? false`), true), { timeout: 3000 });
     await x.ev(`[...document.querySelectorAll('#toast button')].find((n) => n.textContent === 'Undo').click(), true`);
     await waitFor(async () => assert.equal(x.disk('Alpha.md'), '# Alpha\n\nfirst\ntyped just before deleting\n'));
-    // a note in a mega tab folder
+    // a note in a mega tab folder (its row is there again once the list has redrawn after the Undo)
+    await waitFor(async () => assert.equal(await x.count('[aria-label="Delete Reading/Pitch.md"]'), 1));
     await x.ev(`document.querySelector('[aria-label="Delete Reading/Pitch.md"]').click(), true`);
     await waitFor(async () => assert.equal(fs.existsSync(path.join(x.dir, 'Reading', 'Pitch.md')), false));
     assert.ok(fs.readdirSync(path.join(trashDir, 'Reading')).some((n) => n.startsWith('Pitch.md ')));
     await x.ev(`[...document.querySelectorAll('#toast button')].find((n) => n.textContent === 'Undo').click(), true`);
     await waitFor(async () => assert.equal(x.disk('Reading/Pitch.md'), '# Pitch\n\nthe pitch\n'));
     // a name taken meanwhile: the file comes back under another name, never over the new one
+    await waitFor(async () => assert.equal(await x.count('[aria-label="Delete Reading/Pitch.md"]'), 1));
     await x.ev(`document.querySelector('[aria-label="Delete Reading/Pitch.md"]').click(), true`);
     await waitFor(async () => assert.equal(fs.existsSync(path.join(x.dir, 'Reading', 'Pitch.md')), false));
     fs.writeFileSync(path.join(x.dir, 'Reading', 'Pitch.md'), 'a new file with the old name\n');
@@ -324,10 +326,15 @@ test('Board: notes in mega tab folders, delete and Undo, rename, search, the fil
       assert.equal(await x.ev(`document.querySelector('#list input.rename')?.value`), 'Alpha renamed');
     });
     await x.press('Enter', 'Enter', '\r');
-    // (the host reserves the new name an instant before the old one moves onto it: wait for the old one to go)
-    await waitFor(async () => assert.equal(fs.existsSync(path.join(x.dir, 'Alpha.md')), false, 'the old name is gone'));
-    assert.equal(fs.existsSync(path.join(x.dir, 'Alpha renamed.md')), true);
-    assert.equal(x.disk('Alpha renamed.md'), '# Alpha\n\nfirst\ntyped just before deleting\nunsaved at rename\n', 'what he typed went with it');
+    // Waited for by the end state, not by the old name going: Enter first saves the unsaved text, and a save takes Alpha.md
+    // out of the way for an instant (the host's compare-and-replace holds the old file aside), so "Alpha.md is not there"
+    // is also true in the middle of that save, before the rename has happened at all (the 1-in-2 failure of this test).
+    // The host also reserves the new name empty an instant before the file moves onto it, so the new name is read for its text.
+    const renamed = '# Alpha\n\nfirst\ntyped just before deleting\nunsaved at rename\n';
+    await waitFor(async () => {
+      assert.equal(fs.existsSync(path.join(x.dir, 'Alpha.md')), false, 'the old name is gone');
+      assert.equal(x.disk('Alpha renamed.md'), renamed, 'what he typed went with it');
+    });
     await waitFor(async () => assert.ok((await x.titles()).includes('Alpha')));
     assert.equal(await x.ev(`document.querySelector('.doc-bar .bar-left span').textContent.startsWith('Alpha renamed.md')`), true, 'the open file follows');
     assert.equal(await x.ev('decodeURIComponent(location.hash)'), '#Alpha renamed.md');
@@ -791,7 +798,8 @@ test('C32: the Board is walked with Tab in light and dark: every stop has a name
     const names = stops.map((s) => s.name);
     assert.ok(names.includes('Rename README.md') && names.includes('Delete README.md'), 'rename and delete are reachable by keyboard');
     assert.ok(names.includes('Edit'), 'Edit is reachable');
-    assert.ok(names.includes('Open in Cursor'));
+    assert.ok(names.includes('Open'), 'Open (the system\'s own app) is reachable');
+    assert.ok(!names.some((n) => /cursor/i.test(n)), 'no control names an editor');
     assert.ok(names.includes('Alpha') && names.includes('the web'), 'links in the note are reachable');
     assert.equal(stops.filter((s) => s.id === 'doc').length, 1, 'the scrolling note pane is one stop');
   }

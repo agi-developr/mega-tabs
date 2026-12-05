@@ -43,9 +43,15 @@ const MAX_HITS = 200;
 const MAX_COVER = 700 * 1024; // base64 of this plus the answer around it stays under 1 MB
 const KIND = /\.(md|canvas)$/i; // the two file types the Board may touch
 const kindOf = (name) => (/\.canvas$/i.test(name) ? 'canvas' : 'md');
+// What `open` may hand to the system's own opener: documents, pictures and models, never anything that could run
+// (.command, .app, .sh, .jar, .html ...). The list is the whole of what a card in a canvas can point at.
+const OPENABLE = /\.(md|canvas|txt|pdf|png|jpe?g|gif|webp|glb|gltf)$/i;
 const MODEL = /\.(glb|gltf)$/i; // 3D models: read-only (op `model`), never listed or written
 const MAX_MODEL = 24 * 1024 * 1024; // the biggest model we will serve
 const MODEL_CHUNK = 512 * 1024; // raw bytes per answer: 683 KB as base64, which with the answer around it stays under 1 MB
+const PICTURE = /\.(png|jpe?g|gif|webp)$/i; // a note's own pictures: read-only (op `picture`), never listed or written; no svg (it can carry script)
+const MAX_PICTURE = 12 * 1024 * 1024; // the biggest picture we will serve
+const PICTURE_DEPTH = 5; // "a.png" to "1/2/3/4/a.png"
 const COVER_NAME = /^cover\.(png|jpe?g|webp)$/i;
 const COVER_RANK = ['png', 'jpg', 'jpeg', 'webp'];
 const TS_SUFFIX = / (\d{8}T\d{6}-\d{3}Z)$/;
@@ -84,6 +90,18 @@ function checkModelName(name) {
   return name;
 }
 
+// A picture path relative to the note's folder: "a.png" or "img/a.png", at most PICTURE_DEPTH parts, each a plain name
+// (no "..", no "." start, no "\\" or ":"), so it can only name something under that folder; links are checked after
+function checkPicturePath(rel) {
+  if (typeof rel !== 'string' || !rel || rel.length > 400) throw new HostError('bad-name', 'picture path is empty or too long');
+  if (rel.startsWith('/')) throw new HostError('bad-name', 'an absolute path is refused');
+  const parts = rel.split('/');
+  if (parts.length > PICTURE_DEPTH) throw new HostError('bad-name', `a picture is at most ${PICTURE_DEPTH - 1} folders down`);
+  for (const p of parts) checkName(p, 'picture path part', false);
+  if (!PICTURE.test(rel)) throw new HostError('bad-type', 'only .png, .jpg, .jpeg, .gif and .webp pictures');
+  return parts;
+}
+
 // The model kind of some first bytes: a binary glTF starts with "glTF", a glTF text with "{" (after an optional BOM and spaces)
 function sniffModel(buf) {
   if (buf.length >= 12 && buf.toString('latin1', 0, 4) === 'glTF') return 'glb';
@@ -98,6 +116,8 @@ function sniffImage(buf) {
   if (buf.length > 12 && buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') return { mime: 'image/webp', ext: 'webp' };
   return null;
 }
+// sniffImage plus GIF, for a note's pictures (a cover stays png/jpeg/webp)
+const sniffPicture = (buf) => sniffImage(buf) || (buf.length > 6 && /^GIF8[79]a$/.test(buf.toString('latin1', 0, 6)) ? { mime: 'image/gif', ext: 'gif' } : null);
 
 const stamp = (ms) => new Date(ms).toISOString().replace(/[-:]/g, '').replace('.', '-'); // 20261116T160533-123Z
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -828,17 +848,16 @@ function createCore({ root }) {
     return { space, q: q.trim(), hits, scanned, more };
   }
 
-  // A model's bytes, one chunk at a time: { size, mtime, offset, length, data (base64), done }. Read only: nothing here
+  // A file's bytes, one chunk at a time: { size, mtime, offset, length, data (base64), done }. Read only: nothing here
   // writes, creates or moves a file. The caller asks offset 0, then offset + length, until `done`; `size` and `mtime` must
-  // be the same in every answer (else the file changed meanwhile and it starts again).
-  function model(space, file, { folder, offset } = {}) {
-    const dir = placeDir(space, folder);
-    checkModelName(file);
+  // be the same in every answer (else the file changed meanwhile and it starts again). `sniff(first bytes)` refuses a file
+  // whose first bytes are not what its name claims and may add fields to every answer.
+  function chunks(abs, file, offset, max, what, sniff, same = () => {}) {
     const at = offset === undefined || offset === null ? 0 : offset;
     if (!Number.isInteger(at) || at < 0) throw new HostError('bad-offset', 'offset must be a whole number of bytes, 0 or more');
     let fd;
     try {
-      fd = fs.openSync(path.join(dir, file), fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+      fd = fs.openSync(abs, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
     } catch (e) {
       if (e.code === 'ENOENT') throw new HostError('gone', `${file} does not exist`);
       if (e.code === 'ELOOP') throw new HostError('symlink', 'a symlink is refused');
@@ -848,8 +867,13 @@ function createCore({ root }) {
       const st = fs.fstatSync(fd);
       if (!st.isFile()) throw new HostError('not-file', 'not a regular file');
       if (st.nlink > 1) throw new HostError('hardlink', 'a file with several hard links is refused');
-      if (st.size > MAX_MODEL) throw new HostError('too-large', `a model is at most ${MAX_MODEL / 1048576} MB`);
+      same(st);
+      if (st.size > max) throw new HostError('too-large', `a ${what} is at most ${max / 1048576} MB`);
       if (at > st.size) throw new HostError('bad-offset', 'offset is past the end of the file');
+      // every answer re-reads the first bytes, so a later chunk of a file that changed kind is refused too
+      const head = Buffer.alloc(Math.min(64, st.size));
+      fs.readSync(fd, head, 0, head.length, 0);
+      const extra = sniff(head, st.size);
       const buf = Buffer.alloc(Math.min(MODEL_CHUNK, st.size - at));
       let n = 0;
       while (n < buf.length) {
@@ -858,18 +882,83 @@ function createCore({ root }) {
         n += r;
       }
       const got = buf.subarray(0, n);
-      if (at === 0) {
-        const kind = sniffModel(got);
-        const want = /\.glb$/i.test(file) ? 'glb' : 'gltf';
-        if (kind !== want) throw new HostError('bad-model', `this is not a ${want === 'glb' ? 'binary glTF (.glb)' : 'glTF text (.gltf)'} file`);
-      }
-      return { size: st.size, mtime: Math.round(st.mtimeMs), offset: at, length: n, data: got.toString('base64'), done: at + n >= st.size };
+      return { ...extra, size: st.size, mtime: Math.round(st.mtimeMs), offset: at, length: n, data: got.toString('base64'), done: at + n >= st.size };
     } finally {
       fs.closeSync(fd);
     }
   }
 
-  return { list, read, write, create, signature, model, spaceDir, validSpace, spaces, mkspace, renamespace, cover, putcover, trash, untrash, rename, search, MAX_FILE };
+  // A model's bytes (.glb/.gltf), in chunks; the first bytes must look like the format the name claims
+  function model(space, file, { folder, offset } = {}) {
+    const dir = placeDir(space, folder);
+    checkModelName(file);
+    const want = /\.glb$/i.test(file) ? 'glb' : 'gltf';
+    return chunks(path.join(dir, file), file, offset, MAX_MODEL, 'model', (head) => {
+      if (sniffModel(head) !== want) throw new HostError('bad-model', `this is not a ${want === 'glb' ? 'binary glTF (.glb)' : 'glTF text (.gltf)'} file`);
+      return {};
+    });
+  }
+
+  // A note's own picture (.png .jpg .jpeg .gif .webp) by its path from the note's folder ("a.png", "img/a.png"), in chunks,
+  // with its mime from its first bytes, which must match the name. Its real place, links resolved, must be inside the note's
+  // folder: checked before the open and again on the open file (same device and inode), so a link swapped in meanwhile is
+  // refused too. The room's reader shows a note's pictures with it (MT-Ship4 T10, manager 19:1x).
+  function picture(space, file, { folder, offset } = {}) {
+    const dir = placeDir(space, folder);
+    const parts = checkPicturePath(file);
+    const real = () => {
+      let base, at;
+      try {
+        base = fs.realpathSync(dir);
+        at = fs.realpathSync(path.join(dir, ...parts));
+      } catch (e) {
+        if (e.code === 'ENOENT' || e.code === 'ENOTDIR') throw new HostError('gone', `${file} does not exist`);
+        throw new HostError('io', e.code || 'cannot resolve');
+      }
+      if (!at.startsWith(base + path.sep)) throw new HostError('outside', 'this picture is not inside the note\x27s folder');
+      return at;
+    };
+    const abs = real();
+    const ext = file.split('.').pop().toLowerCase();
+    return chunks(abs, file, offset, MAX_PICTURE, 'picture', (head) => {
+      const kind = sniffPicture(head);
+      if (!kind || !(kind.ext === ext || (kind.ext === 'jpg' && ext === 'jpeg'))) throw new HostError('bad-image', `this is not a .${ext} picture`);
+      return { mime: kind.mime };
+    }, (st) => {
+      const now = fs.statSync(real());
+      if (now.dev !== st.dev || now.ino !== st.ino) throw new HostError('outside', 'the picture moved while it was opened');
+    });
+  }
+
+  // The 3D models (.glb/.gltf) lying in the space or one folder down: names and sizes only, read-only, never a symlink
+  // or hard link, at most MAX_MODEL bytes each. The bubble uses it to find a mega tab's model (op `model` reads the bytes).
+  function models(space, { folder } = {}) {
+    const dir = placeDir(space, folder);
+    const out = [];
+    for (const name of fs.readdirSync(dir).sort()) {
+      if (!MODEL.test(name) || name.startsWith('.')) continue;
+      let st;
+      try { st = fs.lstatSync(path.join(dir, name)); } catch { continue; }
+      if (!st.isFile() || st.nlink > 1 || st.size > MAX_MODEL) continue;
+      out.push({ file: name, size: st.size, mtime: Math.round(st.mtimeMs) });
+      if (out.length >= 50) break;
+    }
+    return { models: out };
+  }
+
+  // The absolute path of a file the person may open in the app their system has for it: a plain file (no symlink, no
+  // hard link) of a safe kind, in the space or one folder down. This only checks and names it; host/open.js starts
+  // the opener, so this file keeps starting no program.
+  function openTarget(space, file, { folder } = {}) {
+    const dir = placeDir(space, folder);
+    checkName(file, 'file', false);
+    if (!OPENABLE.test(file)) throw new HostError('bad-type', 'only documents, pictures and models are opened');
+    const abs = path.join(dir, file);
+    plainFile(abs, file);
+    return { abs, file, ...(folder ? { folder } : {}) };
+  }
+
+  return { list, read, write, create, signature, model, models, picture, openTarget, spaceDir, placeDir, validSpace, spaces, mkspace, renamespace, cover, putcover, trash, untrash, rename, search, MAX_FILE };
 }
 
-module.exports = { createCore, HostError, titleOf, sha, kindOf, MAX_FILE, MAX_COVER, MAX_MODEL, MODEL_CHUNK };
+module.exports = { createCore, HostError, titleOf, sha, kindOf, MAX_FILE, MAX_COVER, MAX_MODEL, MODEL_CHUNK, MAX_PICTURE };

@@ -3,10 +3,10 @@
     "message": "pt-PT"
   },
   "extName": {
-    "message": "Mega Tabs: espaços, notas e tela"
+    "message": "Mega Tabs: reabrir separador fechado e espaços"
   },
   "extDescription": {
-    "message": "Mude de conjunto de separadores por projeto sem recarregar. Ao lado, notas e uma tela que a sua IA também edita. Privado e gratuito."
+    "message": "Reabra separadores fechados, por espaço. Mude de conjunto sem recarregar. Sem conta, sem limite de espaços. Gratuito."
   },
   "cmdOpen": {
     "message": "Abrir a lista de áreas de trabalho"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Todos os espaços"
   },
-  "switchSpace": {
-    "message": "Mudar de espaço"
-  },
   "board": {
     "message": "Quadro"
   },
@@ -249,10 +246,10 @@
     "message": "Aparecer na margem"
   },
   "edgeToggle": {
-    "message": "Mostrar um pequeno seletor quando o ponteiro pára na margem do ecrã"
+    "message": "Mostrar uma barra de quadrados coloridos na margem do ecrã, um por espaço"
   },
   "edgeHelp": {
-    "message": "Deixe o ponteiro um momento na margem e os seus mega separadores aparecem sobre a página. O Chrome pede uma vez autorização para funcionar em páginas web. O seletor não lê nada delas e não envia nada para lado nenhum. Não aparece na página de novo separador nem nas páginas chrome://."
+    "message": "Uma barra discreta de quadrados coloridos, um por espaço, fica na margem das páginas Web. Aponte para ela para ver os nomes e clique num quadrado para mostrar o último mega separador desse espaço. O primeiro quadrado volta ao mega separador anterior. O Chrome pede uma vez autorização para funcionar em páginas Web. A barra não lê nada delas e não envia nada para lado nenhum. Não aparece na página de novo separador nem em páginas chrome://."
   },
   "side": {
     "message": "Lado"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Escrever neste ficheiro (E)"
   },
-  "openCursor": {
-    "message": "Abrir no Cursor"
+  "openFile": {
+    "message": "Abrir"
   },
-  "openCursorTitle": {
-    "message": "Abrir este ficheiro no Cursor"
+  "openFileTitle": {
+    "message": "Abrir este ficheiro na aplicação predefinida"
+  },
+  "openFailed": {
+    "message": "Não foi possível abrir o ficheiro ($1)."
   },
   "typeHere": {
     "message": "Escreva aqui."
@@ -435,7 +435,7 @@
     "message": "Guardado"
   },
   "mixedEol": {
-    "message": "Fins de linha misturados: edite este ficheiro no Cursor."
+    "message": "Fins de linha misturados: edite este ficheiro noutro editor."
   },
   "notSavedWhy": {
     "message": "Não guardado ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Este ficheiro não pode ser aberto aqui ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Este ficheiro não pode ser aberto aqui ($1). O Cursor consegue."
-  },
   "cannotOpenCanvas": {
     "message": "Esta tela não pode ser aberta aqui ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Esta tela não pode ser aberta aqui ($1). O Cursor consegue."
   },
   "waitingStorage": {
     "message": "A aguardar o armazenamento do quadro."
@@ -642,7 +636,7 @@
     "message": "Cartão do tipo $1"
   },
   "sInvalid": {
-    "message": "Este ficheiro não é JSON Canvas ($1). Corrija-o no Cursor; entretanto nada é guardado aqui."
+    "message": "Este ficheiro não é JSON Canvas ($1). Corrija-o noutro editor; entretanto nada é guardado aqui."
   },
   "sInvalidNow": {
     "message": "Alterado no disco e agora não é JSON Canvas ($1). Nada será guardado aqui até voltar a ser válido."
@@ -702,7 +696,10 @@
     "message": "Não foi possível desenhar esta tela ($1)."
   },
   "cvDrawFail2": {
-    "message": "Nada mudou no disco. Abra no Cursor ou escolha outra tela."
+    "message": "Nada mudou no disco. Abra-o noutro editor ou escolha outra tela."
+  },
+  "cvDiagramFailed": {
+    "message": "Não foi possível desenhar este diagrama ($1)."
   },
   "statusDeleted": {
     "message": "Eliminado no disco"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 mega separadores"
+  },
+  "spaceColor": {
+    "message": "Cor deste espaço"
+  },
+  "colorBlue": {
+    "message": "Azul"
+  },
+  "colorGreen": {
+    "message": "Verde"
+  },
+  "colorAmber": {
+    "message": "Âmbar"
+  },
+  "colorRose": {
+    "message": "Rosa"
+  },
+  "colorViolet": {
+    "message": "Violeta"
+  },
+  "colorNone": {
+    "message": "Sem cor"
+  },
+  "moodWork": {
+    "message": "Trabalho"
+  },
+  "moodLearn": {
+    "message": "Estudo"
+  },
+  "moodRest": {
+    "message": "Descanso"
+  },
+  "moodLabel": {
+    "message": "Etiqueta, como trabalho, estudo ou descanso"
+  },
+  "pickMega": {
+    "message": "Escolha um mega separador para abrir ou comece um novo."
+  },
+  "modeTabs": {
+    "message": "Separadores"
+  },
+  "viewLabel": {
+    "message": "Vista do painel"
+  },
+  "notesHereTitle": {
+    "message": "Mostrar aqui, no painel, as notas de $1"
+  },
+  "howToggle": {
+    "message": "Mostrar a linha «como funciona» por baixo do mega separador atual"
+  },
+  "panelHeading": {
+    "message": "Painel"
+  },
+  "edgeSize": {
+    "message": "Tamanho da barra"
+  },
+  "edgeSizeS": {
+    "message": "Pequena"
+  },
+  "edgeSizeM": {
+    "message": "Média"
+  },
+  "edgeSizeL": {
+    "message": "Grande"
+  },
+  "edgeSizeHidden": {
+    "message": "Oculta até eu deixar o ponteiro parado na margem"
+  },
+  "edgeSizeDrawer": {
+    "message": "O painel inteiro, quando deixo o ponteiro na margem"
+  },
+  "keepOpen": {
+    "message": "Manter aberto"
+  },
+  "edgeBack": {
+    "message": "Voltar"
+  },
+  "backBtn": {
+    "message": "Voltar"
+  },
+  "backTitle": {
+    "message": "Voltar a $1"
+  },
+  "closedHead": {
+    "message": "Fechados recentemente"
+  },
+  "closedReopen": {
+    "message": "Reabrir $1 em $2"
+  },
+  "closedMore": {
+    "message": "Mostrar tudo ($1)"
+  },
+  "closedFewer": {
+    "message": "Mostrar menos"
+  },
+  "closedFold": {
+    "message": "Fechados: $1"
+  },
+  "roomButton": {
+    "message": "Sala"
+  },
+  "compassOpen": {
+    "message": "Abrir a sala deste mega separador em 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Não foi possível ler as suas notas: o auxiliar do Board não está configurado."
+  },
+  "roomBack": {
+    "message": "Voltar à sala anterior"
+  },
+  "roomWhere": {
+    "message": "Onde está em 3D"
+  },
+  "roomsInside": {
+    "message": "Salas no interior"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Esta sala fica guardada só neste navegador; a IA não a consegue ver até o assistente do Board ser atualizado.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "O desenho desta sala está quase cheio; as linhas mais antigas passam para o arquivo dela.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ das linhas mais antigas passaram para o arquivo da sala para dar espaço.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Plano"
+  },
+  "planFree": {
+    "message": "Plano gratuito"
+  },
+  "planPro": {
+    "message": "Plano Pro"
+  },
+  "planOwner": {
+    "message": "Todas as funcionalidades estão ativas nesta cópia."
+  },
+  "planTestMode": {
+    "message": "Modo de teste: nenhum pagamento real."
+  },
+  "planUpgrade": {
+    "message": "Passar para Pro"
+  },
+  "planManage": {
+    "message": "Gerir plano"
+  },
+  "planLogin": {
+    "message": "Já pagou? Inicie sessão"
+  },
+  "planPay": {
+    "message": "Pagar com um cartão de teste"
+  },
+  "planPaidDone": {
+    "message": "Pago. Pode fechar este separador."
+  },
+  "asksCount": {
+    "message": "Pedidos para si: $1"
+  },
+  "asksPaste": {
+    "message": "Cole a sua resposta"
+  },
+  "asksSend": {
+    "message": "Enviar resposta"
+  },
+  "asksLoose": {
+    "message": "Mega separador sem nome"
+  },
+  "megaUnloadHeading": {
+    "message": "Memória"
+  },
+  "megaUnloadLabel": {
+    "message": "Descarregar os mega separadores em que não estou após"
+  },
+  "unloadNever": {
+    "message": "nunca"
+  },
+  "unloadMinutes": {
+    "message": "$1 minutos"
+  },
+  "unloadHour": {
+    "message": "1 hora"
+  },
+  "keptHint": {
+    "message": "Os seus outros separadores foram mantidos. ‹ Voltar leva-o de volta a eles."
+  },
+  "welcomeTitle": {
+    "message": "O Mega Tabs está instalado"
+  },
+  "welcomePin": {
+    "message": "Para o ter à mão, clique na peça de puzzle no canto superior direito do Chrome e depois no alfinete junto a Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Clique no ícone do Mega Tabs para abrir o painel."
+  },
+  "welcomeOpenKey": {
+    "message": "Clique no ícone do Mega Tabs ou prima $1 para abrir o painel."
+  },
+  "welcomeWhat": {
+    "message": "Um mega separador é um conjunto de separadores para onde muda de uma só vez. Crie um no painel com + Novo mega separador."
+  },
+  "notesNeedFolder": {
+    "message": "Para guardar notas, escolha uma pasta. O auxiliar de Configurar é opcional, por agora para programadores."
   }
 }

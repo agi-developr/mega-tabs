@@ -32,6 +32,55 @@ function cleanCopyOf(dir) {
   return copy;
 }
 
+// macOS ignores ozone, so the browser runs --headless=new there unless MT_VISIBLE=1
+const headlessMac = () => process.platform === 'darwin' && process.env.MT_VISIBLE !== '1';
+
+// Headless macOS Chrome takes its UI language from the app's own preferences domain (AppleLanguages), not from
+// --lang, and it dies on the -AppleLanguages command-line words the headful launch uses. So: write the language
+// into the preferences of the bundle that bin lives in (Chrome for Testing; never his Chrome, which is another
+// bundle) and remove it again at exit. Every launch sets or clears it, so a crash cannot leave a stale language.
+function macLanguage(bin, lang) {
+  const app = /^(.*?\.app)\//.exec(bin)?.[1];
+  if (!app) return;
+  const { execFileSync } = require('node:child_process');
+  let id;
+  try {
+    id = execFileSync('/usr/bin/defaults', ['read', path.join(app, 'Contents', 'Info'), 'CFBundleIdentifier'], { encoding: 'utf8' }).trim();
+  } catch {
+    return;
+  }
+  const defaults = (...a) => {
+    try {
+      execFileSync('/usr/bin/defaults', a, { stdio: 'ignore' });
+    } catch {}
+  };
+  if (lang) {
+    defaults('write', id, 'AppleLanguages', '-array', lang);
+    defaults('write', id, 'AppleLocale', lang);
+    if (!macLanguage.armed) {
+      macLanguage.armed = true;
+      process.on('exit', () => {
+        defaults('delete', id, 'AppleLanguages');
+        defaults('delete', id, 'AppleLocale');
+      });
+    }
+  } else {
+    defaults('delete', id, 'AppleLanguages');
+    defaults('delete', id, 'AppleLocale');
+  }
+}
+
+// A page expression (a promise) that resolves once the canvas viewport and the element sel have stood still for 5
+// frames, or after 5 s. The canvas fits its cards to the window a moment after they are on screen (and moves its
+// camera to cards an AI adds); a mouse aimed at a card that is still moving lands on the pane. Headless frames
+// are slower than a window's, so tests read a position only after this, never after a guess of milliseconds.
+const stillExpr = (sel) => `new Promise((done) => {
+  const read = () => JSON.stringify([document.querySelector('.react-flow__viewport')?.style.transform, document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect().toJSON()]);
+  let last, same = 0; const end = Date.now() + 5000;
+  const tick = () => { const now = read(); same = now === last ? same + 1 : 0; last = now; if (same >= 5 || Date.now() > end) done(true); else requestAnimationFrame(tick); };
+  tick();
+})`;
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Wiederholt fn, bis es nicht mehr wirft. Wirft nach timeout den letzten Fehler.
@@ -78,7 +127,8 @@ class Chromium {
   // „Entpackte Erweiterung laden“ installiert, danach lädt Chromium sie beim Start aus dem
   // Profil, vor der Sitzungswiederherstellung, wie bei einer normalen Installation.
   // (--load-extension lädt sie dagegen erst nach den Fenstern und nur für einen Start.)
-  async launch({ restore = 'last', lang } = {}) {
+  // extra: more flags after the defaults (scripts/test-copy.js --headless adds a 127.0.0.1 debugging port beside the pipe)
+  async launch({ restore = 'last', lang, extra = [] } = {}) {
     setPrefs(this.profile, restore);
     const args = [
       `--user-data-dir=${this.profile}`,
@@ -96,18 +146,40 @@ class Chromium {
       '--disable-component-update',
       '--disable-sync',
       '--window-size=1200,800',
+      ...extra,
     ];
     // The browser's UI language, which Chrome hands to chrome.i18n (the translated pages follow it)
-    if (lang) args.push(`--lang=${lang}`, `--accept-lang=${lang}`, ...(process.platform === 'darwin' ? ['-AppleLanguages', `(${lang})`, '-AppleLocale', lang] : []));
+    // (headless Chrome reads the extra -Apple* words as more start URLs and exits: "Multiple targets are not supported";
+    // there the language goes through macLanguage())
+    if (headlessMac()) macLanguage(this.bin, lang);
+    if (lang) args.push(`--lang=${lang}`, `--accept-lang=${lang}`, ...(process.platform === 'darwin' && !headlessMac() ? ['-AppleLanguages', `(${lang})`, '-AppleLocale', lang] : []));
     // Ohne Bildschirm unsichtbar, aber sonst wie ein normaler Browser (anders als
     // --headless beendet er sich z. B., wenn das letzte Fenster geschlossen wird)
     if (!process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) args.push('--ozone-platform=headless');
+    // macOS ignores ozone: without this every test opens a real window that takes his screen and focus
+    if (headlessMac()) args.push('--headless=new', '--window-position=-32000,-32000');
     const proc = spawn(this.bin, args, { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
     this.proc = proc;
     this.log = '';
     proc.stderr.on('data', (d) => (this.log = (this.log + d).slice(-200000)));
     this.exited = new Promise((r) => proc.once('exit', (code, sig) => r({ code, sig })));
-    this.exited.then(() => this.fail('Browser beendet'));
+    this.expectedExit = false;
+    this.exited.then(({ code, sig }) => {
+      this.fail('Browser beendet');
+      // Per-file guard: a browser that died on its own fails the pending call at once (above). A test that
+      // never reaches its cleanup would still leave its servers open and the file waiting; so the file
+      // ends, loudly, a short time later. (A test that closed the last window on purpose calls waitExit()
+      // within a moment; that sets expectedExit.)
+      setTimeout(() => {
+        if (this.expectedExit || this.proc !== proc) return;
+        console.error(`megatabs test guard: the browser died by itself (${sig || `code ${code}`}); the last stderr:\n${this.log.slice(-1500)}`);
+        setTimeout(() => {
+          if (this.proc !== proc || this.expectedExit) return;
+          console.error('megatabs test guard: the file is still running 30 s after its browser died; ending it');
+          process.exit(1);
+        }, 30000).unref();
+      }, 2000).unref();
+    });
     this.id = 0;
     this.pending = new Map();
     this.errors ??= [];
@@ -123,9 +195,22 @@ class Chromium {
       const { id } = await this.send('Extensions.loadUnpacked', { path: this.ext });
       if (id !== this.extId) throw new Error(`unerwartete Erweiterungs-ID ${id}`);
       this.installed = true;
+      if (!this.keepWelcome) await this.closeWelcome();
     }
     await this.attachWorker();
     await this.enableDeveloperMode();
+  }
+
+  // C75 F1: a first install opens home.html#welcome; tests start from the browser as it was before it (a test that
+  // checks the welcome tab sets keepWelcome). Also needed after a reload that changes the extension ID: Chrome counts
+  // that as a new install.
+  async closeWelcome() {
+    await waitFor(async () => {
+      const { targetInfos } = await this.send('Target.getTargets');
+      const w = targetInfos.find((t) => t.type === 'page' && t.url.endsWith('/home.html#welcome'));
+      if (!w) throw new Error('no welcome tab yet');
+      await this.send('Target.closeTarget', { targetId: w.targetId });
+    }, { timeout: 5000 }).catch(() => {});
   }
 
   // Neuere Chrome-Versionen ignorieren den Eintrag in den Preferences beim ersten Start und
@@ -250,12 +335,14 @@ class Chromium {
 
   // Beenden wie über das Menü
   async quit() {
+    this.expectedExit = true;
     this.send('Browser.close').catch(() => {});
     await this.waitExit();
   }
 
   // Beenden, ohne den Browser darum zu bitten, etwa nach dem Schließen des letzten Fensters
   async waitExit(timeout = 20000) {
+    this.expectedExit = true;
     const r = await Promise.race([this.exited, sleep(timeout).then(() => null)]);
     if (!r) {
       this.proc.kill('SIGKILL');
@@ -268,6 +355,7 @@ class Chromium {
 
   // Am Ende: beenden, notfalls hart
   async kill() {
+    this.expectedExit = true;
     if (this.proc && this.proc.exitCode === null && this.proc.signalCode === null) {
       this.send('Browser.close').catch(() => {});
       await this.waitExit(5000).catch(() => {});
@@ -275,4 +363,4 @@ class Chromium {
   }
 }
 
-module.exports = { Chromium, EXT, EXT_ID, extIdOf, waitFor, sleep };
+module.exports = { Chromium, EXT, EXT_ID, extIdOf, waitFor, sleep, headlessMac, stillExpr };

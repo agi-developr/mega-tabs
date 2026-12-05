@@ -3,11 +3,11 @@
     "message": "en"
   },
   "extName": {
-    "message": "Mega Tabs: Workspaces, Notes & Canvas",
+    "message": "Mega Tabs: Restore Tabs & Workspaces",
     "description": "Product name shown in the browser and the Chrome Web Store. \"Mega Tabs\" stays in Latin letters; translate only the words after the colon. At most 75 characters in total."
   },
   "extDescription": {
-    "message": "Switch tab sets by project without reloading. Notes and a canvas sit beside them, and your AI can edit both. Private and free.",
+    "message": "Restore tabs you closed, per space. Switch tab sets without reloading. No account, no cap on spaces. Free.",
     "description": "Short summary shown in the Chrome Web Store and at chrome://extensions. At most 132 characters."
   },
   "cmdOpen": {
@@ -118,6 +118,12 @@
   "unloadHours": {
     "message": "$1 hours"
   },
+  "megaUnloadHeading": {
+    "message": "Memory"
+  },
+  "megaUnloadLabel": {
+    "message": "Unload mega tabs I am not in after"
+  },
   "keySummary": {
     "message": "Key for install.sh"
   },
@@ -167,13 +173,15 @@
     "message": "In use: $1%"
   },
   "colorBlue": {
-    "message": "Blue"
+    "message": "Blue",
+    "description": "Name of a colour in the palette a space can take (a round swatch). Calm, soft tones."
   },
   "colorRed": {
     "message": "Red"
   },
   "colorGreen": {
-    "message": "Green"
+    "message": "Green",
+    "description": "Name of a colour in the palette a space can take."
   },
   "colorOrange": {
     "message": "Orange"
@@ -832,10 +840,6 @@
     "message": "All spaces",
     "description": "Menu item that opens the Spaces home page."
   },
-  "switchSpace": {
-    "message": "Switch space",
-    "description": "Tooltip on the button that opens the space switcher."
-  },
   "board": {
     "message": "Board",
     "description": "Name of the notes and canvas page of a space; also the button that opens it."
@@ -949,12 +953,12 @@
     "description": "Heading of a settings section."
   },
   "edgeToggle": {
-    "message": "Show a mini switcher when the pointer rests at the screen edge",
+    "message": "Show a rail of colored squares, one per space, at the screen edge",
     "description": "Label of a checkbox."
   },
   "edgeHelp": {
-    "message": "Hold the pointer still at the edge for a moment and your mega tabs appear over the page. Chrome asks once for permission to run on web pages. The switcher reads nothing from them and sends nothing anywhere. It does not appear on the new tab page or on chrome:// pages.",
-    "description": "Explanation under the Edge reveal checkbox."
+    "message": "A quiet rail of colored squares, one per space, sits at the edge of web pages. Point at it to see the names, and click a square to show that space’s last mega tab. The first square goes back to the previous mega tab. Chrome asks once for permission to run on web pages. The rail reads nothing from them and sends nothing anywhere. It does not appear on the new tab page or on chrome:// pages.",
+    "description": "Explanation under the edge rail checkbox."
   },
   "side": {
     "message": "Side",
@@ -1168,13 +1172,17 @@
     "message": "Type in this file (E)",
     "description": "Tooltip of Edit."
   },
-  "openCursor": {
-    "message": "Open in Cursor",
-    "description": "Link that opens a file in the Cursor editor. Cursor is a product name."
+  "openFile": {
+    "message": "Open",
+    "description": "Button on a note, a canvas or a file card: opens that file in the app the system has chosen for it. One word."
   },
-  "openCursorTitle": {
-    "message": "Open this file in Cursor",
-    "description": "Tooltip of that link."
+  "openFileTitle": {
+    "message": "Open this file in your default app",
+    "description": "Tooltip of that button."
+  },
+  "openFailed": {
+    "message": "The file could not be opened ($1).",
+    "description": "Toast. $1 is a technical reason."
   },
   "typeHere": {
     "message": "Type here.",
@@ -1197,7 +1205,7 @@
     "description": "Save state of the open file."
   },
   "mixedEol": {
-    "message": "Mixed line endings: edit this file in Cursor.",
+    "message": "Mixed line endings: edit this file in another editor.",
     "description": "Shown when a file cannot be edited here."
   },
   "notSavedWhy": {
@@ -1260,17 +1268,9 @@
     "message": "This file cannot be opened here ($1).",
     "description": "$1 is a reason."
   },
-  "cannotOpenNoteCursor": {
-    "message": "This file cannot be opened here ($1). Cursor can.",
-    "description": "$1 is a reason. Cursor is a product name."
-  },
   "cannotOpenCanvas": {
     "message": "This canvas cannot be opened here ($1).",
     "description": "$1 is a reason."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "This canvas cannot be opened here ($1). Cursor can.",
-    "description": "$1 is a reason. Cursor is a product name."
   },
   "waitingStorage": {
     "message": "Waiting for the Board storage.",
@@ -1473,8 +1473,8 @@
     "description": "Accessible name of a card of an unknown type."
   },
   "sInvalid": {
-    "message": "This file is not a JSON Canvas ($1). Fix it in Cursor; nothing is saved here meanwhile.",
-    "description": "Alert. $1 is a technical reason. Cursor is a product name."
+    "message": "This file is not a JSON Canvas ($1). Fix it in another editor; nothing is saved here meanwhile.",
+    "description": "Alert. $1 is a technical reason."
   },
   "sInvalidNow": {
     "message": "Changed on disk and not a JSON Canvas now ($1). Nothing is saved here until it is valid again.",
@@ -1553,8 +1553,12 @@
     "description": "Alert. $1 is a technical reason."
   },
   "cvDrawFail2": {
-    "message": "Nothing was changed on disk. Open it in Cursor, or pick another canvas.",
-    "description": "Second line of the alert above. Cursor is a product name."
+    "message": "Nothing was changed on disk. Open it in another editor, or pick another canvas.",
+    "description": "Second line of the alert above."
+  },
+  "cvDiagramFailed": {
+    "message": "This diagram could not be drawn ($1).",
+    "description": "Dim line under a diagram that could not be drawn; the diagram source stays above it. $1 is a short technical reason."
   },
   "statusDeleted": {
     "message": "Deleted on disk",
@@ -1583,5 +1587,261 @@
   "megaTabs_other": {
     "message": "$1 mega tabs",
     "description": "A count of mega tabs. $1 is the number."
+  },
+  "spaceColor": {
+    "message": "Color of this space",
+    "description": "Accessible name and tooltip of the button that opens the colour choice of a space, and name of the group of colours. A space is a project."
+  },
+  "colorAmber": {
+    "message": "Amber",
+    "description": "Name of a colour in the palette a space can take: a warm yellow-orange."
+  },
+  "colorRose": {
+    "message": "Rose",
+    "description": "Name of a colour in the palette a space can take: a soft pink-red."
+  },
+  "colorViolet": {
+    "message": "Violet",
+    "description": "Name of a colour in the palette a space can take."
+  },
+  "colorNone": {
+    "message": "No color",
+    "description": "Name of the swatch that gives a space no colour."
+  },
+  "moodWork": {
+    "message": "Work",
+    "description": "Suggested label for a blue space: what the space is for. One short word."
+  },
+  "moodLearn": {
+    "message": "Learn",
+    "description": "Suggested label for a green space: what the space is for. One short word."
+  },
+  "moodRest": {
+    "message": "Rest",
+    "description": "Suggested label for an amber space: what the space is for. One short word."
+  },
+  "moodLabel": {
+    "message": "Label, like work, learn or rest",
+    "description": "Placeholder and accessible name of the field where the label of a space is typed. The three examples are the suggested labels."
+  },
+  "pickMega": {
+    "message": "Pick a mega tab to open it, or start a new one.",
+    "description": "Line shown when a space has mega tabs but none is open yet. Nothing opens by itself."
+  },
+  "modeTabs": {
+    "message": "Tabs",
+    "description": "Name of a toggle button in the side panel: shows the list of mega tabs (the other one shows Notes). One short word."
+  },
+  "viewLabel": {
+    "message": "Panel view",
+    "description": "Accessible name of the pair of buttons that choose what the side panel shows (the mega tabs or the notes)."
+  },
+  "notesHereTitle": {
+    "message": "Show the notes of $1 here, in the panel",
+    "description": "Tooltip of the Notes button and title of the notes frame in the side panel. $1 is the space name."
+  },
+  "howToggle": {
+    "message": "Show the how-it-works line under the current mega tab",
+    "description": "Label of a checkbox in Settings. The how-it-works line is the short dim text under the current mega tab."
+  },
+  "panelHeading": {
+    "message": "Panel",
+    "description": "Heading of a settings section for the side panel."
+  },
+  "edgeSize": {
+    "message": "Rail size",
+    "description": "Legend of the choice of rail size."
+  },
+  "edgeSizeS": {
+    "message": "Small",
+    "description": "Choice: small rail."
+  },
+  "edgeSizeM": {
+    "message": "Medium",
+    "description": "Choice: medium rail."
+  },
+  "edgeSizeL": {
+    "message": "Large",
+    "description": "Choice: large rail."
+  },
+  "edgeSizeHidden": {
+    "message": "Hidden until I rest the pointer at the edge",
+    "description": "Choice: the rail stays hidden until the pointer rests at the screen edge."
+  },
+  "edgeSizeDrawer": {
+    "message": "The whole panel, when I rest the pointer at the edge",
+    "description": "Choice: instead of a rail, the whole side panel slides out over the page when the pointer rests at the screen edge."
+  },
+  "keepOpen": {
+    "message": "Keep open",
+    "description": "Button at the foot of the panel that slid out of the screen edge: opens Chrome's own side panel so the panel stays open. Two or three words."
+  },
+  "edgeBack": {
+    "message": "Back",
+    "description": "Square at the top of the edge rail: go back to the previous mega tab."
+  },
+  "backBtn": {
+    "message": "Back",
+    "description": "Quiet button in the space header: show the mega tab shown before this one, in any space. Nothing reloads."
+  },
+  "backTitle": {
+    "message": "Back to $1",
+    "description": "Tooltip of the Back button. $1 is the name of the mega tab it returns to."
+  },
+  "closedHead": {
+    "message": "Recently closed",
+    "description": "Heading of the list of tabs closed in the space shown, newest first."
+  },
+  "closedReopen": {
+    "message": "Reopen $1 in $2",
+    "description": "Name of a row in Recently closed. $1 is the tab title, $2 the mega tab it was closed in; a click opens it again there."
+  },
+  "closedMore": {
+    "message": "Show all $1",
+    "description": "Button under Recently closed that shows every row. $1 is how many there are."
+  },
+  "closedFewer": {
+    "message": "Show fewer",
+    "description": "Button that goes back to the first few rows of Recently closed."
+  },
+  "closedFold": {
+    "message": "$1 closed",
+    "description": "The one row at the end of the open mega tab's list in the panel: how many of its tabs were closed. A click shows them, one row each. $1 is the count."
+  },
+  "roomButton": {
+    "message": "Room",
+    "description": "Word on the panel header button (beside Board and Settings) that opens the 3D room of the mega tab shown in this window. One short word."
+  },
+  "compassOpen": {
+    "message": "Open this mega tab's room in 3D",
+    "description": "Tooltip and label of the compass button in the panel header: opens the 3D room (the bubble) of the mega tab shown in this window."
+  },
+  "bubbleFilesOff": {
+    "message": "Your notes could not be read: the Board helper is not set up.",
+    "description": "One quiet line on the 3D room page when the native helper that reads ~/Spaces is missing."
+  },
+  "roomBack": {
+    "message": "Back to the room before",
+    "description": "Panel in room mode: the button that goes back to the room shown before in the 3D page (browser history)."
+  },
+  "roomWhere": {
+    "message": "Where you are in 3D",
+    "description": "Panel in room mode: name of the row of room names that says where he is in the 3D page."
+  },
+  "roomsInside": {
+    "message": "Rooms inside",
+    "description": "Panel in room mode: heading over the small squares of the rooms inside the current room."
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "This room is kept in this browser only; the AI cannot see it until the Board helper is updated.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "This room's drawing is nearly full; the oldest lines will move to its archive.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ oldest lines moved to this room's archive to make space.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Plan",
+    "description": "Settings section about the plan (free or Pro); also the title of the test checkout page."
+  },
+  "planFree": {
+    "message": "Free plan",
+    "description": "Settings, Plan: the user is on the free plan."
+  },
+  "planPro": {
+    "message": "Pro plan",
+    "description": "Settings, Plan: the user has paid for Pro."
+  },
+  "planOwner": {
+    "message": "Every feature is on in this copy.",
+    "description": "Settings, Plan: this copy has no billing (a developer copy, or billing not set up), so every feature works."
+  },
+  "planTestMode": {
+    "message": "Test mode: no real payment.",
+    "description": "Settings and the test checkout page: shown only in test copies, where paying is pretend."
+  },
+  "planUpgrade": {
+    "message": "Upgrade to Pro",
+    "description": "Button that opens the payment page for the Pro plan."
+  },
+  "planManage": {
+    "message": "Manage plan",
+    "description": "Button for a paying user: opens the page to change or cancel the plan."
+  },
+  "planLogin": {
+    "message": "Already paid? Log in",
+    "description": "Button: a user who paid on another browser or before reinstalling restores Pro."
+  },
+  "planPay": {
+    "message": "Pay with a test card",
+    "description": "Test checkout page: the button that pretends to pay."
+  },
+  "planPaidDone": {
+    "message": "Paid. You can close this tab.",
+    "description": "Test checkout page: shown after the pretend payment went through."
+  },
+  "asksCount": {
+    "message": "$1 asks for you",
+    "description": "Tooltip and name of the small count on a mega tab's row: how many AI asks wait for him there. $1 is the number."
+  },
+  "asksPaste": {
+    "message": "Paste your answer",
+    "description": "Placeholder of the box where he pastes his answer to an AI's ask."
+  },
+  "asksSend": {
+    "message": "Send answer",
+    "description": "Button that gives his answer to the AI that asked."
+  },
+  "asksLoose": {
+    "message": "Unnamed mega tab",
+    "description": "Row at the bottom of the panel that holds the asks made for a window that belongs to no mega tab."
+  },
+  "keptHint": {
+    "message": "Your other tabs are kept. ‹ Back returns to them.",
+    "description": "One-time line under the mega tab just opened: the tabs that were in the window moved out of sight, not closed (C75 F9)."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs is installed",
+    "description": "Heading of the welcome tab opened once after install."
+  },
+  "welcomePin": {
+    "message": "To keep it in reach, click the puzzle piece at the top right of Chrome, then the pin next to Mega Tabs.",
+    "description": "Tells a new user how to pin the extension icon; \"puzzle piece\" is Chrome's Extensions menu."
+  },
+  "welcomeOpen": {
+    "message": "Click the Mega Tabs icon to open its panel.",
+    "description": "How to open the side panel when no shortcut is set."
+  },
+  "welcomeOpenKey": {
+    "message": "Click the Mega Tabs icon, or press $1, to open its panel.",
+    "description": "$1 is the keyboard shortcut as Chrome shows it, e.g. ⌥W."
+  },
+  "welcomeWhat": {
+    "message": "A mega tab is a set of tabs you switch to as one. Make one in the panel with + New mega tab.",
+    "description": "One-line explanation of the product on the welcome tab."
+  },
+  "notesNeedFolder": {
+    "message": "To keep notes, choose a folder. The helper behind Set up is optional, for developers today.",
+    "description": "Shown in Notes when no storage is connected; replaces a line with a shell command."
   }
 }

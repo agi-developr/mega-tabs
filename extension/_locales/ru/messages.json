@@ -3,10 +3,10 @@
     "message": "ru"
   },
   "extName": {
-    "message": "Mega Tabs: пространства, заметки и холст"
+    "message": "Mega Tabs: восстановить вкладки и пространства"
   },
   "extDescription": {
-    "message": "Переключайте наборы вкладок по проектам без перезагрузки. Рядом заметки и холст, их может править и ваш ИИ. Приватно и бесплатно."
+    "message": "Восстановить закрытые вкладки по пространствам. Переключение без перезагрузки. Без аккаунта и лимита пространств. Бесплатно."
   },
   "cmdOpen": {
     "message": "Открыть список рабочих пространств"
@@ -221,9 +221,6 @@
   "allSpaces": {
     "message": "Все пространства"
   },
-  "switchSpace": {
-    "message": "Сменить пространство"
-  },
   "board": {
     "message": "Доска"
   },
@@ -309,10 +306,10 @@
     "message": "Показ у края"
   },
   "edgeToggle": {
-    "message": "Показывать мини-переключатель, когда указатель стоит у края экрана"
+    "message": "Показывать у края экрана полосу цветных квадратов, по одному на пространство"
   },
   "edgeHelp": {
-    "message": "Задержите указатель у края на секунду, и мега-табы появятся поверх страницы. Chrome один раз спросит разрешение работать на веб-страницах. Переключатель ничего с них не читает и никуда ничего не отправляет. На странице новой вкладки и страницах chrome:// он не появляется."
+    "message": "Спокойная полоса цветных квадратов, по одному на пространство, стоит у края веб-страниц. Наведите на неё указатель, чтобы увидеть названия, и нажмите квадрат, чтобы показать последний мега-таб этого пространства. Первый квадрат возвращает к предыдущему мега-табу. Chrome один раз спросит разрешение работать на веб-страницах. Полоса ничего с них не читает и никуда ничего не отправляет. Она не появляется на странице новой вкладки и на страницах chrome://."
   },
   "side": {
     "message": "Сторона"
@@ -473,11 +470,14 @@
   "typeInFile": {
     "message": "Писать в этом файле (E)"
   },
-  "openCursor": {
-    "message": "Открыть в Cursor"
+  "openFile": {
+    "message": "Открыть"
   },
-  "openCursorTitle": {
-    "message": "Открыть этот файл в Cursor"
+  "openFileTitle": {
+    "message": "Открыть этот файл в приложении по умолчанию"
+  },
+  "openFailed": {
+    "message": "Не удалось открыть файл ($1)."
   },
   "typeHere": {
     "message": "Пишите здесь."
@@ -495,7 +495,7 @@
     "message": "Сохранено"
   },
   "mixedEol": {
-    "message": "Смешанные окончания строк: правьте этот файл в Cursor."
+    "message": "Смешанные окончания строк: правьте этот файл в другом редакторе."
   },
   "notSavedWhy": {
     "message": "Не сохранено ($1)"
@@ -542,14 +542,8 @@
   "cannotOpenNote": {
     "message": "Этот файл нельзя открыть здесь ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Этот файл нельзя открыть здесь ($1). Cursor может."
-  },
   "cannotOpenCanvas": {
     "message": "Этот холст нельзя открыть здесь ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Этот холст нельзя открыть здесь ($1). Cursor может."
   },
   "waitingStorage": {
     "message": "Ожидание хранилища доски."
@@ -702,7 +696,7 @@
     "message": "Карточка типа $1"
   },
   "sInvalid": {
-    "message": "Этот файл не является JSON Canvas ($1). Исправьте его в Cursor; пока здесь ничего не сохраняется."
+    "message": "Этот файл не является JSON Canvas ($1). Исправьте его в другом редакторе; пока здесь ничего не сохраняется."
   },
   "sInvalidNow": {
     "message": "Изменено на диске и теперь не является JSON Canvas ($1). Здесь ничего не сохраняется, пока файл снова не станет корректным."
@@ -762,7 +756,10 @@
     "message": "Не удалось нарисовать этот холст ($1)."
   },
   "cvDrawFail2": {
-    "message": "На диске ничего не изменено. Откройте его в Cursor или выберите другой холст."
+    "message": "На диске ничего не изменено. Откройте его в другом редакторе или выберите другой холст."
+  },
+  "cvDiagramFailed": {
+    "message": "Не удалось нарисовать эту диаграмму ($1)."
   },
   "statusDeleted": {
     "message": "Удалено на диске"
@@ -799,5 +796,225 @@
   },
   "megaTabs_few": {
     "message": "$1 мега-таба"
+  },
+  "spaceColor": {
+    "message": "Цвет этого пространства"
+  },
+  "colorBlue": {
+    "message": "Синий"
+  },
+  "colorGreen": {
+    "message": "Зелёный"
+  },
+  "colorAmber": {
+    "message": "Янтарный"
+  },
+  "colorRose": {
+    "message": "Розовый"
+  },
+  "colorViolet": {
+    "message": "Фиолетовый"
+  },
+  "colorNone": {
+    "message": "Без цвета"
+  },
+  "moodWork": {
+    "message": "Работа"
+  },
+  "moodLearn": {
+    "message": "Учёба"
+  },
+  "moodRest": {
+    "message": "Отдых"
+  },
+  "moodLabel": {
+    "message": "Метка, например работа, учёба или отдых"
+  },
+  "pickMega": {
+    "message": "Выберите мега-таб, чтобы открыть его, или создайте новый."
+  },
+  "modeTabs": {
+    "message": "Вкладки"
+  },
+  "viewLabel": {
+    "message": "Вид панели"
+  },
+  "notesHereTitle": {
+    "message": "Показать заметки «$1» здесь, в панели"
+  },
+  "howToggle": {
+    "message": "Показывать строку «как это работает» под текущим мега-табом"
+  },
+  "panelHeading": {
+    "message": "Панель"
+  },
+  "edgeSize": {
+    "message": "Размер полосы"
+  },
+  "edgeSizeS": {
+    "message": "Малый"
+  },
+  "edgeSizeM": {
+    "message": "Средний"
+  },
+  "edgeSizeL": {
+    "message": "Большой"
+  },
+  "edgeSizeHidden": {
+    "message": "Скрыта, пока я не задержу указатель у края"
+  },
+  "edgeSizeDrawer": {
+    "message": "Вся панель, когда я задерживаю указатель у края"
+  },
+  "keepOpen": {
+    "message": "Оставить открытой"
+  },
+  "edgeBack": {
+    "message": "Назад"
+  },
+  "backBtn": {
+    "message": "Назад"
+  },
+  "backTitle": {
+    "message": "Назад к $1"
+  },
+  "closedHead": {
+    "message": "Недавно закрытые"
+  },
+  "closedReopen": {
+    "message": "Снова открыть $1 в $2"
+  },
+  "closedMore": {
+    "message": "Показать все ($1)"
+  },
+  "closedFewer": {
+    "message": "Показать меньше"
+  },
+  "closedFold": {
+    "message": "Закрыто: $1"
+  },
+  "roomButton": {
+    "message": "Комната"
+  },
+  "compassOpen": {
+    "message": "Открыть комнату этой мега-вкладки в 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Не удалось прочитать заметки: помощник Board не настроен."
+  },
+  "roomBack": {
+    "message": "Назад в предыдущую комнату"
+  },
+  "roomWhere": {
+    "message": "Где вы в 3D"
+  },
+  "roomsInside": {
+    "message": "Комнаты внутри"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Эта комната хранится только в этом браузере; ИИ её не увидит, пока помощник Board не обновлён.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Рисунок в этой комнате почти заполнен; самые старые линии уйдут в её архив.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ самых старых линий перенесены в архив комнаты, чтобы освободить место.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Тариф"
+  },
+  "planFree": {
+    "message": "Бесплатный тариф"
+  },
+  "planPro": {
+    "message": "Тариф Pro"
+  },
+  "planOwner": {
+    "message": "В этой копии включены все функции."
+  },
+  "planTestMode": {
+    "message": "Тестовый режим: без настоящей оплаты."
+  },
+  "planUpgrade": {
+    "message": "Перейти на Pro"
+  },
+  "planManage": {
+    "message": "Управлять тарифом"
+  },
+  "planLogin": {
+    "message": "Уже оплатили? Войти"
+  },
+  "planPay": {
+    "message": "Оплатить тестовой картой"
+  },
+  "planPaidDone": {
+    "message": "Оплачено. Эту вкладку можно закрыть."
+  },
+  "asksCount": {
+    "message": "Запросы для вас: $1"
+  },
+  "asksPaste": {
+    "message": "Вставьте свой ответ"
+  },
+  "asksSend": {
+    "message": "Отправить ответ"
+  },
+  "asksLoose": {
+    "message": "Мега-таб без названия"
+  },
+  "megaUnloadHeading": {
+    "message": "Память"
+  },
+  "megaUnloadLabel": {
+    "message": "Выгружать мега-табы, в которых меня нет, через"
+  },
+  "unloadNever": {
+    "message": "никогда"
+  },
+  "unloadMinutes": {
+    "message": "$1 мин"
+  },
+  "unloadHour": {
+    "message": "1 час"
+  },
+  "keptHint": {
+    "message": "Остальные вкладки сохранены. «‹ Назад» вернёт вас к ним."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs установлен"
+  },
+  "welcomePin": {
+    "message": "Чтобы он был под рукой, нажмите на значок пазла в правом верхнем углу Chrome, а затем на булавку рядом с Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Нажмите на значок Mega Tabs, чтобы открыть панель."
+  },
+  "welcomeOpenKey": {
+    "message": "Нажмите на значок Mega Tabs или клавиши $1, чтобы открыть панель."
+  },
+  "welcomeWhat": {
+    "message": "Мега-таб — это набор вкладок, на который вы переключаетесь целиком. Создайте его в панели кнопкой «+ Новый мега-таб»."
+  },
+  "notesNeedFolder": {
+    "message": "Чтобы хранить заметки, выберите папку. Программа-помощник за кнопкой «Настроить» необязательна, пока для разработчиков."
   }
 }

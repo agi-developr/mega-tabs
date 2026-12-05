@@ -3,10 +3,10 @@
     "message": "zh-CN"
   },
   "extName": {
-    "message": "Mega Tabs：空间、笔记和画布"
+    "message": "Mega Tabs：恢复标签页与空间"
   },
   "extDescription": {
-    "message": "按项目切换标签页组，无需重新加载。旁边有笔记和画布，你的 AI 也能编辑。私密且免费。"
+    "message": "恢复已关闭的标签页，按空间分别记录。切换标签页组无需重新加载。无需账号，空间数量不限。免费。"
   },
   "cmdOpen": {
     "message": "打开工作区列表"
@@ -221,9 +221,6 @@
   "allSpaces": {
     "message": "所有空间"
   },
-  "switchSpace": {
-    "message": "切换空间"
-  },
   "board": {
     "message": "看板"
   },
@@ -309,10 +306,10 @@
     "message": "边缘唤出"
   },
   "edgeToggle": {
-    "message": "指针停在屏幕边缘时显示迷你切换器"
+    "message": "在屏幕边缘显示一条彩色方块栏，每个空间一个方块"
   },
   "edgeHelp": {
-    "message": "把指针在边缘停一会儿，你的 Mega Tab 就会出现在页面上方。Chrome 会一次性询问是否允许在网页上运行。切换器不读取网页内容，也不向任何地方发送数据。它不会出现在新标签页和 chrome:// 页面上。"
+    "message": "一条安静的彩色方块栏，每个空间一个方块，位于网页边缘。指向它可看到名称，点击方块会显示该空间最近使用的 Mega Tab。第一个方块返回上一个 Mega Tab。Chrome 会就在网页上运行一次性询问权限。该栏不会读取网页的任何内容，也不会向任何地方发送任何内容。它不会出现在新标签页和 chrome:// 页面上。"
   },
   "side": {
     "message": "侧边"
@@ -473,11 +470,14 @@
   "typeInFile": {
     "message": "在此文件中输入（E）"
   },
-  "openCursor": {
-    "message": "在 Cursor 中打开"
+  "openFile": {
+    "message": "打开"
   },
-  "openCursorTitle": {
-    "message": "在 Cursor 中打开此文件"
+  "openFileTitle": {
+    "message": "用默认应用打开此文件"
+  },
+  "openFailed": {
+    "message": "无法打开该文件（$1）。"
   },
   "typeHere": {
     "message": "在这里输入。"
@@ -495,7 +495,7 @@
     "message": "已保存"
   },
   "mixedEol": {
-    "message": "换行符混用：请在 Cursor 中编辑此文件。"
+    "message": "换行符混用：请在其他编辑器中编辑此文件。"
   },
   "notSavedWhy": {
     "message": "未保存（$1）"
@@ -542,14 +542,8 @@
   "cannotOpenNote": {
     "message": "此文件无法在这里打开（$1）。"
   },
-  "cannotOpenNoteCursor": {
-    "message": "此文件无法在这里打开（$1）。Cursor 可以。"
-  },
   "cannotOpenCanvas": {
     "message": "此画布无法在这里打开（$1）。"
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "此画布无法在这里打开（$1）。Cursor 可以。"
   },
   "waitingStorage": {
     "message": "正在等待看板存储。"
@@ -702,7 +696,7 @@
     "message": "类型为 $1 的卡片"
   },
   "sInvalid": {
-    "message": "此文件不是 JSON Canvas（$1）。请在 Cursor 中修复；在此之前这里不会保存任何内容。"
+    "message": "此文件不是 JSON Canvas（$1）。请在其他编辑器中修复；在此之前这里不会保存任何内容。"
   },
   "sInvalidNow": {
     "message": "磁盘上已更改，现在不是 JSON Canvas（$1）。在它恢复有效之前，这里不会保存任何内容。"
@@ -762,7 +756,10 @@
     "message": "无法绘制此画布（$1）。"
   },
   "cvDrawFail2": {
-    "message": "磁盘上没有任何更改。请在 Cursor 中打开它，或选择另一个画布。"
+    "message": "磁盘上没有任何更改。请在其他编辑器中打开它，或选择另一个画布。"
+  },
+  "cvDiagramFailed": {
+    "message": "无法绘制此图表（$1）。"
   },
   "statusDeleted": {
     "message": "磁盘上已删除"
@@ -781,5 +778,225 @@
   },
   "megaTabs_other": {
     "message": "$1 个 Mega Tab"
+  },
+  "spaceColor": {
+    "message": "此空间的颜色"
+  },
+  "colorBlue": {
+    "message": "蓝色"
+  },
+  "colorGreen": {
+    "message": "绿色"
+  },
+  "colorAmber": {
+    "message": "琥珀色"
+  },
+  "colorRose": {
+    "message": "玫红"
+  },
+  "colorViolet": {
+    "message": "紫色"
+  },
+  "colorNone": {
+    "message": "无颜色"
+  },
+  "moodWork": {
+    "message": "工作"
+  },
+  "moodLearn": {
+    "message": "学习"
+  },
+  "moodRest": {
+    "message": "休息"
+  },
+  "moodLabel": {
+    "message": "标签，例如工作、学习或休息"
+  },
+  "pickMega": {
+    "message": "选一个 Mega Tab 打开，或新建一个。"
+  },
+  "modeTabs": {
+    "message": "标签页"
+  },
+  "viewLabel": {
+    "message": "面板视图"
+  },
+  "notesHereTitle": {
+    "message": "在面板中显示 $1 的笔记"
+  },
+  "howToggle": {
+    "message": "在当前 Mega Tab 下显示“使用说明”这一行"
+  },
+  "panelHeading": {
+    "message": "面板"
+  },
+  "edgeSize": {
+    "message": "栏的大小"
+  },
+  "edgeSizeS": {
+    "message": "小"
+  },
+  "edgeSizeM": {
+    "message": "中"
+  },
+  "edgeSizeL": {
+    "message": "大"
+  },
+  "edgeSizeHidden": {
+    "message": "隐藏，直到我把指针停在边缘"
+  },
+  "edgeSizeDrawer": {
+    "message": "将指针停在边缘时显示整个面板"
+  },
+  "keepOpen": {
+    "message": "保持打开"
+  },
+  "edgeBack": {
+    "message": "返回"
+  },
+  "backBtn": {
+    "message": "返回"
+  },
+  "backTitle": {
+    "message": "返回 $1"
+  },
+  "closedHead": {
+    "message": "最近关闭"
+  },
+  "closedReopen": {
+    "message": "在 $2 中重新打开 $1"
+  },
+  "closedMore": {
+    "message": "显示全部（$1）"
+  },
+  "closedFewer": {
+    "message": "收起"
+  },
+  "closedFold": {
+    "message": "已关闭：$1"
+  },
+  "roomButton": {
+    "message": "房间"
+  },
+  "compassOpen": {
+    "message": "以 3D 打开此超级标签页的房间"
+  },
+  "bubbleFilesOff": {
+    "message": "无法读取你的笔记：Board 助手尚未设置。"
+  },
+  "roomBack": {
+    "message": "返回上一个房间"
+  },
+  "roomWhere": {
+    "message": "你在 3D 中的位置"
+  },
+  "roomsInside": {
+    "message": "里面的房间"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "此房间只保存在这个浏览器中；在更新 Board 助手之前，AI 看不到它。",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "此房间的绘画快满了；最早的线条将移入它的存档。",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "为腾出空间，已将最早的 $COUNT$ 条线移入此房间的存档。",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "方案"
+  },
+  "planFree": {
+    "message": "免费方案"
+  },
+  "planPro": {
+    "message": "Pro 方案"
+  },
+  "planOwner": {
+    "message": "此副本已开启全部功能。"
+  },
+  "planTestMode": {
+    "message": "测试模式：不会真实付款。"
+  },
+  "planUpgrade": {
+    "message": "升级到 Pro"
+  },
+  "planManage": {
+    "message": "管理方案"
+  },
+  "planLogin": {
+    "message": "已付款？登录"
+  },
+  "planPay": {
+    "message": "用测试卡付款"
+  },
+  "planPaidDone": {
+    "message": "已付款。可以关闭此标签页。"
+  },
+  "asksCount": {
+    "message": "给你的请求：$1"
+  },
+  "asksPaste": {
+    "message": "粘贴你的回答"
+  },
+  "asksSend": {
+    "message": "发送回答"
+  },
+  "asksLoose": {
+    "message": "未命名的 Mega Tab"
+  },
+  "megaUnloadHeading": {
+    "message": "内存"
+  },
+  "megaUnloadLabel": {
+    "message": "卸载我不在其中的 Mega Tab，等待时间"
+  },
+  "unloadNever": {
+    "message": "从不"
+  },
+  "unloadMinutes": {
+    "message": "$1 分钟"
+  },
+  "unloadHour": {
+    "message": "1 小时"
+  },
+  "keptHint": {
+    "message": "你的其他标签页都还在。点“‹ 返回”即可回到它们。"
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs 已安装"
+  },
+  "welcomePin": {
+    "message": "要方便使用，请点 Chrome 右上角的拼图图标，再点 Mega Tabs 旁边的图钉。"
+  },
+  "welcomeOpen": {
+    "message": "点 Mega Tabs 图标即可打开它的面板。"
+  },
+  "welcomeOpenKey": {
+    "message": "点 Mega Tabs 图标，或按 $1，即可打开它的面板。"
+  },
+  "welcomeWhat": {
+    "message": "Mega Tab 是一组可以整体切换的标签页。在面板中点“+ 新建 Mega Tab”即可新建。"
+  },
+  "notesNeedFolder": {
+    "message": "要保存笔记，请选择一个文件夹。“设置”背后的小助手是可选的，目前面向开发者。"
   }
 }

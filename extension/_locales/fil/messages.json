@@ -3,10 +3,10 @@
     "message": "fil"
   },
   "extName": {
-    "message": "Mega Tabs: Spaces, Tala at Canvas"
+    "message": "Mega Tabs: I-restore ang Tabs at Spaces"
   },
   "extDescription": {
-    "message": "Magpalit ng set ng tab kada proyekto nang hindi nagre-reload. May tala at canvas na kayang i-edit ng AI mo. Pribado at libre."
+    "message": "I-restore ang mga isinarang tab, kada space. Magpalit ng set nang hindi nagre-reload. Walang account, walang limit sa spaces. Libre."
   },
   "cmdOpen": {
     "message": "Buksan ang listahan ng mga workspace"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Lahat ng space"
   },
-  "switchSpace": {
-    "message": "Palitan ang space"
-  },
   "board": {
     "message": "Board"
   },
@@ -249,10 +246,10 @@
     "message": "Lumitaw sa gilid"
   },
   "edgeToggle": {
-    "message": "Magpakita ng maliit na switcher kapag huminto ang pointer sa gilid ng screen"
+    "message": "Magpakita ng bar ng may kulay na mga parisukat sa gilid ng screen, isa para sa bawat space"
   },
   "edgeHelp": {
-    "message": "Itigil sandali ang pointer sa gilid at lalabas ang mga mega tab mo sa ibabaw ng page. Isang beses hihingi ang Chrome ng pahintulot na tumakbo sa mga web page. Walang binabasa ang switcher mula sa mga ito at walang ipinapadala kahit saan. Hindi ito lalabas sa page ng bagong tab at sa mga chrome:// page."
+    "message": "Isang tahimik na bar ng may kulay na mga parisukat, isa para sa bawat space, ang nasa gilid ng mga web page. Ituro ito para makita ang mga pangalan, at i-click ang isang parisukat para ipakita ang huling mega tab ng space na iyon. Ang unang parisukat ay bumabalik sa nakaraang mega tab. Isang beses hihingi ng pahintulot ang Chrome na tumakbo sa mga web page. Wala itong binabasa mula sa mga iyon at wala itong ipinapadala kahit saan. Hindi ito lumalabas sa page ng bagong tab o sa mga chrome:// page."
   },
   "side": {
     "message": "Gilid"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Mag-type sa file na ito (E)"
   },
-  "openCursor": {
-    "message": "Buksan sa Cursor"
+  "openFile": {
+    "message": "Buksan"
   },
-  "openCursorTitle": {
-    "message": "Buksan ang file na ito sa Cursor"
+  "openFileTitle": {
+    "message": "Buksan ang file na ito sa default na app"
+  },
+  "openFailed": {
+    "message": "Hindi mabuksan ang file ($1)."
   },
   "typeHere": {
     "message": "Mag-type dito."
@@ -435,7 +435,7 @@
     "message": "Na-save"
   },
   "mixedEol": {
-    "message": "Magkakahalong dulo ng linya: i-edit ang file na ito sa Cursor."
+    "message": "Magkakahalong dulo ng linya: i-edit ang file na ito sa ibang editor."
   },
   "notSavedWhy": {
     "message": "Hindi na-save ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Hindi mabuksan dito ang file na ito ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Hindi mabuksan dito ang file na ito ($1). Kaya ito ng Cursor."
-  },
   "cannotOpenCanvas": {
     "message": "Hindi mabuksan dito ang canvas na ito ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Hindi mabuksan dito ang canvas na ito ($1). Kaya ito ng Cursor."
   },
   "waitingStorage": {
     "message": "Naghihintay sa imbakan ng board."
@@ -642,7 +636,7 @@
     "message": "Card na uri $1"
   },
   "sInvalid": {
-    "message": "Hindi JSON Canvas ang file na ito ($1). Ayusin ito sa Cursor; sa ngayon walang masasave dito."
+    "message": "Hindi JSON Canvas ang file na ito ($1). Ayusin ito sa ibang editor; sa ngayon walang masasave dito."
   },
   "sInvalidNow": {
     "message": "Nagbago sa disk at hindi na JSON Canvas ($1). Walang masasave dito hangga't hindi ito muling balido."
@@ -702,7 +696,10 @@
     "message": "Hindi maiguhit ang canvas na ito ($1)."
   },
   "cvDrawFail2": {
-    "message": "Walang nagbago sa disk. Buksan sa Cursor o pumili ng ibang canvas."
+    "message": "Walang nagbago sa disk. Buksan ito sa ibang editor o pumili ng ibang canvas."
+  },
+  "cvDiagramFailed": {
+    "message": "Hindi naiguhit ang diagram na ito ($1)."
   },
   "statusDeleted": {
     "message": "Binura sa disk"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 mega tab"
+  },
+  "spaceColor": {
+    "message": "Kulay ng space na ito"
+  },
+  "colorBlue": {
+    "message": "Asul"
+  },
+  "colorGreen": {
+    "message": "Berde"
+  },
+  "colorAmber": {
+    "message": "Amber"
+  },
+  "colorRose": {
+    "message": "Rosas"
+  },
+  "colorViolet": {
+    "message": "Lila"
+  },
+  "colorNone": {
+    "message": "Walang kulay"
+  },
+  "moodWork": {
+    "message": "Trabaho"
+  },
+  "moodLearn": {
+    "message": "Pag-aaral"
+  },
+  "moodRest": {
+    "message": "Pahinga"
+  },
+  "moodLabel": {
+    "message": "Label, tulad ng trabaho, pag-aaral o pahinga"
+  },
+  "pickMega": {
+    "message": "Pumili ng mega tab na bubuksan, o magsimula ng bago."
+  },
+  "modeTabs": {
+    "message": "Mga tab"
+  },
+  "viewLabel": {
+    "message": "View ng panel"
+  },
+  "notesHereTitle": {
+    "message": "Ipakita rito sa panel ang mga tala ng $1"
+  },
+  "howToggle": {
+    "message": "Ipakita ang linyang “paano ito gumagana” sa ilalim ng kasalukuyang mega tab"
+  },
+  "panelHeading": {
+    "message": "Panel"
+  },
+  "edgeSize": {
+    "message": "Laki ng bar"
+  },
+  "edgeSizeS": {
+    "message": "Maliit"
+  },
+  "edgeSizeM": {
+    "message": "Katamtaman"
+  },
+  "edgeSizeL": {
+    "message": "Malaki"
+  },
+  "edgeSizeHidden": {
+    "message": "Nakatago hanggang ihinto ko ang pointer sa gilid"
+  },
+  "edgeSizeDrawer": {
+    "message": "Ang buong panel, kapag ipinahinga ko ang pointer sa gilid"
+  },
+  "keepOpen": {
+    "message": "Panatilihing bukas"
+  },
+  "edgeBack": {
+    "message": "Bumalik"
+  },
+  "backBtn": {
+    "message": "Bumalik"
+  },
+  "backTitle": {
+    "message": "Bumalik sa $1"
+  },
+  "closedHead": {
+    "message": "Kamakailang isinara"
+  },
+  "closedReopen": {
+    "message": "Buksan muli ang $1 sa $2"
+  },
+  "closedMore": {
+    "message": "Ipakita lahat ($1)"
+  },
+  "closedFewer": {
+    "message": "Magpakita ng mas kaunti"
+  },
+  "closedFold": {
+    "message": "Isinara: $1"
+  },
+  "roomButton": {
+    "message": "Silid"
+  },
+  "compassOpen": {
+    "message": "Buksan ang kuwarto ng mega tab na ito sa 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Hindi mabasa ang iyong mga tala: hindi pa naka-set up ang Board helper."
+  },
+  "roomBack": {
+    "message": "Bumalik sa naunang kuwarto"
+  },
+  "roomWhere": {
+    "message": "Nasaan ka sa 3D"
+  },
+  "roomsInside": {
+    "message": "Mga kuwarto sa loob"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Sa browser na ito lang nakatago ang kuwartong ito; hindi ito makikita ng AI hangga't hindi na-update ang Board helper.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Halos puno na ang guhit sa kuwartong ito; mapupunta sa archive nito ang pinakalumang mga linya.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "Inilipat ang $COUNT$ sa pinakalumang mga linya sa archive ng kuwarto para magkaroon ng espasyo.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Plano"
+  },
+  "planFree": {
+    "message": "Libreng plano"
+  },
+  "planPro": {
+    "message": "Pro na plano"
+  },
+  "planOwner": {
+    "message": "Naka-on ang lahat ng feature sa kopyang ito."
+  },
+  "planTestMode": {
+    "message": "Test mode: walang totoong bayad."
+  },
+  "planUpgrade": {
+    "message": "Mag-upgrade sa Pro"
+  },
+  "planManage": {
+    "message": "Pamahalaan ang plano"
+  },
+  "planLogin": {
+    "message": "Nakabayad na? Mag-log in"
+  },
+  "planPay": {
+    "message": "Magbayad gamit ang test card"
+  },
+  "planPaidDone": {
+    "message": "Bayad na. Puwede mo nang isara ang tab na ito."
+  },
+  "asksCount": {
+    "message": "Mga hiling para sa iyo: $1"
+  },
+  "asksPaste": {
+    "message": "I-paste ang sagot mo"
+  },
+  "asksSend": {
+    "message": "Ipadala ang sagot"
+  },
+  "asksLoose": {
+    "message": "Mega tab na walang pangalan"
+  },
+  "megaUnloadHeading": {
+    "message": "Memorya"
+  },
+  "megaUnloadLabel": {
+    "message": "I-unload ang mga mega tab na wala ako pagkatapos ng"
+  },
+  "unloadNever": {
+    "message": "hindi kailanman"
+  },
+  "unloadMinutes": {
+    "message": "$1 minuto"
+  },
+  "unloadHour": {
+    "message": "1 oras"
+  },
+  "keptHint": {
+    "message": "Nananatili ang iba mong mga tab. Ibabalik ka ng ‹ Bumalik sa mga iyon."
+  },
+  "welcomeTitle": {
+    "message": "Naka-install na ang Mega Tabs"
+  },
+  "welcomePin": {
+    "message": "Para madali itong maabot, i-click ang piraso ng puzzle sa kanang itaas ng Chrome, tapos ang pin sa tabi ng Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "I-click ang icon ng Mega Tabs para buksan ang panel nito."
+  },
+  "welcomeOpenKey": {
+    "message": "I-click ang icon ng Mega Tabs, o pindutin ang $1, para buksan ang panel nito."
+  },
+  "welcomeWhat": {
+    "message": "Ang mega tab ay set ng mga tab na sabay mong nililipatan. Gumawa ng isa sa panel gamit ang + Bagong mega tab."
+  },
+  "notesNeedFolder": {
+    "message": "Para mag-ipon ng mga tala, pumili ng folder. Opsyonal ang katulong sa likod ng I-set up, para sa mga developer sa ngayon."
   }
 }

@@ -3,10 +3,10 @@
     "message": "de"
   },
   "extName": {
-    "message": "Mega Tabs: Workspaces, Notizen & Canvas"
+    "message": "Mega Tabs: Tabs wiederherstellen & Spaces"
   },
   "extDescription": {
-    "message": "Tab-Sätze pro Projekt wechseln, ohne Neuladen. Daneben Notizen und ein Canvas, die auch deine KI bearbeiten kann. Privat und gratis."
+    "message": "Geschlossene Tabs wiederherstellen, pro Space. Tab-Sätze ohne Neuladen wechseln. Kein Konto, keine Space-Grenze. Gratis."
   },
   "cmdOpen": {
     "message": "Workspace-Liste öffnen"
@@ -115,6 +115,12 @@
   },
   "unloadHours": {
     "message": "$1 Stunden"
+  },
+  "megaUnloadHeading": {
+    "message": "Arbeitsspeicher"
+  },
+  "megaUnloadLabel": {
+    "message": "Mega Tabs, in denen ich nicht bin, entladen nach"
   },
   "keySummary": {
     "message": "Schlüssel für install.sh"
@@ -812,9 +818,6 @@
   "allSpaces": {
     "message": "Alle Spaces"
   },
-  "switchSpace": {
-    "message": "Space wechseln"
-  },
   "board": {
     "message": "Board"
   },
@@ -897,10 +900,10 @@
     "message": "Rand-Einblendung"
   },
   "edgeToggle": {
-    "message": "Eine Mini-Leiste zeigen, wenn der Zeiger am Bildschirmrand ruht"
+    "message": "Am Bildschirmrand eine Leiste aus farbigen Quadraten zeigen, eines pro Space"
   },
   "edgeHelp": {
-    "message": "Halte den Zeiger kurz am Rand still, dann erscheinen deine Mega-Tabs über der Seite. Chrome fragt einmal nach der Erlaubnis, auf Webseiten zu laufen. Die Leiste liest nichts davon und sendet nichts irgendwohin. Auf der Neuer-Tab-Seite und auf chrome://-Seiten erscheint sie nicht."
+    "message": "Eine ruhige Leiste aus farbigen Quadraten, eines pro Space, sitzt am Rand von Webseiten. Zeig darauf, um die Namen zu sehen, und klicke ein Quadrat, um den zuletzt genutzten Mega-Tab dieses Space zu zeigen. Das erste Quadrat geht zum vorherigen Mega-Tab zurück. Chrome fragt einmal nach der Erlaubnis, auf Webseiten zu laufen. Die Leiste liest nichts davon und sendet nichts irgendwohin. Auf der Neuer-Tab-Seite und auf chrome://-Seiten erscheint sie nicht."
   },
   "side": {
     "message": "Seite"
@@ -1061,11 +1064,14 @@
   "typeInFile": {
     "message": "In dieser Datei schreiben (E)"
   },
-  "openCursor": {
-    "message": "In Cursor öffnen"
+  "openFile": {
+    "message": "Öffnen"
   },
-  "openCursorTitle": {
-    "message": "Diese Datei in Cursor öffnen"
+  "openFileTitle": {
+    "message": "Diese Datei in der Standard-App öffnen"
+  },
+  "openFailed": {
+    "message": "Die Datei konnte nicht geöffnet werden ($1)."
   },
   "typeHere": {
     "message": "Hier schreiben."
@@ -1083,7 +1089,7 @@
     "message": "Gespeichert"
   },
   "mixedEol": {
-    "message": "Gemischte Zeilenenden: Bearbeite diese Datei in Cursor."
+    "message": "Gemischte Zeilenenden: Bearbeite diese Datei in einem anderen Editor."
   },
   "notSavedWhy": {
     "message": "Nicht gespeichert ($1)"
@@ -1130,14 +1136,8 @@
   "cannotOpenNote": {
     "message": "Diese Datei lässt sich hier nicht öffnen ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Diese Datei lässt sich hier nicht öffnen ($1). Cursor kann es."
-  },
   "cannotOpenCanvas": {
     "message": "Dieses Canvas lässt sich hier nicht öffnen ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Dieses Canvas lässt sich hier nicht öffnen ($1). Cursor kann es."
   },
   "waitingStorage": {
     "message": "Warte auf den Board-Speicher."
@@ -1290,7 +1290,7 @@
     "message": "Karte vom Typ $1"
   },
   "sInvalid": {
-    "message": "Diese Datei ist kein JSON Canvas ($1). Behebe das in Cursor; bis dahin wird hier nichts gespeichert."
+    "message": "Diese Datei ist kein JSON Canvas ($1). Behebe das in einem anderen Editor; bis dahin wird hier nichts gespeichert."
   },
   "sInvalidNow": {
     "message": "Auf dem Datenträger geändert und jetzt kein JSON Canvas ($1). Hier wird nichts gespeichert, bis es wieder gültig ist."
@@ -1350,7 +1350,10 @@
     "message": "Dieses Canvas ließ sich nicht zeichnen ($1)."
   },
   "cvDrawFail2": {
-    "message": "Auf dem Datenträger wurde nichts geändert. Öffne es in Cursor oder wähle ein anderes Canvas."
+    "message": "Auf dem Datenträger wurde nichts geändert. Öffne es in einem anderen Editor oder wähle ein anderes Canvas."
+  },
+  "cvDiagramFailed": {
+    "message": "Dieses Diagramm konnte nicht gezeichnet werden ($1)."
   },
   "statusDeleted": {
     "message": "Auf dem Datenträger gelöscht"
@@ -1375,5 +1378,204 @@
   },
   "cvNoWebgl": {
     "message": "WebGL ist in diesem Browser nicht verfügbar"
+  },
+  "spaceColor": {
+    "message": "Farbe dieses Spaces"
+  },
+  "colorAmber": {
+    "message": "Bernstein"
+  },
+  "colorRose": {
+    "message": "Rosa"
+  },
+  "colorViolet": {
+    "message": "Violett"
+  },
+  "colorNone": {
+    "message": "Keine Farbe"
+  },
+  "moodWork": {
+    "message": "Arbeit"
+  },
+  "moodLearn": {
+    "message": "Lernen"
+  },
+  "moodRest": {
+    "message": "Pause"
+  },
+  "moodLabel": {
+    "message": "Beschriftung, z. B. Arbeit, Lernen oder Pause"
+  },
+  "pickMega": {
+    "message": "Wähle einen Mega-Tab zum Öffnen oder starte einen neuen."
+  },
+  "modeTabs": {
+    "message": "Tabs"
+  },
+  "viewLabel": {
+    "message": "Ansicht des Panels"
+  },
+  "notesHereTitle": {
+    "message": "Die Notizen von $1 hier im Panel zeigen"
+  },
+  "howToggle": {
+    "message": "Die Zeile „So funktioniert’s“ unter dem aktuellen Mega-Tab zeigen"
+  },
+  "panelHeading": {
+    "message": "Panel"
+  },
+  "edgeSize": {
+    "message": "Größe der Leiste"
+  },
+  "edgeSizeS": {
+    "message": "Klein"
+  },
+  "edgeSizeM": {
+    "message": "Mittel"
+  },
+  "edgeSizeL": {
+    "message": "Groß"
+  },
+  "edgeSizeHidden": {
+    "message": "Versteckt, bis ich den Zeiger am Rand ruhen lasse"
+  },
+  "edgeSizeDrawer": {
+    "message": "Das ganze Panel, wenn ich den Zeiger am Rand ruhen lasse"
+  },
+  "keepOpen": {
+    "message": "Offen lassen"
+  },
+  "edgeBack": {
+    "message": "Zurück"
+  },
+  "backBtn": {
+    "message": "Zurück"
+  },
+  "backTitle": {
+    "message": "Zurück zu $1"
+  },
+  "closedHead": {
+    "message": "Zuletzt geschlossen"
+  },
+  "closedReopen": {
+    "message": "$1 in $2 wieder öffnen"
+  },
+  "closedMore": {
+    "message": "Alle zeigen ($1)"
+  },
+  "closedFewer": {
+    "message": "Weniger zeigen"
+  },
+  "closedFold": {
+    "message": "Geschlossen: $1"
+  },
+  "roomButton": {
+    "message": "Raum"
+  },
+  "compassOpen": {
+    "message": "Den Raum dieses Mega-Tabs in 3D öffnen"
+  },
+  "bubbleFilesOff": {
+    "message": "Deine Notizen konnten nicht gelesen werden: der Board-Helfer ist nicht eingerichtet."
+  },
+  "roomBack": {
+    "message": "Zurück zum vorigen Raum"
+  },
+  "roomWhere": {
+    "message": "Wo du in 3D bist"
+  },
+  "roomsInside": {
+    "message": "Räume darin"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Dieser Raum liegt nur in diesem Browser; die KI sieht ihn erst, wenn der Board-Helfer aktualisiert ist.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Die Zeichnung in diesem Raum ist fast voll; die ältesten Linien wandern in sein Archiv.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ der ältesten Linien sind ins Archiv des Raums gewandert, um Platz zu schaffen.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Tarif"
+  },
+  "planFree": {
+    "message": "Kostenloser Tarif"
+  },
+  "planPro": {
+    "message": "Pro-Tarif"
+  },
+  "planOwner": {
+    "message": "In dieser Kopie sind alle Funktionen an."
+  },
+  "planTestMode": {
+    "message": "Testmodus: keine echte Zahlung."
+  },
+  "planUpgrade": {
+    "message": "Auf Pro upgraden"
+  },
+  "planManage": {
+    "message": "Tarif verwalten"
+  },
+  "planLogin": {
+    "message": "Schon bezahlt? Anmelden"
+  },
+  "planPay": {
+    "message": "Mit Testkarte bezahlen"
+  },
+  "planPaidDone": {
+    "message": "Bezahlt. Du kannst diesen Tab schließen."
+  },
+  "asksCount": {
+    "message": "Anfragen an dich: $1"
+  },
+  "asksPaste": {
+    "message": "Füge deine Antwort ein"
+  },
+  "asksSend": {
+    "message": "Antwort senden"
+  },
+  "asksLoose": {
+    "message": "Mega-Tab ohne Namen"
+  },
+  "keptHint": {
+    "message": "Deine anderen Tabs bleiben erhalten. ‹ Zurück bringt dich zu ihnen."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs ist installiert"
+  },
+  "welcomePin": {
+    "message": "Damit es griffbereit ist: Klick oben rechts in Chrome auf das Puzzleteil und dann auf die Stecknadel neben Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Klick auf das Mega-Tabs-Symbol, um die Leiste zu öffnen."
+  },
+  "welcomeOpenKey": {
+    "message": "Klick auf das Mega-Tabs-Symbol oder drück $1, um die Leiste zu öffnen."
+  },
+  "welcomeWhat": {
+    "message": "Ein Mega-Tab ist ein Satz Tabs, zu dem du als Ganzes wechselst. Leg in der Leiste einen an mit + Neuer Mega-Tab."
+  },
+  "notesNeedFolder": {
+    "message": "Um Notizen zu behalten, wähl einen Ordner. Der Helfer hinter Einrichten ist optional, vorerst für Entwickler."
   }
 }

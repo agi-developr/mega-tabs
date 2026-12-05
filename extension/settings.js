@@ -1,4 +1,4 @@
-// Mega tabs settings: Edge reveal (on or off, and the side), the automatic backup file, export and import.
+// Mega tabs settings: the plan (free or Pro, billing.js), the edge rail (on or off, the side, the size or hidden), the panel's how-it-works line, the automatic backup file, export and import.
 // background.js answers { ok, result } or { ok: false, error }; edge.js answers on the `mega` port.
 const $ = (id) => document.getElementById(id);
 let origins = null;   // the host permission Edge reveal needs, as edge.js names it
@@ -25,14 +25,50 @@ const mega = (type, args = {}) =>
 
 const say = (id, text) => { $(id).textContent = text; };
 const side = () => document.querySelector('input[name="side"]:checked')?.value || 'left';
+const size = () => document.querySelector('input[name="size"]:checked')?.value || 'm';
 
-// ---------------------------------------------------------------- Edge reveal
+// ---------------------------------------------------------------- Plan
+
+// i18n-keys: planFree planPro planOwner
+function showPlan(s) {
+  say('plan-status', tr(s.open ? 'planOwner' : s.paid ? 'planPro' : 'planFree'));
+  const sells = !s.open;
+  $('plan-test').hidden = s.mode !== 'mock';
+  $('plan-actions').hidden = !sells;
+  $('plan-upgrade').hidden = !sells || s.paid;
+  $('plan-manage').hidden = !sells || !s.paid;
+  $('plan-login').hidden = !sells || s.paid;
+  say('plan-note', s.error || '');
+}
+const loadPlan = (fresh = false) => send({ type: 'billingState', fresh }).then(showPlan);
+
+// After a payment page opens, ask again each time this page comes back into view, and every 3 s for 10 minutes while
+// it is in view, so Pro shows without a reload once the provider has the payment.
+let planWatch = 0;
+function watchPlan() {
+  clearInterval(planWatch);
+  const until = Date.now() + 10 * 60 * 1000;
+  planWatch = setInterval(() => {
+    if (Date.now() > until) { clearInterval(planWatch); return; }
+    if (document.visibilityState === 'visible') loadPlan(true).catch(() => {});
+  }, 3000);
+}
+document.addEventListener('visibilitychange', () => { if (planWatch && document.visibilityState === 'visible') loadPlan(true).catch(() => {}); });
+for (const [id, page] of [['plan-upgrade', 'pay'], ['plan-manage', 'pay'], ['plan-login', 'login']]) {
+  $(id).addEventListener('click', () => {
+    send({ type: 'billingOpen', page }).then(watchPlan).catch((err) => say('plan-note', String(err.message || err).replace(/^Error: /, '')));
+  });
+}
+
+// ---------------------------------------------------------------- Edge rail
 
 function showEdge(s) {
   origins = s.origins;
   $('edge-on').checked = s.on;
   for (const r of document.querySelectorAll('input[name="side"]')) r.checked = r.value === s.side;
-  say('edge-note', s.on ? tr(s.side === 'right' ? 'edgeOnRight' : 'edgeOnLeft') : '');
+  for (const r of document.querySelectorAll('input[name="size"]')) r.checked = r.value === s.size;
+  // Only the hidden rail and the drawer need saying how to get them; the others are at the edge to see
+  say('edge-note', s.on && (s.size === 'hidden' || s.size === 'drawer') ? tr(s.side === 'right' ? 'edgeOnRight' : 'edgeOnLeft') : '');
 }
 
 async function loadEdge() {
@@ -47,7 +83,7 @@ $('edge-on').addEventListener('change', (e) => {
   ask
     .then((granted) => {
       if (!granted) throw new Error(tr('edgeDenied'));
-      return mega('setEdge', { on, side: side() });
+      return mega('setEdge', { on, side: side(), size: size() });
     })
     .then(showEdge)
     .catch(async (err) => {
@@ -56,12 +92,32 @@ $('edge-on').addEventListener('change', (e) => {
     });
 });
 
-for (const r of document.querySelectorAll('input[name="side"]')) {
+for (const r of document.querySelectorAll('input[name="side"], input[name="size"]')) {
   r.addEventListener('change', () => {
-    // The side is kept even while it is off; pages follow it without a reload
-    mega('setEdge', { on: $('edge-on').checked, side: side() }).then(showEdge).catch((err) => say('edge-note', String(err.message || err)));
+    // The side and size are kept even while it is off; pages follow them without a reload
+    mega('setEdge', { on: $('edge-on').checked, side: side(), size: size() }).then(showEdge).catch((err) => say('edge-note', String(err.message || err)));
   });
 }
+
+// ---------------------------------------------------------------- Panel
+
+// The dim "how this works" line under the current mega tab: on unless he turns it off (the panel reads `megaShowHow`)
+$('how-on').addEventListener('change', (e) => { chrome.storage.local.set({ megaShowHow: e.target.checked }); });
+async function loadPanel() {
+  $('how-on').checked = (await chrome.storage.local.get('megaShowHow')).megaShowHow !== false;
+}
+
+// ---------------------------------------------------------------- Memory
+
+const unloadText = (m) => (!m ? tr('unloadNever') : m === 60 ? tr('unloadHour') : tr('unloadMinutes', m));
+function showUnload(r) {
+  const sel = $('mega-unload');
+  sel.replaceChildren(...r.choices.map((m) => Object.assign(document.createElement('option'), { value: String(m), textContent: unloadText(m) })));
+  sel.value = String(r.minutes);
+}
+$('mega-unload').addEventListener('change', (e) => {
+  mega('megaUnload', { minutes: Number(e.target.value) }).then(showUnload).catch(() => mega('megaUnload').then(showUnload).catch(() => {}));
+});
 
 // ---------------------------------------------------------------- Backup
 
@@ -125,6 +181,9 @@ $('file').addEventListener('change', async (e) => {
   localize();
   await Promise.all([
     loadEdge().catch((e) => say('edge-note', String(e.message || e))),
+    loadPanel().catch(() => {}),
+    mega('megaUnload').then(showUnload).catch(() => {}),
+    loadPlan().catch((e) => say('plan-note', String(e.message || e))),
     send({ type: 'autoBackupState' }).then(showAuto).catch((e) => say('auto-note', String(e.message || e))),
   ]);
   // After the extension reloads itself in development, this page's connection is gone: reload it.

@@ -1,25 +1,51 @@
-// Mega tabs: Edge reveal, the part that runs in a web page. Registered by edge.js only while the setting is on.
+// Mega tabs: Edge rail, the part that runs in a web page. Registered by edge.js only while the setting is on.
 //
-// A pointer held still for 300 ms in the 6 px strip at the chosen screen edge shows a small switcher over
-// the page: the mega tabs of the current space, and "Open panel". It reads nothing from the page and sends
-// nothing anywhere but to the extension (a runtime port named "mega", asking only `state`, `show` and
-// `openPanel`). It lives in a closed shadow root, so the page cannot see it or style it, and it leaves
-// when the pointer has been away for 400 ms or on Esc. Never in fullscreen.
+// A rail of mood-colored squares, one per space, sits at the chosen screen edge over the page. Pointing at it
+// widens it to show the names; leaving closes it again. A click on a square shows that space's last used mega
+// tab; a space with none lists its mega tabs to choose from, and nothing is ever opened by itself. The first
+// square goes back to the previous mega tab; the last one opens the side panel.
+//
+// Size S, M or L keeps the rail at the edge. Size "hidden" keeps it away until the pointer has rested 300 ms in
+// the 6 px strip at the edge; it slides out when the pointer has been away for 400 ms or on Esc.
+//
+// Size "drawer" comes and goes the same way, but what comes out is the whole panel: sidepanel.html in a frame, over
+// the page, full height, clickable in place (its own drawer mode draws Keep open and Settings at one fixed spot). The
+// frame is made when it comes out and removed when it leaves, so nothing of it runs at rest. A frame swallows the
+// pointer and the keys, so it says "esc", "out" (the pointer left it) and "done" (a choice was made) by postMessage.
+//
+// It reads nothing from the page and sends nothing anywhere but to the extension (a runtime port named "mega",
+// asking only `edgeRail`, `edgeGo`, `edgeBack`, `show` and `openPanel`). It lives in a closed shadow root, so the
+// page cannot see it or style it. Never in fullscreen, never in print.
 (() => {
   if (window.__megatabsEdge) return;   // the isolated world of this script, not the page's
   window.__megatabsEdge = true;
 
   const KEY = 'megaEdge';
-  const STRIP = 6;      // px of hot edge
-  const STILL = 300;    // ms of a still pointer before it shows
-  const AWAY = 400;     // ms away before it leaves
+  const STRIP = 6;      // px of hot edge (size hidden)
+  const STILL = 300;    // ms of a still pointer before it shows (size hidden)
+  const AWAY = 400;     // ms away before it leaves (size hidden)
+  const SLIDE = 200;    // ms of the slide away
+  const REFRESH_KEYS = ['spaceStyle', 'lastMega', 'workspaces'];   // what the rail draws from, in storage.local
 
   let side = 'left';
+  let size = 'm';       // s, m, l, hidden, drawer
+  let frame = null;     // the panel's frame (size drawer)
   let active = false;
   let host = null;
+  let shadow = null;
+  let wrap = null;
+  let viewKey = '';
+  let flyFor = null;    // the space whose mega tabs are listed to choose from
+  let flyList = [];
   let showTimer = 0;
   let hideTimer = 0;
-  let seq = 0;          // a late answer for a switcher that is gone is dropped
+  let leaveTimer = 0;
+  let refreshTimer = 0;
+  let seq = 0;          // a late answer for a rail that is gone is dropped
+
+  const drawer = () => size === 'drawer';
+  const sized = () => size !== 'hidden' && !drawer();   // at the edge all the time; else it comes out of the edge
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // One request, one answer, over the port the extension owns
   function ask(type, args = {}) {
@@ -42,40 +68,97 @@
     });
   }
 
+  // The panel's palette (extension/sidepanel.css: --bg, --fg, --h-blue and the rest), light and dark. A test keeps
+  // the two copies equal.
   const CSS = `
     :host { all: initial; }
     * { box-sizing: border-box; }
-    .panel {
-      --bg: #f7f7f5; --fg: #2b2b2b; --dim: #8a8a86; --line: #e6e6e2; --hover: #ececea; --active-bg: #ffffff;
+    .wrap {
+      --bg: #f7f7f5; --fg: #2b2b2b; --dim: #8a8a86; --line: #e6e6e2; --hover: #ececea;
       --accent: #3b82f6; --shadow: rgba(0, 0, 0, .14);
-      position: fixed; top: max(16px, 14vh); width: 232px; max-height: 70vh; overflow-y: auto; padding: 8px;
-      border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--fg);
-      font: 14px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
-      box-shadow: 0 8px 28px var(--shadow); text-align: start; letter-spacing: 0; color-scheme: light dark;
-      animation: in .12s ease-out;
+      --h-blue: #4a73c4; --h-green: #3a7d5c; --h-amber: #a3650c; --h-rose: #b84a61; --h-violet: #7a5bbd; --h-none: #6b6b67;
+      --tx: 0px;
+      position: fixed; top: 50%; display: flex; align-items: flex-start; gap: 6px;
+      transform: translate(var(--tx), -50%); transition: transform ${SLIDE}ms ease;
+      font: 13px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; letter-spacing: 0; text-align: start;
+      color: var(--fg); color-scheme: light dark;
     }
-    .panel.left { left: 10px; }
-    .panel.right { right: 10px; }
+    .wrap.left { left: 8px; }
+    .wrap.right { right: 8px; flex-direction: row-reverse; }
     @media (prefers-color-scheme: dark) {
-      .panel { --bg: #1c1c1e; --fg: #e8e8e6; --dim: #7d7d7a; --line: #2c2c2e; --hover: #262628; --active-bg: #2e2e31; --shadow: rgba(0, 0, 0, .5); }
+      .wrap {
+        --bg: #1c1c1e; --fg: #e8e8e6; --dim: #7d7d7a; --line: #2c2c2e; --hover: #262628; --shadow: rgba(0, 0, 0, .5);
+        --h-blue: #7ea2ec; --h-green: #6fbf96; --h-amber: #e0ab52; --h-rose: #e48aa0; --h-violet: #a68ae0; --h-none: #9a9a96;
+      }
     }
-    @keyframes in { from { opacity: 0; } to { opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) { .panel { animation: none; } }
-    .head { padding: 4px 8px 6px; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wrap.in { animation: slide-in ${SLIDE}ms ease-out; }
+    @keyframes slide-in { from { transform: translate(var(--from), -50%); } to { transform: translate(0, -50%); } }
+    .wrap.left { --from: -140%; }
+    .wrap.right { --from: 140%; }
+    .wrap.out.left { --tx: -140%; }
+    .wrap.out.right { --tx: 140%; }
+    .wrap.s { --sq: 12px; --btn: 24px; }
+    .wrap.m { --sq: 16px; --btn: 28px; }
+    .wrap.l { --sq: 24px; --btn: 38px; }
+    .wrap.hidden { --sq: 16px; --btn: 28px; }
+    .panel {
+      display: flex; flex-direction: column; gap: 2px; padding: 4px; max-height: 90vh; overflow: hidden;
+      border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 4px 18px var(--shadow);
+    }
     button {
-      display: flex; align-items: center; gap: 8px; width: 100%; margin: 1px 0; padding: 8px;
-      border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer;
-      position: relative;
+      display: flex; align-items: center; min-width: var(--btn); height: var(--btn); margin: 0;
+      padding: 0 calc((var(--btn) - var(--sq)) / 2); border: 0; border-radius: 7px; background: transparent;
+      color: inherit; font: inherit; text-align: start; cursor: pointer; white-space: nowrap;
     }
-    button:hover { background: var(--hover); }
+    button:hover:not(:disabled) { background: var(--hover); }
     button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-    button .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    button.mega.current { background: var(--active-bg); box-shadow: 0 0 0 1px var(--line); font-weight: 600; cursor: default; }
-    button.mega.current::before { content: ""; width: 3px; height: 16px; border-radius: 2px; background: var(--fg); margin-inline-start: -4px; }
-    .rule { height: 1px; margin: 6px 4px; background: var(--line); }
-    button.open { color: var(--dim); }
-    button.open:hover { color: var(--fg); }
-    .empty { margin: 4px 8px 8px; color: var(--dim); font-size: 12px; line-height: 1.5; }
+    button:disabled { cursor: default; opacity: .4; }
+    .sq {
+      flex: none; width: var(--sq); height: var(--sq); border-radius: 4px;
+      background: var(--c, var(--h-none)); color: var(--dim); display: flex; align-items: center; justify-content: center;
+    }
+    .sq svg { width: 100%; height: 100%; display: block; }
+    .back .sq, .open .sq { background: transparent; }
+    [dir="rtl"] .back svg { transform: scaleX(-1); }
+    .space[data-hue="blue"] { --c: var(--h-blue); }
+    .space[data-hue="green"] { --c: var(--h-green); }
+    .space[data-hue="amber"] { --c: var(--h-amber); }
+    .space[data-hue="rose"] { --c: var(--h-rose); }
+    .space[data-hue="violet"] { --c: var(--h-violet); }
+    .space.current .sq { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--fg); }
+    .space.current .lab { font-weight: 600; }
+    /* The names: closed to nothing while the rail rests, open while it is pointed at, focused, or shown from the edge */
+    .lab {
+      display: block; max-width: 0; padding: 0; opacity: 0; overflow: hidden; text-overflow: ellipsis;
+      transition: max-width .16s ease .15s, padding .16s ease .15s, opacity .16s ease .15s;
+    }
+    .panel:hover .lab, .panel:focus-within .lab, .wrap.hidden .lab {
+      max-width: 180px; padding: 0 8px 0 10px; opacity: 1; transition-delay: 0s;
+    }
+    .rule { height: 1px; margin: 3px 4px; background: var(--line); }
+    .fly {
+      display: flex; flex-direction: column; gap: 1px; min-width: 150px; max-width: 220px; max-height: 70vh; overflow-y: auto; padding: 4px;
+      border: 1px solid var(--line); border-radius: 10px; background: var(--bg); box-shadow: 0 4px 18px var(--shadow);
+    }
+    .fly button { padding: 0 10px; height: 30px; }
+    .fly .name { overflow: hidden; text-overflow: ellipsis; }
+    .empty { margin: 6px 10px; color: var(--dim); font-size: 12px; line-height: 1.5; }
+    .wrap.drawer {
+      top: 0; left: 0; width: min(380px, 92vw); height: 100vh; display: block; transform: translateX(var(--tx));
+      border-inline-end: 1px solid var(--line); background: var(--bg); box-shadow: 4px 0 24px var(--shadow);
+    }
+    .wrap.drawer.right { left: auto; right: 0; border-inline-end: 0; border-inline-start: 1px solid var(--line); box-shadow: -4px 0 24px var(--shadow); }
+    .wrap.drawer.in { animation: drawer-in ${SLIDE}ms ease-out; }
+    @keyframes drawer-in { from { transform: translateX(var(--from)); } to { transform: translateX(0); } }
+    .wrap.drawer.left { --from: -105%; }
+    .wrap.drawer.right { --from: 105%; }
+    .wrap.drawer.out.left { --tx: -105%; }
+    .wrap.drawer.out.right { --tx: 105%; }
+    .wrap.drawer iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); color-scheme: light dark; }
+    @media (prefers-reduced-motion: reduce) {
+      .wrap, .lab { transition: none !important; animation: none !important; }
+    }
+    @media print { .wrap { display: none; } }
   `;
 
   const node = (tag, props = {}, ...kids) => {
@@ -90,75 +173,225 @@
     return n;
   };
 
-  function draw(view) {
-    const shadow = host.attachShadow({ mode: 'closed' });
-    // chrome.i18n works in a content script: the texts come from the extension's own _locales
-    const dir = chrome.i18n.getMessage('@@bidi_dir') === 'rtl' ? 'rtl' : 'ltr';
-    const panel = node('div', { class: 'panel ' + side, role: 'dialog', dir, lang: chrome.i18n.getMessage('lang'), 'aria-label': chrome.i18n.getMessage('appName') });
-    const GENERAL = 'General'; // i18n-ok: the key edge.js sends for a mega tab that belongs to no space, not shown text
-    panel.append(node('div', { class: 'head' }, view.space === GENERAL ? chrome.i18n.getMessage('generalSpace') : view.space || chrome.i18n.getMessage('appName')));
-    if (!view.megas.length) panel.append(node('p', { class: 'empty' }, chrome.i18n.getMessage('noMegas')));
-    for (const m of view.megas) {
-      panel.append(node('button', {
-        class: 'mega' + (m.current ? ' current' : ''), type: 'button', 'aria-current': m.current ? 'true' : null,
+  const SVG = 'http://www.w3.org/2000/svg';
+  function glyph(paths) {
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.6');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    for (const d of paths) {
+      const p = document.createElementNS(SVG, 'path');
+      p.setAttribute('d', d);
+      svg.append(p);
+    }
+    return svg;
+  }
+
+  const spaceName = (name) => (name === 'General' ? chrome.i18n.getMessage('generalSpace') : name); // i18n-ok: the key edge.js sends for a mega tab that belongs to no space, not shown text
+
+  // One square and its name. The name is always the button's accessible name; the visible one only opens with the rail.
+  function item(cls, name, glyphOrNone, onclick, extra = {}) {
+    return node('button', { class: 'item ' + cls, type: 'button', 'aria-label': name, ...extra, onclick },
+      node('span', { class: 'sq', 'aria-hidden': 'true' }, glyphOrNone),
+      node('span', { class: 'lab', 'aria-hidden': 'true' }, name));
+  }
+
+  // The whole panel: today's side panel page in a frame of its own (drawer=1 tells it to draw Keep open and Settings)
+  function buildDrawer() {
+    frame = node('iframe', { src: chrome.runtime.getURL('sidepanel.html?drawer=1'), title: chrome.i18n.getMessage('appName') });
+    return node('div', { class: `wrap drawer ${side}` }, frame);
+  }
+
+  function build(view) {
+    const t = (k) => chrome.i18n.getMessage(k);
+    const rail = node('nav', { class: 'panel ' + side, 'aria-label': t('appName') });
+    rail.append(item('back', t('edgeBack'), glyph(['M10 3 5 8l5 5']), () => {
+      ask('edgeBack').catch(() => {});
+      done();
+    }, view.back ? {} : { disabled: 'true' }));
+    rail.append(node('div', { class: 'rule', role: 'separator' }));
+    for (const s of view.spaces) {
+      rail.append(item('space' + (s.current ? ' current' : ''), spaceName(s.name), null, () => goSpace(s.name), {
+        'data-hue': s.hue, 'data-space': s.name, 'aria-current': s.current ? 'true' : null,
+      }));
+    }
+    rail.append(node('div', { class: 'rule', role: 'separator' }));
+    // The request leaves inside the click: Chrome opens a side panel only for a user gesture
+    rail.append(item('open', t('edgeOpenPanel'), glyph(['M2.5 3.5h11v9h-11z', 'M10 3.5v9']), () => {
+      ask('openPanel').catch(() => {});
+      done();
+    }));
+    const box = node('div', { class: `wrap ${side} ${size}` }, rail);
+    if (flyFor !== null) box.append(fly(rail));
+    return box;
+  }
+
+  // The mega tabs of a space that has no last used one, to choose from. Nothing is opened until one is chosen.
+  function fly(rail) {
+    const name = flyFor;
+    const box = node('div', { class: 'fly', role: 'group', 'aria-label': spaceName(name) });
+    if (!flyList.length) box.append(node('p', { class: 'empty' }, chrome.i18n.getMessage('noMegas')));
+    for (const m of flyList) {
+      box.append(node('button', {
+        type: 'button', 'data-mega': m.id,
         onclick: () => {
-          if (m.current) return hide();
           ask('show', { wsId: m.id }).catch(() => {});
-          hide();
+          closeFly();
+          done();
         },
       }, node('span', { class: 'name' }, m.name)));
     }
-    panel.append(node('div', { class: 'rule', role: 'separator' }));
-    panel.append(node('button', {
-      class: 'open', type: 'button',
-      // The request leaves inside the click: Chrome opens a side panel only for a user gesture
-      onclick: () => { ask('openPanel').catch(() => {}); hide(); },
-    }, node('span', { class: 'name' }, chrome.i18n.getMessage('edgeOpenPanel'))));
-    shadow.append(node('style', {}, CSS), panel);
-    host.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+    const at = rail.querySelector(`.space[data-space="${CSS_ESC(name)}"]`);
+    if (at) box.style.marginTop = at.offsetTop + 'px';
+    return box;
   }
+  const CSS_ESC = (s) => String(s).replace(/["\\]/g, '\\$&');
+
+  async function goSpace(space) {
+    closeFly();
+    let r;
+    try {
+      r = await ask('edgeGo', { space });
+    } catch {
+      return;
+    }
+    if (r?.wsId) return done();
+    flyFor = space;
+    flyList = Array.isArray(r?.megas) ? r.megas : [];
+    paint(true);
+  }
+
+  function closeFly() {
+    if (flyFor === null) return false;
+    flyFor = null;
+    flyList = [];
+    paint(true);
+    return true;
+  }
+
+  // A choice was made: the rail from the edge goes; a rail that stays has nothing to do
+  function done() {
+    if (!sized()) leave();
+  }
+
+  // dir and lang follow the extension's language (chrome.i18n works in a content script)
+  function paint(force = false, view = paint.view) {
+    if (!shadow || !view) return;
+    if (drawer()) {
+      // The frame draws and refreshes itself: it is made once per coming out, never again while out
+      if (wrap) return;
+      wrap = buildDrawer();
+      shadow.replaceChildren(node('style', {}, CSS), wrap);
+      return;
+    }
+    paint.view = view;
+    const key = JSON.stringify([view, flyFor, flyList, side, size]);
+    if (!force && key === viewKey) return;
+    viewKey = key;
+    const next = build(view);
+    const had = wrap;
+    wrap = next;
+    if (!sized() && had?.classList.contains('out')) wrap.classList.add('out');
+    shadow.replaceChildren(node('style', {}, CSS), wrap);
+    if (flyFor !== null) wrap.querySelector('.fly')?.setAttribute('dir', dirOf());
+  }
+  const dirOf = () => (chrome.i18n.getMessage('@@bidi_dir') === 'rtl' ? 'rtl' : 'ltr');
 
   async function show() {
     if (host || !active || document.fullscreenElement) return;
     const mine = ++seq;
     let view;
     try {
-      view = await ask('state');
+      view = await ask('edgeRail');
     } catch {
       return;
     }
     if (mine !== seq || host || !active || document.fullscreenElement) return;
     host = document.createElement('div');
     host.style.cssText = 'all: initial; position: fixed; z-index: 2147483647; top: 0; left: 0; width: 0; height: 0;';
-    draw(view);
+    host.setAttribute('dir', dirOf());
+    host.setAttribute('lang', chrome.i18n.getMessage('lang'));
+    shadow = host.attachShadow({ mode: 'closed' });
+    viewKey = '';
+    wrap = null;
+    paint(true, view);
+    if (!sized() && !reduced()) wrap.classList.add('in');
+    host.addEventListener('mouseenter', onEnter);
     document.documentElement.append(host);
     window.addEventListener('keydown', onKey, true);
+    window.addEventListener('mousedown', onDown, true);
   }
 
+  // Gone at once: the page changed side or size, the setting went off, or the page entered fullscreen
   function hide() {
     seq++;
     clearTimeout(showTimer);
     clearTimeout(hideTimer);
-    showTimer = hideTimer = 0;
+    clearTimeout(leaveTimer);
+    clearTimeout(refreshTimer);
+    showTimer = hideTimer = leaveTimer = refreshTimer = 0;
     window.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('mousedown', onDown, true);
     host?.remove();
-    host = null;
+    host = shadow = wrap = frame = null;
+    flyFor = null;
+    flyList = [];
+    viewKey = '';
+  }
+
+  // The rail from the edge slides away, then goes
+  function leave() {
+    if (!host || leaveTimer) return;
+    clearTimeout(hideTimer);
+    hideTimer = 0;
+    if (reduced()) return hide();
+    wrap.classList.remove('in');
+    wrap.classList.add('out');
+    leaveTimer = setTimeout(hide, SLIDE + 20);
   }
 
   function onKey(e) {
-    if (e.key === 'Escape') hide();
+    if (e.key !== 'Escape') return;
+    if (!closeFly()) done();
+  }
+
+  // A press anywhere else puts away a list of mega tabs
+  function onDown(e) {
+    if (flyFor !== null && e.target !== host) closeFly();
+  }
+
+  function onEnter() {
+    clearTimeout(hideTimer);
+    hideTimer = 0;
+    if (drawer() && leaveTimer) { clearTimeout(leaveTimer); leaveTimer = 0; wrap?.classList.remove('out'); }   // the pointer came back
+    refresh();
+  }
+
+  // What the panel's frame says (size drawer): only that frame is heard, and only these three words
+  function onFrame(e) {
+    if (!frame || e.source !== frame.contentWindow || !String(e.origin).startsWith('chrome-extension://')) return;
+    const say = e.data?.megaDrawer;
+    if (say === 'esc' || say === 'done') leave();
+    else if (say === 'out' && !hideTimer && !leaveTimer) hideTimer = setTimeout(leave, AWAY);
+    else if (say === 'in') onEnter();
   }
 
   const inStrip = (e) => (side === 'left' ? e.clientX <= STRIP : e.clientX >= document.documentElement.clientWidth - STRIP);
 
   function onMove(e) {
+    if (sized()) return;
     if (host) {
-      // Over the switcher or still in the strip: stay. Anywhere else: leave after a moment.
+      // Over the rail or still in the strip: stay. Anywhere else: leave after a moment.
       if (e.target === host || inStrip(e)) {
         clearTimeout(hideTimer);
         hideTimer = 0;
-      } else if (!hideTimer) {
-        hideTimer = setTimeout(hide, AWAY);
+        if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = 0; wrap?.classList.remove('out'); }   // the pointer came back
+      } else if (!hideTimer && !leaveTimer) {
+        hideTimer = setTimeout(leave, AWAY);
       }
       return;
     }
@@ -168,18 +401,46 @@
     if (e.buttons === 0 && inStrip(e)) showTimer = setTimeout(show, STILL);
   }
 
-  // The pointer left the page (to the toolbar, another window): the switcher leaves after a moment
+  // The pointer left the page (to the toolbar, another window): the rail from the edge leaves after a moment
   function onLeave() {
     clearTimeout(showTimer);
     showTimer = 0;
-    if (host && !hideTimer) hideTimer = setTimeout(hide, AWAY);
+    if (!sized() && host && !hideTimer && !leaveTimer) hideTimer = setTimeout(leave, AWAY);
   }
+
+  // What the rail draws from changed (a colour, a last used mega tab, a new space), or the page was shown again
+  function refresh() {
+    if (!host || drawer()) return;
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(async () => {
+      refreshTimer = 0;
+      const mine = seq;
+      try {
+        const view = await ask('edgeRail');
+        if (host && mine === seq) paint(false, view);
+      } catch { /* the extension was reloaded, or is asleep: the next change tries again */ }
+    }, 120);
+  }
+
+  const onFullscreen = () => {
+    if (document.fullscreenElement) hide();
+    else if (active && sized()) show();
+  };
+  // A page put away (a mega tab switch from the panel moves its tab out of sight) takes the panel with it
+  const onVisible = () => {
+    if (!document.hidden) refresh();
+    else if (drawer()) hide();
+  };
 
   function enable() {
     if (active) return;
     active = true;
     window.addEventListener('mousemove', onMove, { capture: true, passive: true });
     document.documentElement.addEventListener('mouseleave', onLeave);
+    document.addEventListener('fullscreenchange', onFullscreen);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', refresh);
+    window.addEventListener('message', onFrame);
   }
 
   function disable() {
@@ -188,19 +449,33 @@
     hide();
     window.removeEventListener('mousemove', onMove, true);
     document.documentElement.removeEventListener('mouseleave', onLeave);
+    document.removeEventListener('fullscreenchange', onFullscreen);
+    document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('focus', refresh);
+    window.removeEventListener('message', onFrame);
   }
 
   function apply(v) {
     side = v?.side === 'right' ? 'right' : 'left';
+    size = ['s', 'm', 'l', 'hidden', 'drawer'].includes(v?.size) ? v.size : 'm';
     if (v?.on) enable();
     else disable();
-    if (host) hide();   // a changed side draws on the next rest
+    if (host) hide();   // a changed side or size draws again
+    if (active && sized()) show();
   }
 
   try {
+    // The extension tells the page when the window shows another mega tab (edge.js)
+    chrome.runtime.onMessage.addListener((m) => { if (m?.megaEdge === 'refresh') refresh(); });
+  } catch {
+    // The extension was reloaded under this page
+  }
+  try {
     chrome.storage.local.get(KEY).then((r) => apply(r[KEY]));
     chrome.storage.onChanged.addListener((changes, area) => {
-      if (area === 'local' && changes[KEY]) apply(changes[KEY].newValue);
+      if (area !== 'local') return;
+      if (changes[KEY]) apply(changes[KEY].newValue);
+      else if (REFRESH_KEYS.some((k) => changes[k])) refresh();
     });
   } catch {
     // The extension was reloaded under this page: nothing to do

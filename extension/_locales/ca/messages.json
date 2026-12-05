@@ -3,10 +3,10 @@
     "message": "ca"
   },
   "extName": {
-    "message": "Mega Tabs: espais, notes i llenç"
+    "message": "Mega Tabs: recupera pestanyes i espais"
   },
   "extDescription": {
-    "message": "Canvia de conjunt de pestanyes per projecte sense recarregar. Amb notes i un llenç que també edita la teva IA. Privat i gratuït."
+    "message": "Recupera les pestanyes tancades, per espai. Canvia de conjunt sense recarregar. Sense compte ni límit d’espais. Gratuït."
   },
   "cmdOpen": {
     "message": "Obre la llista d'espais de treball"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Tots els espais"
   },
-  "switchSpace": {
-    "message": "Canvia d'espai"
-  },
   "board": {
     "message": "Tauler"
   },
@@ -249,10 +246,10 @@
     "message": "Aparició a la vora"
   },
   "edgeToggle": {
-    "message": "Mostra un petit selector quan el punter s'atura a la vora de la pantalla"
+    "message": "Mostra una barra de quadrats de colors a la vora de la pantalla, un per espai"
   },
   "edgeHelp": {
-    "message": "Deixa el punter un moment a la vora i les megapestanyes apareixen sobre la pàgina. Chrome demana una sola vegada permís per funcionar en pàgines web. El selector no en llegeix res i no envia res enlloc. No apareix a la pàgina de pestanya nova ni a les pàgines chrome://."
+    "message": "Una barra tranquil·la de quadrats de colors, un per espai, es queda a la vora de les pàgines web. Apunta-hi per veure els noms i fes clic en un quadrat per mostrar l’última megapestanya d’aquell espai. El primer quadrat torna a la megapestanya anterior. Chrome demana una vegada el permís per executar-se a les pàgines web. La barra no en llegeix res i no envia res enlloc. No apareix a la pàgina de pestanya nova ni a les pàgines chrome://."
   },
   "side": {
     "message": "Costat"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Escriu en aquest fitxer (E)"
   },
-  "openCursor": {
-    "message": "Obre amb Cursor"
+  "openFile": {
+    "message": "Obre"
   },
-  "openCursorTitle": {
-    "message": "Obre aquest fitxer amb Cursor"
+  "openFileTitle": {
+    "message": "Obre aquest fitxer amb l'aplicació predeterminada"
+  },
+  "openFailed": {
+    "message": "No s'ha pogut obrir el fitxer ($1)."
   },
   "typeHere": {
     "message": "Escriu aquí."
@@ -435,7 +435,7 @@
     "message": "Desat"
   },
   "mixedEol": {
-    "message": "Salts de línia barrejats: edita aquest fitxer amb Cursor."
+    "message": "Salts de línia barrejats: edita aquest fitxer amb un altre editor."
   },
   "notSavedWhy": {
     "message": "No desat ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Aquest fitxer no es pot obrir aquí ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Aquest fitxer no es pot obrir aquí ($1). Cursor sí que pot."
-  },
   "cannotOpenCanvas": {
     "message": "Aquest llenç no es pot obrir aquí ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Aquest llenç no es pot obrir aquí ($1). Cursor sí que pot."
   },
   "waitingStorage": {
     "message": "S'està esperant l'emmagatzematge del tauler."
@@ -642,7 +636,7 @@
     "message": "Targeta de tipus $1"
   },
   "sInvalid": {
-    "message": "Aquest fitxer no és JSON Canvas ($1). Arregla'l amb Cursor; mentrestant aquí no es desa res."
+    "message": "Aquest fitxer no és JSON Canvas ($1). Arregla'l amb un altre editor; mentrestant aquí no es desa res."
   },
   "sInvalidNow": {
     "message": "Canviat al disc i ara no és JSON Canvas ($1). Aquí no es desarà res fins que torni a ser vàlid."
@@ -702,7 +696,10 @@
     "message": "No s'ha pogut dibuixar aquest llenç ($1)."
   },
   "cvDrawFail2": {
-    "message": "No ha canviat res al disc. Obre'l amb Cursor o tria un altre llenç."
+    "message": "No ha canviat res al disc. Obre'l amb un altre editor o tria un altre llenç."
+  },
+  "cvDiagramFailed": {
+    "message": "No s'ha pogut dibuixar aquest diagrama ($1)."
   },
   "statusDeleted": {
     "message": "Suprimit al disc"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 megapestanyes"
+  },
+  "spaceColor": {
+    "message": "Color d'aquest espai"
+  },
+  "colorBlue": {
+    "message": "Blau"
+  },
+  "colorGreen": {
+    "message": "Verd"
+  },
+  "colorAmber": {
+    "message": "Ambre"
+  },
+  "colorRose": {
+    "message": "Rosa"
+  },
+  "colorViolet": {
+    "message": "Violeta"
+  },
+  "colorNone": {
+    "message": "Sense color"
+  },
+  "moodWork": {
+    "message": "Feina"
+  },
+  "moodLearn": {
+    "message": "Aprendre"
+  },
+  "moodRest": {
+    "message": "Descans"
+  },
+  "moodLabel": {
+    "message": "Etiqueta, com feina, aprendre o descans"
+  },
+  "pickMega": {
+    "message": "Tria una megapestanya per obrir-la o crea'n una de nova."
+  },
+  "modeTabs": {
+    "message": "Pestanyes"
+  },
+  "viewLabel": {
+    "message": "Vista del panell"
+  },
+  "notesHereTitle": {
+    "message": "Mostra aquí, al panell, les notes de $1"
+  },
+  "howToggle": {
+    "message": "Mostra la línia «com funciona» sota la megapestanya actual"
+  },
+  "panelHeading": {
+    "message": "Panell"
+  },
+  "edgeSize": {
+    "message": "Mida de la barra"
+  },
+  "edgeSizeS": {
+    "message": "Petita"
+  },
+  "edgeSizeM": {
+    "message": "Mitjana"
+  },
+  "edgeSizeL": {
+    "message": "Gran"
+  },
+  "edgeSizeHidden": {
+    "message": "Amagada fins que deixo el punter a la vora"
+  },
+  "edgeSizeDrawer": {
+    "message": "El tauler sencer, quan deixo el punter a la vora"
+  },
+  "keepOpen": {
+    "message": "Mantén obert"
+  },
+  "edgeBack": {
+    "message": "Enrere"
+  },
+  "backBtn": {
+    "message": "Enrere"
+  },
+  "backTitle": {
+    "message": "Torna a $1"
+  },
+  "closedHead": {
+    "message": "Tancades recentment"
+  },
+  "closedReopen": {
+    "message": "Reobre $1 a $2"
+  },
+  "closedMore": {
+    "message": "Mostra-ho tot ($1)"
+  },
+  "closedFewer": {
+    "message": "Mostra'n menys"
+  },
+  "closedFold": {
+    "message": "Tancades: $1"
+  },
+  "roomButton": {
+    "message": "Sala"
+  },
+  "compassOpen": {
+    "message": "Obre la sala d'aquesta megapestanya en 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "No s'han pogut llegir les notes: l'assistent del Board no està configurat."
+  },
+  "roomBack": {
+    "message": "Torna a la sala anterior"
+  },
+  "roomWhere": {
+    "message": "On ets en 3D"
+  },
+  "roomsInside": {
+    "message": "Sales a dins"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Aquesta sala només es desa en aquest navegador; la IA no la pot veure fins que s'actualitzi l'ajudant del Board.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "El dibuix d'aquesta sala és gairebé ple; les línies més antigues passaran al seu arxiu.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ de les línies més antigues s'han mogut a l'arxiu de la sala per fer lloc.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Pla"
+  },
+  "planFree": {
+    "message": "Pla gratuït"
+  },
+  "planPro": {
+    "message": "Pla Pro"
+  },
+  "planOwner": {
+    "message": "Totes les funcions estan actives en aquesta còpia."
+  },
+  "planTestMode": {
+    "message": "Mode de prova: cap pagament real."
+  },
+  "planUpgrade": {
+    "message": "Passa a Pro"
+  },
+  "planManage": {
+    "message": "Gestiona el pla"
+  },
+  "planLogin": {
+    "message": "Ja has pagat? Inicia la sessió"
+  },
+  "planPay": {
+    "message": "Paga amb una targeta de prova"
+  },
+  "planPaidDone": {
+    "message": "Pagat. Ja pots tancar aquesta pestanya."
+  },
+  "asksCount": {
+    "message": "Peticions per a tu: $1"
+  },
+  "asksPaste": {
+    "message": "Enganxa la teva resposta"
+  },
+  "asksSend": {
+    "message": "Envia la resposta"
+  },
+  "asksLoose": {
+    "message": "Megapestanya sense nom"
+  },
+  "megaUnloadHeading": {
+    "message": "Memòria"
+  },
+  "megaUnloadLabel": {
+    "message": "Descarrega les megapestanyes on no sóc després de"
+  },
+  "unloadNever": {
+    "message": "mai"
+  },
+  "unloadMinutes": {
+    "message": "$1 minuts"
+  },
+  "unloadHour": {
+    "message": "1 hora"
+  },
+  "keptHint": {
+    "message": "Les altres pestanyes es conserven. ‹ Enrere t'hi torna."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs s'ha instal·lat"
+  },
+  "welcomePin": {
+    "message": "Per tenir-lo a mà, fes clic a la peça de trencaclosques a dalt a la dreta de Chrome i després a la xinxeta del costat de Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Fes clic a la icona de Mega Tabs per obrir-ne el tauler."
+  },
+  "welcomeOpenKey": {
+    "message": "Fes clic a la icona de Mega Tabs, o prem $1, per obrir-ne el tauler."
+  },
+  "welcomeWhat": {
+    "message": "Una megapestanya és un conjunt de pestanyes al qual canvies d'un cop. Crea'n una al tauler amb + Megapestanya nova."
+  },
+  "notesNeedFolder": {
+    "message": "Per desar notes, tria una carpeta. L'ajudant de Configura és opcional, de moment per a desenvolupadors."
   }
 }

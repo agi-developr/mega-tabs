@@ -10,6 +10,9 @@ let canvasFile = ''; // key of the open canvas (Folder/name.canvas when it sits 
 let canvasToken = 0; // a newer open cancels an older one that is still mounting
 let canvasBundle = null;
 let threeBundle = null;
+let katexBundle = null;
+let katexReady = false; // script and stylesheet are both in
+let mermaidBundle = null;
 const models = new Map(); // "Folder/name.glb" -> Promise<{ bytes, key }>: a model is read once per open canvas
 
 // The 3D bundle (three.js, 3d-force-graph, vendor/canvas3d.js): loaded the first time a card shows a model or the 3D
@@ -27,6 +30,67 @@ function loadThreeBundle() {
     document.head.append(s);
   });
   return threeBundle;
+}
+
+// A bundle that is one script (and, for KaTeX, its stylesheet), loaded the first time a card needs it: formulas in a text card
+// (vendor/katex.js, KaTeX) and diagrams (vendor/mermaid.js, mermaid, about 4 MB, so a canvas with no ```mermaid fence never pays
+// for it). Each sets one global; a failed load is asked again the next time.
+function loadScript(src, global, forget) {
+  return new Promise((resolve, reject) => {
+    if (globalThis[global]) return resolve(globalThis[global]);
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => (globalThis[global] ? resolve(globalThis[global]) : (forget(), reject(new Error(`${src} did not start`))));
+    s.onerror = () => (forget(), reject(new Error(`${src} did not load`)));
+    document.head.append(s);
+  });
+}
+function loadKatexBundle() {
+  katexBundle ??= Promise.all([
+    loadScript('vendor/katex.js', 'MegatabsKatex', () => (katexBundle = null)),
+    new Promise((resolve, reject) => {
+      const l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = 'vendor/katex/katex.css';
+      l.onload = () => resolve();
+      l.onerror = () => (katexBundle = null, reject(new Error('vendor/katex/katex.css did not load')));
+      document.head.append(l);
+    }),
+  ]).then(([k]) => ((katexReady = true), k));
+  return katexBundle;
+}
+function loadMermaidBundle() {
+  mermaidBundle ??= loadScript('vendor/mermaid.js', 'MegatabsMermaid', () => (mermaidBundle = null));
+  return mermaidBundle;
+}
+
+// A link card or a link inside a card (C67). The page may already be open in one of his mega tabs: the service worker
+// (linkfocus.js) then shows that mega tab with that tab in front, with no reload and no new tab. When it finds none, or
+// cannot be asked, the link opens as a new tab, as it always did.
+function askMega(type, args) {
+  return new Promise((resolve, reject) => {
+    const port = chrome.runtime.connect({ name: 'mega' });
+    let done = false;
+    port.onMessage.addListener((m) => {
+      done = true;
+      port.disconnect();
+      if (m?.ok) resolve(m.result);
+      else reject(new Error(m?.error || 'no answer'));
+    });
+    port.onDisconnect.addListener(() => !done && reject(new Error('no answer')));
+    port.postMessage({ id: 1, type, ...args });
+  });
+}
+async function openLink(url) {
+  try {
+    const win = await chrome.windows.getCurrent();
+    const r = await askMega('focusLink', { url, windowId: win.id });
+    if (r?.found) return true;
+  } catch {
+    /* not answered: open it as a tab */
+  }
+  window.open(url, '_blank', 'noopener,noreferrer');
+  return false;
 }
 
 // The bytes of a .glb or .gltf of this space ("name.glb" or "Folder/name.glb"), through the storage's read-only `model`
@@ -114,7 +178,11 @@ function canvasHost(f) {
     openCanvas: (name) => openCanvas(name, true),
     readModel,
     three: loadThreeBundle,
-    cursorHref: (name) => (spaceDir && store?.kind === 'host' ? 'cursor://file' + encodeURI(`${spaceDir}/${name}`) : ''),
+    rich: { katex: loadKatexBundle, katexNow: () => (katexReady ? globalThis.MegatabsKatex : null), mermaid: loadMermaidBundle },
+    // A file card or the 3D view opens a file in the system's own app (C68); null when this storage cannot (a picked folder)
+    openFile: canOpen ? (name) => openDefault(name) : null,
+    // A link card: when its page is already open in a mega tab, that mega tab is shown with that tab in front (no reload); else it opens as a new tab
+    openLink,
     // "Drop it" on a canvas deleted from outside: the room lets it go and shows another
     dropped: () => dropCanvas(),
   };
@@ -172,8 +240,8 @@ async function openCanvas(key, remember, opts = {}) {
   }
   drawList();
   if (f.unreadable) {
-    canvasEl.replaceChildren(el('div', { class: 'doc-bar' }, el('span', {}, f.key), f.path ? el('a', { href: 'cursor://file' + encodeURI(f.path), title: tr('openCursorTitle') }, tr('openCursor')) : null),
-      el('div', { class: 'note' }, tr(f.path ? 'cannotOpenCanvasCursor' : 'cannotOpenCanvas', f.unreadable)));
+    canvasEl.replaceChildren(el('div', { class: 'doc-bar' }, el('span', {}, f.key), openControl(f.key)),
+      el('div', { class: 'note' }, tr('cannotOpenCanvas', f.unreadable)));
     return;
   }
   const host = el('div', { class: 'canvas-host' });

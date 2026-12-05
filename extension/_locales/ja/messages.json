@@ -3,10 +3,10 @@
     "message": "ja"
   },
   "extName": {
-    "message": "Mega Tabs: スペース、メモ、キャンバス"
+    "message": "Mega Tabs: タブ復元とスペース"
   },
   "extDescription": {
-    "message": "プロジェクトごとにタブのセットを、再読み込みなしで切り替え。横にメモとキャンバス、AI も編集できます。プライベートで無料。"
+    "message": "タブ復元：閉じたタブをスペースごとに再び開けます。切り替えは再読み込みなし。アカウント不要、スペース数の上限なし。無料。"
   },
   "cmdOpen": {
     "message": "ワークスペースの一覧を開く"
@@ -221,9 +221,6 @@
   "allSpaces": {
     "message": "すべてのスペース"
   },
-  "switchSpace": {
-    "message": "スペースを切り替え"
-  },
   "board": {
     "message": "ボード"
   },
@@ -309,10 +306,10 @@
     "message": "端での表示"
   },
   "edgeToggle": {
-    "message": "ポインターを画面の端に置いたとき、ミニスイッチャーを表示する"
+    "message": "画面の端に、スペースごとに1つの色付きの四角を並べたレールを表示する"
   },
   "edgeHelp": {
-    "message": "端でポインターを少し止めると、ページの上にメガタブが現れます。Chrome は一度だけ、ウェブページで動作する許可を求めます。スイッチャーはページから何も読み取らず、何も送信しません。新しいタブページと chrome:// ページには表示されません。"
+    "message": "スペースごとに1つの色付きの四角を並べた静かなレールが、ウェブページの端に表示されます。ポインターを合わせると名前が見え、四角をクリックするとそのスペースで最後に使ったメガタブが表示されます。最初の四角は前のメガタブに戻ります。ウェブページ上で動作する許可を、Chromeが一度だけ確認します。レールはページから何も読み取らず、どこにも何も送りません。新しいタブのページや chrome:// ページには表示されません。"
   },
   "side": {
     "message": "側"
@@ -473,11 +470,14 @@
   "typeInFile": {
     "message": "このファイルに入力(E)"
   },
-  "openCursor": {
-    "message": "Cursor で開く"
+  "openFile": {
+    "message": "開く"
   },
-  "openCursorTitle": {
-    "message": "このファイルを Cursor で開く"
+  "openFileTitle": {
+    "message": "このファイルを既定のアプリで開く"
+  },
+  "openFailed": {
+    "message": "ファイルを開けませんでした($1)。"
   },
   "typeHere": {
     "message": "ここに入力してください。"
@@ -495,7 +495,7 @@
     "message": "保存済み"
   },
   "mixedEol": {
-    "message": "改行コードが混在しています。このファイルは Cursor で編集してください。"
+    "message": "改行コードが混在しています。このファイルは別のエディタで編集してください。"
   },
   "notSavedWhy": {
     "message": "保存されていません($1)"
@@ -542,14 +542,8 @@
   "cannotOpenNote": {
     "message": "このファイルはここでは開けません($1)。"
   },
-  "cannotOpenNoteCursor": {
-    "message": "このファイルはここでは開けません($1)。Cursor なら開けます。"
-  },
   "cannotOpenCanvas": {
     "message": "このキャンバスはここでは開けません($1)。"
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "このキャンバスはここでは開けません($1)。Cursor なら開けます。"
   },
   "waitingStorage": {
     "message": "ボードのストレージを待っています。"
@@ -702,7 +696,7 @@
     "message": "種類 $1 のカード"
   },
   "sInvalid": {
-    "message": "このファイルは JSON Canvas ではありません($1)。Cursor で直してください。それまでここには何も保存されません。"
+    "message": "このファイルは JSON Canvas ではありません($1)。別のエディタで直してください。それまでここには何も保存されません。"
   },
   "sInvalidNow": {
     "message": "ディスク上で変更され、JSON Canvas ではなくなりました($1)。有効に戻るまでここには何も保存されません。"
@@ -762,7 +756,10 @@
     "message": "このキャンバスを描画できませんでした($1)。"
   },
   "cvDrawFail2": {
-    "message": "ディスク上では何も変更されていません。Cursor で開くか、別のキャンバスを選んでください。"
+    "message": "ディスク上では何も変更されていません。別のエディタで開くか、別のキャンバスを選んでください。"
+  },
+  "cvDiagramFailed": {
+    "message": "この図を描画できませんでした($1)。"
   },
   "statusDeleted": {
     "message": "ディスク上で削除されました"
@@ -781,5 +778,225 @@
   },
   "megaTabs_other": {
     "message": "$1 個のメガタブ"
+  },
+  "spaceColor": {
+    "message": "このスペースの色"
+  },
+  "colorBlue": {
+    "message": "ブルー"
+  },
+  "colorGreen": {
+    "message": "グリーン"
+  },
+  "colorAmber": {
+    "message": "アンバー"
+  },
+  "colorRose": {
+    "message": "ローズ"
+  },
+  "colorViolet": {
+    "message": "バイオレット"
+  },
+  "colorNone": {
+    "message": "色なし"
+  },
+  "moodWork": {
+    "message": "仕事"
+  },
+  "moodLearn": {
+    "message": "学び"
+  },
+  "moodRest": {
+    "message": "休息"
+  },
+  "moodLabel": {
+    "message": "ラベル（例：仕事、学び、休息）"
+  },
+  "pickMega": {
+    "message": "開くメガタブを選ぶか、新しく作ってください。"
+  },
+  "modeTabs": {
+    "message": "タブ"
+  },
+  "viewLabel": {
+    "message": "パネル表示"
+  },
+  "notesHereTitle": {
+    "message": "$1 のメモをここ（パネル内）に表示"
+  },
+  "howToggle": {
+    "message": "現在のメガタブの下に「使い方」の行を表示"
+  },
+  "panelHeading": {
+    "message": "パネル"
+  },
+  "edgeSize": {
+    "message": "レールの大きさ"
+  },
+  "edgeSizeS": {
+    "message": "小"
+  },
+  "edgeSizeM": {
+    "message": "中"
+  },
+  "edgeSizeL": {
+    "message": "大"
+  },
+  "edgeSizeHidden": {
+    "message": "端にポインターを置くまで隠す"
+  },
+  "edgeSizeDrawer": {
+    "message": "端でポインタを止めるとパネル全体を表示"
+  },
+  "keepOpen": {
+    "message": "開いたままにする"
+  },
+  "edgeBack": {
+    "message": "戻る"
+  },
+  "backBtn": {
+    "message": "戻る"
+  },
+  "backTitle": {
+    "message": "$1 に戻る"
+  },
+  "closedHead": {
+    "message": "最近閉じたタブ"
+  },
+  "closedReopen": {
+    "message": "$1 を $2 で開き直す"
+  },
+  "closedMore": {
+    "message": "すべて表示($1)"
+  },
+  "closedFewer": {
+    "message": "表示を減らす"
+  },
+  "closedFold": {
+    "message": "閉じたタブ: $1"
+  },
+  "roomButton": {
+    "message": "ルーム"
+  },
+  "compassOpen": {
+    "message": "このメガタブの部屋を3Dで開く"
+  },
+  "bubbleFilesOff": {
+    "message": "メモを読み込めませんでした：Board ヘルパーが設定されていません。"
+  },
+  "roomBack": {
+    "message": "前の部屋に戻る"
+  },
+  "roomWhere": {
+    "message": "3D の中の現在地"
+  },
+  "roomsInside": {
+    "message": "中の部屋"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "この部屋はこのブラウザにだけ保存されています。Board ヘルパーを更新するまで AI からは見えません。",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "この部屋の描画はほぼいっぱいです。いちばん古い線はアーカイブに移ります。",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "場所をあけるため、いちばん古い線 $COUNT$ 本をこの部屋のアーカイブに移しました。",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "プラン"
+  },
+  "planFree": {
+    "message": "無料プラン"
+  },
+  "planPro": {
+    "message": "Pro プラン"
+  },
+  "planOwner": {
+    "message": "このコピーではすべての機能が使えます。"
+  },
+  "planTestMode": {
+    "message": "テストモード：実際の支払いは行われません。"
+  },
+  "planUpgrade": {
+    "message": "Pro にアップグレード"
+  },
+  "planManage": {
+    "message": "プランを管理"
+  },
+  "planLogin": {
+    "message": "支払い済みですか？ログイン"
+  },
+  "planPay": {
+    "message": "テストカードで支払う"
+  },
+  "planPaidDone": {
+    "message": "支払い済みです。このタブは閉じてかまいません。"
+  },
+  "asksCount": {
+    "message": "あなたへのリクエスト: $1"
+  },
+  "asksPaste": {
+    "message": "回答を貼り付け"
+  },
+  "asksSend": {
+    "message": "回答を送信"
+  },
+  "asksLoose": {
+    "message": "名前のないメガタブ"
+  },
+  "megaUnloadHeading": {
+    "message": "メモリ"
+  },
+  "megaUnloadLabel": {
+    "message": "使っていないメガタブをアンロードするまでの時間"
+  },
+  "unloadNever": {
+    "message": "しない"
+  },
+  "unloadMinutes": {
+    "message": "$1 分"
+  },
+  "unloadHour": {
+    "message": "1 時間"
+  },
+  "keptHint": {
+    "message": "ほかのタブは残っています。「‹ 戻る」で元に戻れます。"
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs をインストールしました"
+  },
+  "welcomePin": {
+    "message": "すぐ使えるように、Chrome の右上にあるパズルのピースのアイコンをクリックし、Mega Tabs の横のピンをクリックしてください。"
+  },
+  "welcomeOpen": {
+    "message": "Mega Tabs のアイコンをクリックすると、パネルが開きます。"
+  },
+  "welcomeOpenKey": {
+    "message": "Mega Tabs のアイコンをクリックするか、$1 を押すと、パネルが開きます。"
+  },
+  "welcomeWhat": {
+    "message": "メガタブは、ひとまとめに切り替えるタブのセットです。パネルで「+ 新しいメガタブ」から作れます。"
+  },
+  "notesNeedFolder": {
+    "message": "メモを残すには、フォルダを選択してください。「設定する」の裏のヘルパーは任意で、今のところ開発者向けです。"
   }
 }

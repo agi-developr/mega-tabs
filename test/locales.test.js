@@ -122,7 +122,7 @@ const UI_FILES = [
 );
 const WORD_OK = new Set(('Escape Enter Backspace Delete ArrowUp ArrowDown ArrowLeft ArrowRight Tab Files Meta Control Shift Alt Range Highlight Segmenter ' +
   'Uint8Array TextEncoder TextDecoder Promise Object Number String Array Math Date JSON CSS Map Set URL Blob Error Component Context Provider ' +
-  'SF General MegatabsStorage MegatabsCanvas MegatabsThree ForceGraph3D Color Mesh ' +
+  'SF General MegatabsStorage MegatabsCanvas MegatabsThree MegatabsKatex MegatabsMermaid ForceGraph3D Color Mesh ' +
   'Reflect Symbol Intl DOMPurify OverType Proxy ReactFlow BigInt').split(' '));
 
 function stripComments(src) {

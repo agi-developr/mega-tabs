@@ -3,10 +3,10 @@
     "message": "fa"
   },
   "extName": {
-    "message": "Mega Tabs: فضاها، یادداشت‌ها و بوم"
+    "message": "Mega Tabs: بازیابی تب‌ها و فضاها"
   },
   "extDescription": {
-    "message": "تب‌ها را برای هر پروژه بدون بارگذاری مجدد عوض کنید. یادداشت و بومی که هوش مصنوعی هم ویرایش می‌کند. خصوصی و رایگان."
+    "message": "بازیابی تب‌های بسته برای هر فضا. تعویض مجموعه تب‌ها بدون بارگذاری مجدد. بدون حساب، بدون محدودیت فضا. رایگان."
   },
   "cmdOpen": {
     "message": "باز کردن فهرست فضاهای کاری"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "همهٔ فضاها"
   },
-  "switchSpace": {
-    "message": "تغییر فضا"
-  },
   "board": {
     "message": "تخته"
   },
@@ -249,10 +246,10 @@
     "message": "نمایش در لبه"
   },
   "edgeToggle": {
-    "message": "وقتی اشاره‌گر کنار لبهٔ صفحه می‌ماند، یک جابه‌جاکنندهٔ کوچک نشان بده"
+    "message": "نمایش نواری از مربع‌های رنگی در لبهٔ صفحه، یک مربع برای هر فضا"
   },
   "edgeHelp": {
-    "message": "اشاره‌گر را لحظه‌ای کنار لبه نگه دارید تا مگاتب‌هایتان روی صفحه ظاهر شوند. Chrome یک بار برای اجرا روی صفحه‌های وب اجازه می‌پرسد. این جابه‌جاکننده چیزی از صفحه نمی‌خواند و چیزی به جایی نمی‌فرستد. در صفحهٔ تب جدید و صفحه‌های chrome:// ظاهر نمی‌شود."
+    "message": "نواری آرام از مربع‌های رنگی، یک مربع برای هر فضا، در لبهٔ صفحه‌های وب قرار می‌گیرد. اشاره‌گر را روی آن ببرید تا نام‌ها را ببینید و روی یک مربع کلیک کنید تا آخرین مگاتب آن فضا نشان داده شود. مربع اول به مگاتب قبلی برمی‌گردد. Chrome یک بار اجازهٔ اجرا در صفحه‌های وب را می‌پرسد. این نوار چیزی از آن‌ها نمی‌خواند و چیزی به جایی نمی‌فرستد. در صفحهٔ زبانهٔ جدید و صفحه‌های chrome:// نمایش داده نمی‌شود."
   },
   "side": {
     "message": "سمت"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "نوشتن در این فایل (E)"
   },
-  "openCursor": {
-    "message": "باز کردن در Cursor"
+  "openFile": {
+    "message": "باز کردن"
   },
-  "openCursorTitle": {
-    "message": "باز کردن این فایل در Cursor"
+  "openFileTitle": {
+    "message": "این فایل را با برنامهٔ پیش‌فرض باز کنید"
+  },
+  "openFailed": {
+    "message": "فایل باز نشد ($1)."
   },
   "typeHere": {
     "message": "اینجا بنویسید."
@@ -435,7 +435,7 @@
     "message": "ذخیره شد"
   },
   "mixedEol": {
-    "message": "پایان خط‌های ترکیبی: این فایل را در Cursor ویرایش کنید."
+    "message": "پایان خط‌های ترکیبی: این فایل را در ویرایشگر دیگری ویرایش کنید."
   },
   "notSavedWhy": {
     "message": "ذخیره نشد ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "این فایل اینجا باز نمی‌شود ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "این فایل اینجا باز نمی‌شود ($1). Cursor می‌تواند."
-  },
   "cannotOpenCanvas": {
     "message": "این بوم اینجا باز نمی‌شود ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "این بوم اینجا باز نمی‌شود ($1). Cursor می‌تواند."
   },
   "waitingStorage": {
     "message": "در انتظار انبار تخته."
@@ -642,7 +636,7 @@
     "message": "کارت از نوع $1"
   },
   "sInvalid": {
-    "message": "این فایل JSON Canvas نیست ($1). آن را در Cursor درست کنید؛ تا آن موقع اینجا چیزی ذخیره نمی‌شود."
+    "message": "این فایل JSON Canvas نیست ($1). آن را در ویرایشگر دیگری درست کنید؛ تا آن موقع اینجا چیزی ذخیره نمی‌شود."
   },
   "sInvalidNow": {
     "message": "روی دیسک تغییر کرده و اکنون JSON Canvas نیست ($1). تا وقتی دوباره معتبر شود اینجا چیزی ذخیره نمی‌شود."
@@ -702,7 +696,10 @@
     "message": "این بوم کشیده نشد ($1)."
   },
   "cvDrawFail2": {
-    "message": "روی دیسک چیزی تغییر نکرده. آن را در Cursor باز کنید یا بوم دیگری انتخاب کنید."
+    "message": "روی دیسک چیزی تغییر نکرده. آن را در ویرایشگر دیگری باز کنید یا بوم دیگری انتخاب کنید."
+  },
+  "cvDiagramFailed": {
+    "message": "این نمودار رسم نشد ($1)."
   },
   "statusDeleted": {
     "message": "روی دیسک حذف شد"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 مگاتب"
+  },
+  "spaceColor": {
+    "message": "رنگ این فضا"
+  },
+  "colorBlue": {
+    "message": "آبی"
+  },
+  "colorGreen": {
+    "message": "سبز"
+  },
+  "colorAmber": {
+    "message": "کهربایی"
+  },
+  "colorRose": {
+    "message": "صورتی"
+  },
+  "colorViolet": {
+    "message": "بنفش"
+  },
+  "colorNone": {
+    "message": "بدون رنگ"
+  },
+  "moodWork": {
+    "message": "کار"
+  },
+  "moodLearn": {
+    "message": "یادگیری"
+  },
+  "moodRest": {
+    "message": "استراحت"
+  },
+  "moodLabel": {
+    "message": "برچسب، مثلاً کار، یادگیری یا استراحت"
+  },
+  "pickMega": {
+    "message": "یک مگاتب را برای باز کردن انتخاب کنید یا مگاتب تازه‌ای بسازید."
+  },
+  "modeTabs": {
+    "message": "تب‌ها"
+  },
+  "viewLabel": {
+    "message": "نمای پنل"
+  },
+  "notesHereTitle": {
+    "message": "نمایش یادداشت‌های $1 اینجا در پنل"
+  },
+  "howToggle": {
+    "message": "نمایش خط «چطور کار می‌کند» زیر مگاتب فعلی"
+  },
+  "panelHeading": {
+    "message": "پنل"
+  },
+  "edgeSize": {
+    "message": "اندازهٔ نوار"
+  },
+  "edgeSizeS": {
+    "message": "کوچک"
+  },
+  "edgeSizeM": {
+    "message": "متوسط"
+  },
+  "edgeSizeL": {
+    "message": "بزرگ"
+  },
+  "edgeSizeHidden": {
+    "message": "پنهان تا وقتی اشاره‌گر را کنار لبه نگه دارم"
+  },
+  "edgeSizeDrawer": {
+    "message": "کل پنل، وقتی نشانگر را لبه نگه می‌دارم"
+  },
+  "keepOpen": {
+    "message": "باز بماند"
+  },
+  "edgeBack": {
+    "message": "بازگشت"
+  },
+  "backBtn": {
+    "message": "بازگشت"
+  },
+  "backTitle": {
+    "message": "بازگشت به $1"
+  },
+  "closedHead": {
+    "message": "اخیراً بسته‌شده"
+  },
+  "closedReopen": {
+    "message": "بازکردن دوباره $1 در $2"
+  },
+  "closedMore": {
+    "message": "نمایش همه ($1)"
+  },
+  "closedFewer": {
+    "message": "نمایش کمتر"
+  },
+  "closedFold": {
+    "message": "بسته‌شده: $1"
+  },
+  "roomButton": {
+    "message": "اتاق"
+  },
+  "compassOpen": {
+    "message": "باز کردن اتاق این مگا‌زبانه به‌صورت سه‌بعدی"
+  },
+  "bubbleFilesOff": {
+    "message": "یادداشت‌ها خوانده نشد: دستیار Board راه‌اندازی نشده است."
+  },
+  "roomBack": {
+    "message": "بازگشت به اتاق قبلی"
+  },
+  "roomWhere": {
+    "message": "کجای فضای سه‌بعدی هستید"
+  },
+  "roomsInside": {
+    "message": "اتاق‌های درون"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "این اتاق فقط در همین مرورگر نگه داشته می‌شود؛ تا وقتی دستیار Board به‌روز نشود، هوش مصنوعی آن را نمی‌بیند.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "نقاشی این اتاق تقریباً پر است؛ قدیمی‌ترین خط‌ها به بایگانی آن می‌روند.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ خط از قدیمی‌ترین خط‌ها برای باز شدن جا به بایگانی این اتاق رفتند.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "طرح"
+  },
+  "planFree": {
+    "message": "طرح رایگان"
+  },
+  "planPro": {
+    "message": "طرح Pro"
+  },
+  "planOwner": {
+    "message": "در این نسخه همهٔ قابلیت‌ها روشن است."
+  },
+  "planTestMode": {
+    "message": "حالت آزمایشی: پرداخت واقعی انجام نمی‌شود."
+  },
+  "planUpgrade": {
+    "message": "ارتقا به Pro"
+  },
+  "planManage": {
+    "message": "مدیریت طرح"
+  },
+  "planLogin": {
+    "message": "قبلاً پرداخت کرده‌اید؟ وارد شوید"
+  },
+  "planPay": {
+    "message": "پرداخت با کارت آزمایشی"
+  },
+  "planPaidDone": {
+    "message": "پرداخت شد. می‌توانید این زبانه را ببندید."
+  },
+  "asksCount": {
+    "message": "درخواست‌ها برای شما: $1"
+  },
+  "asksPaste": {
+    "message": "پاسخ خود را جای‌گذاری کنید"
+  },
+  "asksSend": {
+    "message": "ارسال پاسخ"
+  },
+  "asksLoose": {
+    "message": "مگاتب بدون نام"
+  },
+  "megaUnloadHeading": {
+    "message": "حافظه"
+  },
+  "megaUnloadLabel": {
+    "message": "مگاتب‌هایی که در آن‌ها نیستم پس از این مدت تخلیه شوند"
+  },
+  "unloadNever": {
+    "message": "هرگز"
+  },
+  "unloadMinutes": {
+    "message": "$1 دقیقه"
+  },
+  "unloadHour": {
+    "message": "۱ ساعت"
+  },
+  "keptHint": {
+    "message": "تب‌های دیگرتان نگه داشته شده‌اند. ‹ بازگشت شما را به آن‌ها برمی‌گرداند."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs نصب شد"
+  },
+  "welcomePin": {
+    "message": "برای اینکه دم دست باشد، در نوار ابزار Chrome روی نماد تکهٔ پازل کلیک کنید، سپس روی سنجاق کنار Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "برای باز کردن پنل، روی نماد Mega Tabs کلیک کنید."
+  },
+  "welcomeOpenKey": {
+    "message": "برای باز کردن پنل، روی نماد Mega Tabs کلیک کنید یا $1 را بزنید."
+  },
+  "welcomeWhat": {
+    "message": "مگاتب مجموعه‌ای از تب‌هاست که یکجا به آن‌ها می‌روید. در پنل با «+ مگاتب جدید» یکی بسازید."
+  },
+  "notesNeedFolder": {
+    "message": "برای نگه داشتن یادداشت‌ها، یک پوشه انتخاب کنید. یاریگرِ پشت «راه‌اندازی» اختیاری است، فعلاً برای توسعه‌دهندگان."
   }
 }

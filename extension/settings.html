@@ -11,6 +11,18 @@
     <h1 data-i18n="settingsPage"></h1>
   </header>
 
+  <section aria-labelledby="plan-title">
+    <h2 id="plan-title" data-i18n="planHeading"></h2>
+    <p id="plan-status" class="row" role="status"></p>
+    <p id="plan-test" class="dim" data-i18n="planTestMode" hidden></p>
+    <p id="plan-actions" class="actions" hidden>
+      <button id="plan-upgrade" class="btn" type="button" data-i18n="planUpgrade" hidden></button>
+      <button id="plan-manage" class="btn" type="button" data-i18n="planManage" hidden></button>
+      <button id="plan-login" class="btn" type="button" data-i18n="planLogin" hidden></button>
+    </p>
+    <p id="plan-note" class="dim note" role="status"></p>
+  </section>
+
   <section aria-labelledby="edge-title">
     <h2 id="edge-title" data-i18n="edgeHeading"></h2>
     <label class="row">
@@ -23,7 +35,31 @@
       <label><input type="radio" name="side" value="left"> <span data-i18n="sideLeft"></span></label>
       <label><input type="radio" name="side" value="right"> <span data-i18n="sideRight"></span></label>
     </fieldset>
+    <fieldset id="edge-size" class="row choices">
+      <legend data-i18n="edgeSize"></legend>
+      <label><input type="radio" name="size" value="s"> <span data-i18n="edgeSizeS"></span></label>
+      <label><input type="radio" name="size" value="m"> <span data-i18n="edgeSizeM"></span></label>
+      <label><input type="radio" name="size" value="l"> <span data-i18n="edgeSizeL"></span></label>
+      <label><input type="radio" name="size" value="hidden"> <span data-i18n="edgeSizeHidden"></span></label>
+      <label><input type="radio" name="size" value="drawer"> <span data-i18n="edgeSizeDrawer"></span></label>
+    </fieldset>
     <p id="edge-note" class="dim note" role="status"></p>
+  </section>
+
+  <section aria-labelledby="panel-title">
+    <h2 id="panel-title" data-i18n="panelHeading"></h2>
+    <label class="row">
+      <input id="how-on" type="checkbox">
+      <span data-i18n="howToggle"></span>
+    </label>
+  </section>
+
+  <section aria-labelledby="unload-title">
+    <h2 id="unload-title" data-i18n="megaUnloadHeading"></h2>
+    <label class="row">
+      <span data-i18n="megaUnloadLabel"></span>
+      <select id="mega-unload"></select>
+    </label>
   </section>
 
   <section aria-labelledby="backup-title">

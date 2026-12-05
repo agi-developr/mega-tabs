@@ -1,6 +1,7 @@
 'use strict';
-// Panel and Spaces home in a real Chromium (slice 2 of docs/NEXT-SPEC.md): one space at a time with a
-// switcher (C37), the last used mega tab per space (C38), tiles with covers and no request leaving the
+// Panel and Spaces home in a real Chromium (slice 2 of docs/NEXT-SPEC.md): one space at a time with the side
+// swap buttons (C37, C69), the last used mega tab per space, and a space never used showing its mega tabs to choose
+// from instead of landing on one (C38, C69), tiles with covers and no request leaving the
 // extension (C39), a new space from a typed name (C40), renaming (C41), drag to reorder (C30), keyboard
 // reach and focus rings (C32), the empty space and the first-run line (C33), and "Files are off" when the
 // host or one of its ops is missing (C26, panel and home part).
@@ -134,6 +135,14 @@ const tapKey = async (b, s, k, code, vk, modifiers = 0) => {
 async function tabWalk(b, url) {
   return b.withPage(url, async (s) => {
     await b.send('Emulation.setFocusEmulationEnabled', { enabled: true }, s);
+    // A fresh load: the point Tab starts from is the top of the page, not wherever an earlier redraw left it
+    await b.send('Page.reload', {}, s);
+    const count = () => evalIn(b, s, "document.readyState === 'complete' ? document.querySelectorAll('button').length : 0");
+    await waitFor(async () => {
+      const n = await count();
+      await sleep(400);
+      assert.ok(n > 3 && n === (await count()), 'the page is still drawing');
+    });
     const NAME = "(e.getAttribute('aria-label') || e.textContent || e.getAttribute('placeholder') || e.title || '').trim()";
     const list = JSON.parse(await evalIn(b, s, `(() => {
       document.activeElement?.blur(); window.scrollTo(0, 0);
@@ -201,15 +210,12 @@ test('Panel: one space at a time, last mega tab, empty space, reorder, rename, n
   const names = () => b.sw("return (await chrome.storage.local.get('workspaces')).workspaces.map((w) => w.name);");
   const current = async () => (await view()).flatMap((s) => s.current)[0];
   const idle = () => waitFor(async () => assert.equal(await b.sw("return !!(await chrome.storage.session.get('pendingSwitch')).pendingSwitch;"), false));
-  const openMenu = async () => {
-    if (!(await ui("!!document.querySelector('.menu')"))) await ui("document.querySelector('.switcher').click(), true");
-    await waitFor(async () => assert.equal(await ui("!!document.querySelector('.menu')"), true));
-  };
-  const menuLabels = async () => JSON.parse(await ui("JSON.stringify([...document.querySelectorAll('.menu .item .label')].map((n) => n.textContent))"));
-  const item = (label) => `[...document.querySelectorAll('.menu .item')].find((i) => i.querySelector('.label').textContent === ${JSON.stringify(label)})`;
+  // The side swap: one button per space down the side of the panel (C69)
+  const railLabels = async () => JSON.parse(await ui("JSON.stringify([...document.querySelectorAll('#rail .swap[data-space] .nm')].map((n) => n.textContent))"));
+  const swapBtn = (label) => `[...document.querySelectorAll('#rail .swap[data-space]')].find((i) => i.dataset.space === ${JSON.stringify(label)})`;
+  // expectCurrent: the mega tab that must be shown; none given: the space is shown with no mega tab current
   const pickSpace = async (label, expectCurrent) => {
-    await openMenu();
-    await ui(`${item(label)}.click(), true`);
+    await ui(`${swapBtn(label)}.click(), true`);
     await waitFor(async () => {
       const v = await view();
       assert.equal(v.length, 1, 'one space at a time');
@@ -217,6 +223,11 @@ test('Panel: one space at a time, last mega tab, empty space, reorder, rename, n
       if (expectCurrent) assert.deepEqual(v[0].current, [expectCurrent]);
     });
     await idle();
+  };
+  // F2 on a side button: the name of the space is typed in a field above the space
+  const startRename = async (label) => {
+    await ui(`${swapBtn(label)}.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true })), true`);
+    await waitFor(async () => assert.equal(await ui("!!document.querySelector('.space-field input.inline')"), true));
   };
   const row = (name) => `[...document.querySelectorAll('section.space:not(.open) .mega')].find((r) => r.querySelector('.name').textContent === ${JSON.stringify(name)})`;
   const clickRow = async (name) => {
@@ -230,6 +241,7 @@ test('Panel: one space at a time, last mega tab, empty space, reorder, rename, n
     await waitFor(async () => assert.ok((await mainTabs()).some((x) => x.url === base + name && x.status === 'complete'), `${name} not loaded`));
   };
   const typeInto = (sel, text) => ui(`(() => { const i = document.querySelector(${JSON.stringify(sel)}); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); return true; })()`);
+  const shownName = () => b.sw("const s = (await chrome.storage.session.get('windowWs')).windowWs; const w = (await chrome.storage.local.get('workspaces')).workspaces; return w.find((x) => x.id === s[args[0]])?.name;", win);
   const lastMega = () => b.sw("return (await chrome.storage.local.get('lastMega')).lastMega || {};");
   const idOf = (name) => b.sw("return (await chrome.storage.local.get('workspaces')).workspaces.find((w) => w.name === args[0])?.id;", name);
 
@@ -244,10 +256,10 @@ test('Panel: one space at a time, last mega tab, empty space, reorder, rename, n
     assert.equal(await ui("!!document.querySelector('section.space.open')"), true, 'Open windows stays');
     assert.match(await ui('document.querySelector(".intro")?.textContent || ""'), /mega tab is a set of tabs/);
     assert.equal(await ui("!!document.querySelector('.files-off')"), false, 'the host is there: no Files are off line');
-    await openMenu();
-    await waitFor(async () => assert.deepEqual((await menuLabels()).slice(0, 5), ['Me', 'Satellite', 'Lab', 'Garden', 'Others']));   // folders arrive a moment after the panel opens
-    assert.deepEqual((await menuLabels()).slice(5), ['New space…', 'All spaces']);
-    await ui("document.querySelector('.switcher').click(), true");
+    await waitFor(async () => assert.deepEqual(await railLabels(), ['Me', 'Satellite', 'Lab', 'Garden', 'Others']));   // folders arrive a moment after the panel opens
+    assert.deepEqual(JSON.parse(await ui("JSON.stringify([...document.querySelectorAll('#rail .swap:not([data-space])')].map((n) => n.getAttribute('aria-label')))")), ['New space…', 'All spaces']);
+    assert.equal(await ui("!!document.querySelector('.switcher, .menu')"), false, 'no dropdown any more');
+    assert.deepEqual(await ui("[...document.querySelectorAll('#rail .swap.current')].map((n) => n.dataset.space)"), ['Me'], 'the space shown is marked on the side');
   });
 
   await t.test('C38: switching space shows its last used mega tab, nothing reloads; the first switch ends the first-run line', async () => {
@@ -255,7 +267,16 @@ test('Panel: one space at a time, last mega tab, empty space, reorder, rename, n
     await clickRow('Archive');
     assert.equal(await ui('document.querySelector(".intro")'), null, 'gone after the first switch');
     await openPage('m1');
-    await pickSpace('Satellite', 'Main');   // never used: its first mega tab
+    // Satellite was never used: it is NOT switched to its first mega tab. Its mega tabs are shown to choose from,
+    // the window stays where it was, and nothing is opened (C69, F5)
+    const beforeSat = new Map(hits);
+    await pickSpace('Satellite');
+    assert.deepEqual((await view())[0].rows, ['Main', 'Maps']);
+    assert.deepEqual((await view())[0].current, [], 'none of its mega tabs is current');
+    assert.match(await ui('document.querySelector(".pick")?.textContent || ""'), /Pick a mega tab/);
+    assert.equal(await current(), undefined);
+    assert.equal(await shownName(), 'Me · Archive', 'the window still shows Archive');
+    assert.deepEqual(new Map(hits), beforeSat, 'no page was opened');
     await clickRow('Maps');
     await openPage('s1');
     const before = new Map(hits);
@@ -313,10 +334,8 @@ test('Panel: one space at a time, last mega tab, empty space, reorder, rename, n
     const before = new Map(hits);
     const origin = await inPage(b, base + 'm1', 'performance.timeOrigin');
     const rename = async (from, to) => {
-      await openMenu();
-      await ui(`${item(from)}.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })), true`);
-      await waitFor(async () => assert.equal(await ui("!!document.querySelector('.menu input.inline')"), true));
-      await typeInto('.menu input.inline', to);
+      await startRename(from);
+      await typeInto('.space-field input.inline', to);
     };
     await pickSpace('Satellite', 'Maps');
     await rename('Satellite', 'Orbit');
@@ -341,13 +360,12 @@ test('Panel: one space at a time, last mega tab, empty space, reorder, rename, n
   });
 
   await t.test('C40: a new space from a typed name makes its folder and "Name · Main", and switches to it', async () => {
-    await openMenu();
-    await ui(`${item('New space…')}.click(), true`);
-    await waitFor(async () => assert.equal(await ui("!!document.querySelector('.menu input.inline')"), true));
-    await typeInto('.menu input.inline', 'Zen');
+    await ui("document.querySelector('#rail .swap.add').click(), true");
+    await waitFor(async () => assert.equal(await ui("!!document.querySelector('.space-field input.inline')"), true));
+    await typeInto('.space-field input.inline', 'Zen');
     await waitFor(async () => {
       const v = await view();
-      assert.equal(v[0].head, 'Zen', await ui('JSON.stringify([busy, error, menu, editing, viewPick, info])'));
+      assert.equal(v[0].head, 'Zen', await ui('JSON.stringify([busy, error, field, editing, viewPick, info])'));
       assert.deepEqual(v[0].current, ['Main']);
     });
     assert.ok(fs.statSync(path.join(root, 'Zen')).isDirectory());
@@ -355,14 +373,12 @@ test('Panel: one space at a time, last mega tab, empty space, reorder, rename, n
     assert.equal(await ui("!!document.querySelector('.files-off')"), false);
   });
 
-  await t.test('screenshots: the panel with the switcher open, light and dark', async () => {
-    await openMenu();
+  await t.test('screenshots: the panel with the side swap, light and dark', async () => {
+    await pickSpace('Me', 'Archive');
     const light = await shot(b, panelUrl, 'spaces-panel.png', { scheme: 'light', width: 360, height: 640, scale: 2 });
     const dark = await shot(b, panelUrl, 'spaces-panel-dark.png', { scheme: 'dark', width: 360, height: 640, scale: 2 });
     assert.equal(light, LIGHT_BG);
     assert.equal(dark, DARK_BG);
-    await ui("document.querySelector('.switcher').click(), true");
-    await shot(b, panelUrl, 'spaces-panel-closed.png', { scheme: 'light', width: 360, height: 640, scale: 2 });
   });
 
   await t.test('C32: Tab reaches every control in reading order, each has a name and a focus ring, none sits inside another', async () => {
@@ -398,7 +414,24 @@ test('Spaces home: tiles with covers or letters, no request leaves the extension
   t.after(cleanup(b, profile, server, root));
 
   const homeUrl = `chrome-extension://${b.extId}/home.html?window=${win}`;
-  const home = (expr) => inPage(b, homeUrl, expr);
+  // One DevTools session per home page, with focus emulation on, kept between calls. A page in a window nobody looks at
+  // is not the focused one in headless Chrome, and the name field on a tile saves (here: cancels, for it is empty) the
+  // moment it loses focus; focus emulation ends when its session detaches, so a session per call would blur it.
+  let homeSession = null;
+  const home = async (expr) => {
+    const target = await waitFor(async () => {
+      const { targetInfos } = await b.send('Target.getTargets');
+      const x = targetInfos.find((i) => i.type === 'page' && i.url === homeUrl);
+      if (!x) throw new Error('no home page');
+      return x;
+    });
+    if (homeSession?.targetId !== target.targetId) {
+      const { sessionId } = await b.send('Target.attachToTarget', { targetId: target.targetId, flatten: true });
+      await b.send('Emulation.setFocusEmulationEnabled', { enabled: true }, sessionId);
+      homeSession = { targetId: target.targetId, sessionId };
+    }
+    return evalIn(b, homeSession.sessionId, expr);
+  };
   const tiles = async () => JSON.parse(await home(`JSON.stringify([...document.querySelectorAll('#tiles .tile:not(.new)')].map((t) => ({
     name: t.querySelector('.name')?.textContent, count: t.querySelector('.count')?.textContent || '',
     cover: t.querySelector('img')?.src.slice(0, 15) || '', letter: t.querySelector('.letter')?.textContent || '', current: t.classList.contains('current'),
@@ -461,20 +494,50 @@ test('Spaces home: tiles with covers or letters, no request leaves the extension
     await waitFor(async () => assert.match(await home('document.getElementById("note").textContent'), /png, jpg or webp/));
   });
 
-  await t.test('C39: a tile click switches to the space and closes the home tab; nothing reloads', async () => {
+  const choice = () => home(`JSON.stringify({ shown: !document.getElementById('choose').hidden, title: document.getElementById('choose-title')?.textContent || '', hint: document.querySelector('#choose p')?.textContent || '', names: [...document.querySelectorAll('#choose .choice')].map((x) => x.textContent) })`).then(JSON.parse);
+
+  await t.test('F5, C39: a tile click on a space with no last used mega tab shows its mega tabs to choose from: nothing is switched, opened or made ("Main" included)', async () => {
     const before = new Map(hits);
+    const workspaces = await names();
     assert.equal(await shown(), 'Me · Reading');
+    assert.deepEqual((await b.sw("return (await chrome.storage.local.get('lastMega')).lastMega || {};")).Satellite, undefined, 'Satellite was never shown');
+    // Satellite has one mega tab, never shown: it is the choice
+    await home(`${tile('Satellite')}.click(), true`);
+    await waitFor(async () => assert.deepEqual(await choice(), { shown: true, title: 'Satellite', hint: 'Pick a mega tab to open it, or start a new one.', names: ['Main'] }));
+    await sleep(600);
+    assert.equal(await shown(), 'Me · Reading', 'the window stays where it was: not switched to Satellite\'s first mega tab');
+    assert.equal(await homeTabs(), 1, 'the home tab stays');
+    // A folder with no mega tab: the empty state, and no "Others · Main" is made
+    await home(`${tile('Others')}.click(), true`);
+    await waitFor(async () => assert.deepEqual(await choice(), { shown: true, title: 'Others', hint: 'No mega tabs yet.', names: [] }));
+    await sleep(600);
+    assert.equal(await shown(), 'Me · Reading');
+    assert.deepEqual(await names(), workspaces, 'no mega tab was made');
+    assert.equal(await homeTabs(), 1);
+    // Choosing one shows it and closes the home tab
+    await home(`${tile('Satellite')}.click(), true`);
+    await waitFor(async () => assert.deepEqual((await choice()).names, ['Main']));
+    await home("document.querySelector('#choose .choice').click(), true");
+    await waitFor(async () => assert.equal(await shown(), 'Satellite · Main'));
+    await waitFor(async () => assert.equal(await homeTabs(), 0));
+    await idle();
+    assert.deepEqual(await names(), workspaces);
+    // Now Satellite has a last used mega tab: a click on it lands there, no list
+    await b.action(`(id) => showWs(${win}, id)`, first);
+    await idle();
+    await openHome();
     await home(`${tile('Satellite')}.click(), true`);
     await waitFor(async () => assert.equal(await shown(), 'Satellite · Main'));
     await waitFor(async () => assert.equal(await homeTabs(), 0));
     await idle();
-    // The same through a folder with no mega tab: opening it makes "Others · Main"
-    await openHome();
-    await home(`${tile('Others')}.click(), true`);
-    await waitFor(async () => assert.equal(await shown(), 'Others · Main'));
-    await waitFor(async () => assert.equal(await homeTabs(), 0));
-    // Back to Me: Reading shows its page again, never fetched twice
-    await idle();
+    assert.deepEqual(new Map(hits), before, 'a page was fetched');
+    assert.deepEqual(b.errors, [], 'unhandled errors in the service worker');
+  });
+
+  await t.test('C39: a tile click on a space with a last used mega tab switches to it and closes the home tab; nothing reloads', async () => {
+    const before = new Map(hits);
+    // Back to Me (the window shows Satellite now): Reading shows its page again, never fetched twice
+    assert.equal(await shown(), 'Satellite · Main');
     await openHome();
     await home(`${tile('Me')}.click(), true`);
     await waitFor(async () => assert.equal(await shown(), 'Me · Reading'));
@@ -540,10 +603,9 @@ test('Spaces home: tiles with covers or letters, no request leaves the extension
     assert.deepEqual(JSON.parse(await ui("JSON.stringify([...document.querySelectorAll('.mega .name')].map((n) => n.textContent))")).slice(0, 4), ['Reading', 'Drafts', 'Archive', 'Writing'], 'the rest keeps working');
 
     // A new space without the host: the mega tab is made and shown, the line stays
-    await ui("document.querySelector('.switcher').click(), true");
-    await ui("[...document.querySelectorAll('.menu .item')].find((i) => i.textContent.includes('New space')).click(), true");
-    await waitFor(async () => assert.equal(await ui("!!document.querySelector('.menu input.inline')"), true));
-    await ui("(() => { const i = document.querySelector('.menu input.inline'); i.value = 'Atlas'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); return true; })()");
+    await ui("document.querySelector('#rail .swap.add').click(), true");
+    await waitFor(async () => assert.equal(await ui("!!document.querySelector('.space-field input.inline')"), true));
+    await ui("(() => { const i = document.querySelector('.space-field input.inline'); i.value = 'Atlas'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); return true; })()");
     await waitFor(async () => assert.equal(await ui("document.querySelector('.space-head span')?.textContent"), 'Atlas'));
     assert.ok((await b.sw("return (await chrome.storage.local.get('workspaces')).workspaces.map((w) => w.name);")).includes('Atlas · Main'));
     assert.equal(await ui('document.querySelector(".files-off")?.textContent'), 'Files are off: Set up');

@@ -30,6 +30,11 @@ importScripts(
   'sound.js',
   'menus.js',
   'megatabs.js',
+  'linkfocus.js',
+  'vendor/ExtPay.js',
+  'billing-config.js',
+  'billing.js',
+  'make.js',
 );
 
 // ---------------------------------------------------------------- Ereignisse
@@ -175,11 +180,14 @@ async function stateFor(windowId) {
   });
   const { backupError } = await chrome.storage.session.get('backupError');
   const auto = await autoBackupState();
+  // The mega tab this window showed before the one it shows now (the panel's Back control); null when it is gone or is the one shown
+  const prev = cfg.workspaces.find((w) => w.id === s.prevWs[windowId]);
   return {
     workspaces: list,
     // Zuletzt gelöscht, für „Rückgängig“
     deleted: deleted?.length ? deleted.map((d) => d.ws.name) : null,
     current: s.windowWs[windowId] || null,
+    back: prev && prev.id !== s.windowWs[windowId] ? { id: prev.id, name: prev.name } : null,
     colors: COLORS,
     backupError: backupError || null,
     storage: await sessionUsage(),
@@ -207,6 +215,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         return userAction(() => switchTo(msg.windowId, msg.wsId));
       case 'show':
         return userAction(() => showWs(msg.windowId, msg.wsId));
+      case 'back': // the mega tab this window showed before, across spaces; tabs move, nothing reloads (switch.js)
+        return userAction(() => switchToLast(msg.windowId));
       case 'create':
         return userAction(() => createWs(msg.name));
       case 'update':
@@ -256,6 +266,12 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
         return earlierText(msg.at);
       case 'importPreview':
         return userAction(() => previewImport(msg.text));
+      case 'billingState': // Settings, Plan (billing.js)
+        return Billing.state({ fresh: msg.fresh === true });
+      case 'billingOpen': // the provider's payment page (pay, or manage the plan) or its log-in page
+        return Billing.openPage(msg.page === 'login' ? 'login' : 'pay');
+      case 'billingMockPay': // billing-test.html, the pretend checkout; refused outside test copies
+        return Billing.mockPay();
       case 'import':
         return userAction(async () => {
           try {

@@ -3,10 +3,10 @@
     "message": "no"
   },
   "extName": {
-    "message": "Mega Tabs: rom, notater og lerret"
+    "message": "Mega Tabs: gjenopprett faner og rom"
   },
   "extDescription": {
-    "message": "Bytt faneoppsett per prosjekt uten å laste på nytt. Med notater og et lerret som AI-en din også kan redigere. Privat, gratis."
+    "message": "Gjenopprett lukkede faner, per rom. Bytt oppsett uten å laste på nytt. Ingen konto, ingen grense for rom. Gratis."
   },
   "cmdOpen": {
     "message": "Åpne listen over arbeidsområder"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Alle rom"
   },
-  "switchSpace": {
-    "message": "Bytt rom"
-  },
   "board": {
     "message": "Tavle"
   },
@@ -249,10 +246,10 @@
     "message": "Vis ved kanten"
   },
   "edgeToggle": {
-    "message": "Vis en liten bytter når pekeren blir stående ved skjermkanten"
+    "message": "Vis en stolpe med fargede firkanter ved skjermkanten, én per space"
   },
   "edgeHelp": {
-    "message": "Hold pekeren stille ved kanten et øyeblikk, så dukker megafanene dine opp over siden. Chrome spør én gang om tillatelse til å kjøre på nettsider. Byttere leser ingenting fra dem og sender ingenting noe sted. Den vises ikke på siden for ny fane og chrome://-sider."
+    "message": "En rolig stolpe med fargede firkanter, én per space, står ved kanten av nettsider. Pek på den for å se navnene, og klikk på en firkant for å vise den sist brukte megafanen i det spacet. Den første firkanten går tilbake til forrige megafane. Chrome spør én gang om tillatelse til å kjøre på nettsider. Stolpen leser ingenting fra dem og sender ingenting noe sted. Den vises ikke på siden for ny fane eller på chrome://-sider."
   },
   "side": {
     "message": "Side"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Skriv i denne filen (E)"
   },
-  "openCursor": {
-    "message": "Åpne i Cursor"
+  "openFile": {
+    "message": "Åpne"
   },
-  "openCursorTitle": {
-    "message": "Åpne denne filen i Cursor"
+  "openFileTitle": {
+    "message": "Åpne denne filen i standardappen"
+  },
+  "openFailed": {
+    "message": "Filen kunne ikke åpnes ($1)."
   },
   "typeHere": {
     "message": "Skriv her."
@@ -435,7 +435,7 @@
     "message": "Lagret"
   },
   "mixedEol": {
-    "message": "Blandede linjeskift: rediger denne filen i Cursor."
+    "message": "Blandede linjeskift: rediger denne filen i et annet redigeringsprogram."
   },
   "notSavedWhy": {
     "message": "Ikke lagret ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Denne filen kan ikke åpnes her ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Denne filen kan ikke åpnes her ($1). Det kan Cursor."
-  },
   "cannotOpenCanvas": {
     "message": "Dette lerretet kan ikke åpnes her ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Dette lerretet kan ikke åpnes her ($1). Det kan Cursor."
   },
   "waitingStorage": {
     "message": "Venter på tavlens lager."
@@ -642,7 +636,7 @@
     "message": "Kort av typen $1"
   },
   "sInvalid": {
-    "message": "Denne filen er ikke JSON Canvas ($1). Rett den i Cursor; i mellomtiden lagres ingenting her."
+    "message": "Denne filen er ikke JSON Canvas ($1). Rett den i et annet redigeringsprogram; i mellomtiden lagres ingenting her."
   },
   "sInvalidNow": {
     "message": "Endret på disken og nå ikke JSON Canvas ($1). Ingenting lagres her før den er gyldig igjen."
@@ -702,7 +696,10 @@
     "message": "Dette lerretet kunne ikke tegnes ($1)."
   },
   "cvDrawFail2": {
-    "message": "Ingenting er endret på disken. Åpne i Cursor eller velg et annet lerret."
+    "message": "Ingenting er endret på disken. Åpne den i et annet redigeringsprogram eller velg et annet lerret."
+  },
+  "cvDiagramFailed": {
+    "message": "Dette diagrammet kunne ikke tegnes ($1)."
   },
   "statusDeleted": {
     "message": "Slettet på disken"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 megafaner"
+  },
+  "spaceColor": {
+    "message": "Farge på dette rommet"
+  },
+  "colorBlue": {
+    "message": "Blå"
+  },
+  "colorGreen": {
+    "message": "Grønn"
+  },
+  "colorAmber": {
+    "message": "Rav"
+  },
+  "colorRose": {
+    "message": "Rosa"
+  },
+  "colorViolet": {
+    "message": "Fiolett"
+  },
+  "colorNone": {
+    "message": "Ingen farge"
+  },
+  "moodWork": {
+    "message": "Arbeid"
+  },
+  "moodLearn": {
+    "message": "Læring"
+  },
+  "moodRest": {
+    "message": "Hvile"
+  },
+  "moodLabel": {
+    "message": "Etikett, for eksempel arbeid, læring eller hvile"
+  },
+  "pickMega": {
+    "message": "Velg en megafane for å åpne den, eller start en ny."
+  },
+  "modeTabs": {
+    "message": "Faner"
+  },
+  "viewLabel": {
+    "message": "Panelvisning"
+  },
+  "notesHereTitle": {
+    "message": "Vis notatene for $1 her i panelet"
+  },
+  "howToggle": {
+    "message": "Vis linjen «slik fungerer det» under gjeldende megafane"
+  },
+  "panelHeading": {
+    "message": "Panel"
+  },
+  "edgeSize": {
+    "message": "Stolpens størrelse"
+  },
+  "edgeSizeS": {
+    "message": "Liten"
+  },
+  "edgeSizeM": {
+    "message": "Middels"
+  },
+  "edgeSizeL": {
+    "message": "Stor"
+  },
+  "edgeSizeHidden": {
+    "message": "Skjult til jeg lar pekeren hvile ved kanten"
+  },
+  "edgeSizeDrawer": {
+    "message": "Hele panelet, når jeg lar pekeren hvile ved kanten"
+  },
+  "keepOpen": {
+    "message": "Hold åpent"
+  },
+  "edgeBack": {
+    "message": "Tilbake"
+  },
+  "backBtn": {
+    "message": "Tilbake"
+  },
+  "backTitle": {
+    "message": "Tilbake til $1"
+  },
+  "closedHead": {
+    "message": "Nylig lukket"
+  },
+  "closedReopen": {
+    "message": "Åpne $1 igjen i $2"
+  },
+  "closedMore": {
+    "message": "Vis alle ($1)"
+  },
+  "closedFewer": {
+    "message": "Vis færre"
+  },
+  "closedFold": {
+    "message": "Lukket: $1"
+  },
+  "roomButton": {
+    "message": "Rom"
+  },
+  "compassOpen": {
+    "message": "Åpne rommet til denne megafanen i 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Notatene kunne ikke leses: Board-hjelperen er ikke satt opp."
+  },
+  "roomBack": {
+    "message": "Tilbake til forrige rom"
+  },
+  "roomWhere": {
+    "message": "Hvor du er i 3D"
+  },
+  "roomsInside": {
+    "message": "Rom inni"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Dette rommet lagres bare i denne nettleseren; KI-en kan ikke se det før Board-hjelperen er oppdatert.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Tegningen i dette rommet er nesten full; de eldste strekene flyttes til rommets arkiv.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ av de eldste strekene er flyttet til rommets arkiv for å gi plass.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Abonnement"
+  },
+  "planFree": {
+    "message": "Gratis abonnement"
+  },
+  "planPro": {
+    "message": "Pro-abonnement"
+  },
+  "planOwner": {
+    "message": "Alle funksjoner er slått på i denne kopien."
+  },
+  "planTestMode": {
+    "message": "Testmodus: ingen ekte betaling."
+  },
+  "planUpgrade": {
+    "message": "Oppgrader til Pro"
+  },
+  "planManage": {
+    "message": "Administrer abonnement"
+  },
+  "planLogin": {
+    "message": "Har du allerede betalt? Logg inn"
+  },
+  "planPay": {
+    "message": "Betal med et testkort"
+  },
+  "planPaidDone": {
+    "message": "Betalt. Du kan lukke denne fanen."
+  },
+  "asksCount": {
+    "message": "Forespørsler til deg: $1"
+  },
+  "asksPaste": {
+    "message": "Lim inn svaret ditt"
+  },
+  "asksSend": {
+    "message": "Send svar"
+  },
+  "asksLoose": {
+    "message": "Megafane uten navn"
+  },
+  "megaUnloadHeading": {
+    "message": "Minne"
+  },
+  "megaUnloadLabel": {
+    "message": "Last ut megafaner jeg ikke er i etter"
+  },
+  "unloadNever": {
+    "message": "aldri"
+  },
+  "unloadMinutes": {
+    "message": "$1 minutter"
+  },
+  "unloadHour": {
+    "message": "1 time"
+  },
+  "keptHint": {
+    "message": "De andre fanene dine er beholdt. Med ‹ Tilbake kommer du tilbake til dem."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs er installert"
+  },
+  "welcomePin": {
+    "message": "For å ha den innen rekkevidde klikker du på puslespillbrikken øverst til høyre i Chrome, og deretter på nålen ved siden av Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Klikk på Mega Tabs-ikonet for å åpne panelet."
+  },
+  "welcomeOpenKey": {
+    "message": "Klikk på Mega Tabs-ikonet, eller trykk $1, for å åpne panelet."
+  },
+  "welcomeWhat": {
+    "message": "En megafane er et sett med faner du bytter til på én gang. Lag en i panelet med + Ny megafane."
+  },
+  "notesNeedFolder": {
+    "message": "Velg en mappe for å lagre notater. Hjelperen bak Oppsett er valgfri, foreløpig for utviklere."
   }
 }

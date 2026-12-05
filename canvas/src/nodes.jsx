@@ -5,19 +5,25 @@
 // (so Obsidian and other readers open the canvas unchanged); the extra field only tells this room
 // which component draws it. The four standard types are drawn below.
 
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { Handle, Position, NodeResizer, useReactFlow } from '@xyflow/react';
 import { enT } from './texts.mjs';
+import { Rendered } from './rich.jsx';
 
 // What the Board page gives the cards: markdown rendering (sanitized there), the notes it knows, and
-// the ways to open a file. `version` changes when the Board's file list does, so file cards re-read it.
+// the ways to open a file or a link. `version` changes when the Board's file list does, so file cards re-read it.
+//   openFile(name) -> Promise<boolean> | null   the system's own app for that file (null: this storage cannot start one)
+//   openLink(url)                               a link card or a link in a card: its page when it is already open in a mega tab, else a new tab
+//   rich.katex() / rich.mermaid() -> Promise    the formula and diagram bundles, loaded when a card first needs one
 export const HostContext = createContext({
   t: enT,
   render: (t) => t,
   noteTitle: () => null,
   openNote: () => {},
   openCanvas: () => {},
-  cursorHref: () => '#',
+  openFile: null,
+  openLink: (url) => globalThis.open?.(url, '_blank', 'noopener,noreferrer'),
+  rich: null,
   readModel: () => Promise.reject(new Error('no storage')),
   three: () => Promise.reject(new Error('no 3D bundle')),
   version: 0,
@@ -64,7 +70,6 @@ function TextNode({ id, data, selected }) {
   const [editing, setEditing] = useState(!!data.edit);
   const [draft, setDraft] = useState(jc.text ?? '');
   const area = useRef(null);
-  const html = useMemo(() => (editing ? '' : host.render(jc.text ?? '')), [editing, jc.text, host]);
   // Every key goes into the canvas at once (and so into the session's draft): a tab closed or an extension
   // reloaded mid-sentence loses nothing, and an outside delete cannot take the typed text with it (REVIEW-0.9.0 #2)
   const seen = useRef(jc.text ?? '');
@@ -117,16 +122,23 @@ function TextNode({ id, data, selected }) {
           }}
         />
       ) : (
-        <div
-          className="md cv-md nowheel"
+        <Rendered
+          host={host}
+          text={jc.text ?? ''}
           onClick={(e) => {
             const a = e.target.closest?.('a[data-md]');
             if (a) {
               e.preventDefault();
-              host.openNote(a.getAttribute('data-md'));
+              return host.openNote(a.getAttribute('data-md'));
+            }
+            // A web link in a card: its page, in the mega tab where it is already open
+            const w = e.target.closest?.('a[href]');
+            const href = w?.getAttribute('href') || '';
+            if (/^https?:\/\//i.test(href)) {
+              e.preventDefault();
+              host.openLink(href);
             }
           }}
-          dangerouslySetInnerHTML={{ __html: html }}
         />
       )}
       <Handles />
@@ -149,8 +161,9 @@ const CUBE_ICON = (
 );
 
 // A file in the space. A note at the top level opens in Notes, a canvas opens here; anything else
-// (a MEGATAB.md in a folder, an image) is something the Board's host does not touch, so it is a
-// link that opens in Cursor, as "Open in Cursor" does.
+// (a MEGATAB.md in a folder, a picture, a PDF) opens in the system's own app for it, when the storage can ask for
+// that (the native host); with a picked folder it is just a name.
+const OPENABLE = /\.(md|canvas|txt|pdf|png|jpe?g|gif|webp|glb|gltf)$/i; // the host's own list of what it opens
 function FileNode({ data, selected }) {
   const host = useHost();
   const { jc } = data;
@@ -169,10 +182,12 @@ function FileNode({ data, selected }) {
           <button type="button" className="cv-open nodrag" onClick={() => (isNote ? host.openNote(file) : host.openCanvas(file))} title={host.t(isNote ? 'cvOpenNotes' : 'cvOpenCanvas')}>
             {title}
           </button>
-        ) : (
-          <a className="cv-open nodrag" href={host.cursorHref(file)} title={host.t('openCursor')}>
+        ) : host.openFile && OPENABLE.test(file) && file.split('/').length <= 2 ? (
+          <button type="button" className="cv-open nodrag" onClick={() => host.openFile(file)} title={host.t('openFileTitle')}>
             {title}
-          </a>
+          </button>
+        ) : (
+          <span className="cv-open">{title}</span>
         )}
         <span className="cv-sub">{file}</span>
       </div>
@@ -229,6 +244,7 @@ function ModelNode({ data, selected }) {
 }
 
 function LinkNode({ data, selected }) {
+  const app = useHost();
   const { jc } = data;
   const url = jc.url ?? '';
   const web = /^https?:\/\//i.test(url);
@@ -249,7 +265,18 @@ function LinkNode({ data, selected }) {
       </span>
       <div className="cv-file-text">
         {web ? (
-          <a className="cv-open nodrag" href={url} target="_blank" rel="noopener noreferrer" title={url}>
+          <a
+            className="cv-open nodrag"
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={url}
+            onClick={(e) => {
+              if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // a modified click is the browser's own
+              e.preventDefault();
+              app.openLink(url);
+            }}
+          >
             {host}
           </a>
         ) : (

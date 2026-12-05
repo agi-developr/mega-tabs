@@ -24,11 +24,11 @@ const SKIP = !fs.existsSync(IMAGES) && 'store/images is not in this copy';
 
 // colour type 2 = 24-bit RGB, no alpha channel (what the Store asks for screenshots and tiles); 6 = RGBA
 const STORE = [
-  ['screenshot-1-switch.png', 1280, 800],
-  ['screenshot-2-spaces.png', 1280, 800],
-  ['screenshot-3-notes.png', 1280, 800],
-  ['screenshot-4-canvas.png', 1280, 800],
-  ['screenshot-5-private.png', 1280, 800],
+  ['screenshot-1-room.png', 1280, 800],
+  ['screenshot-2-imaging-room.png', 1280, 800],
+  ['screenshot-3-panel.png', 1280, 800],
+  ['screenshot-4-notes-ai.png', 1280, 800],
+  ['screenshot-5-canvas.png', 1280, 800],
   ['promo-small-440x280.png', 440, 280],
   ['promo-marquee-1400x560.png', 1400, 560],
 ];

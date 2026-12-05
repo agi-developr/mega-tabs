@@ -3,10 +3,10 @@
     "message": "vi"
   },
   "extName": {
-    "message": "Mega Tabs: không gian, ghi chú và canvas"
+    "message": "Mega Tabs: khôi phục thẻ và không gian"
   },
   "extDescription": {
-    "message": "Đổi bộ thẻ theo dự án mà không tải lại. Ghi chú và canvas bên cạnh, AI của bạn cũng sửa được. Riêng tư, miễn phí."
+    "message": "Khôi phục thẻ đã đóng, theo từng không gian. Đổi bộ thẻ không cần tải lại. Không cần tài khoản, không giới hạn không gian. Miễn phí."
   },
   "cmdOpen": {
     "message": "Mở danh sách không gian làm việc"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Tất cả không gian"
   },
-  "switchSpace": {
-    "message": "Đổi không gian"
-  },
   "board": {
     "message": "Bảng"
   },
@@ -249,10 +246,10 @@
     "message": "Hiện ở mép"
   },
   "edgeToggle": {
-    "message": "Hiện bộ chuyển nhỏ khi con trỏ dừng ở mép màn hình"
+    "message": "Hiện một thanh ô vuông màu ở mép màn hình, mỗi không gian một ô"
   },
   "edgeHelp": {
-    "message": "Giữ yên con trỏ ở mép một lúc và các mega tab hiện lên trên trang. Chrome hỏi quyền chạy trên trang web một lần. Bộ chuyển không đọc gì từ trang và không gửi gì đi đâu. Nó không hiện ở trang thẻ mới hay trang chrome://."
+    "message": "Một thanh ô vuông màu yên tĩnh, mỗi không gian một ô, nằm ở mép các trang web. Trỏ vào thanh để xem tên, và bấm một ô để hiện mega tab dùng gần nhất của không gian đó. Ô đầu tiên quay lại mega tab trước. Chrome hỏi quyền chạy trên các trang web một lần. Thanh không đọc gì từ các trang và không gửi gì đi đâu. Thanh không hiện trên trang thẻ mới hay các trang chrome://."
   },
   "side": {
     "message": "Bên"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Gõ trong tệp này (E)"
   },
-  "openCursor": {
-    "message": "Mở trong Cursor"
+  "openFile": {
+    "message": "Mở"
   },
-  "openCursorTitle": {
-    "message": "Mở tệp này trong Cursor"
+  "openFileTitle": {
+    "message": "Mở tệp này bằng ứng dụng mặc định"
+  },
+  "openFailed": {
+    "message": "Không thể mở tệp ($1)."
   },
   "typeHere": {
     "message": "Gõ ở đây."
@@ -435,7 +435,7 @@
     "message": "Đã lưu"
   },
   "mixedEol": {
-    "message": "Kết thúc dòng lẫn lộn: hãy sửa tệp này trong Cursor."
+    "message": "Kết thúc dòng lẫn lộn: hãy sửa tệp này trong trình soạn thảo khác."
   },
   "notSavedWhy": {
     "message": "Chưa lưu ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Không mở được tệp này ở đây ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Không mở được tệp này ở đây ($1). Cursor thì mở được."
-  },
   "cannotOpenCanvas": {
     "message": "Không mở được canvas này ở đây ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Không mở được canvas này ở đây ($1). Cursor thì mở được."
   },
   "waitingStorage": {
     "message": "Đang chờ bộ lưu trữ của bảng."
@@ -642,7 +636,7 @@
     "message": "Thẻ loại $1"
   },
   "sInvalid": {
-    "message": "Tệp này không phải JSON Canvas ($1). Hãy sửa trong Cursor; trong lúc đó ở đây không lưu gì cả."
+    "message": "Tệp này không phải JSON Canvas ($1). Hãy sửa trong trình soạn thảo khác; trong lúc đó ở đây không lưu gì cả."
   },
   "sInvalidNow": {
     "message": "Đã đổi trên đĩa và giờ không phải JSON Canvas ($1). Ở đây không lưu gì cho đến khi nó hợp lệ trở lại."
@@ -702,7 +696,10 @@
     "message": "Không vẽ được canvas này ($1)."
   },
   "cvDrawFail2": {
-    "message": "Không có gì thay đổi trên đĩa. Hãy mở nó trong Cursor hoặc chọn canvas khác."
+    "message": "Không có gì thay đổi trên đĩa. Hãy mở nó trong trình soạn thảo khác hoặc chọn canvas khác."
+  },
+  "cvDiagramFailed": {
+    "message": "Không thể vẽ sơ đồ này ($1)."
   },
   "statusDeleted": {
     "message": "Đã bị xóa trên đĩa"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 mega tab"
+  },
+  "spaceColor": {
+    "message": "Màu của không gian này"
+  },
+  "colorBlue": {
+    "message": "Xanh dương"
+  },
+  "colorGreen": {
+    "message": "Xanh lá"
+  },
+  "colorAmber": {
+    "message": "Hổ phách"
+  },
+  "colorRose": {
+    "message": "Hồng"
+  },
+  "colorViolet": {
+    "message": "Tím"
+  },
+  "colorNone": {
+    "message": "Không màu"
+  },
+  "moodWork": {
+    "message": "Công việc"
+  },
+  "moodLearn": {
+    "message": "Học tập"
+  },
+  "moodRest": {
+    "message": "Nghỉ ngơi"
+  },
+  "moodLabel": {
+    "message": "Nhãn, ví dụ công việc, học tập hoặc nghỉ ngơi"
+  },
+  "pickMega": {
+    "message": "Chọn một mega tab để mở, hoặc tạo mới."
+  },
+  "modeTabs": {
+    "message": "Thẻ"
+  },
+  "viewLabel": {
+    "message": "Chế độ xem bảng điều khiển"
+  },
+  "notesHereTitle": {
+    "message": "Hiện ghi chú của $1 ngay tại đây, trong bảng điều khiển"
+  },
+  "howToggle": {
+    "message": "Hiện dòng “cách hoạt động” dưới mega tab hiện tại"
+  },
+  "panelHeading": {
+    "message": "Bảng điều khiển"
+  },
+  "edgeSize": {
+    "message": "Kích thước thanh"
+  },
+  "edgeSizeS": {
+    "message": "Nhỏ"
+  },
+  "edgeSizeM": {
+    "message": "Vừa"
+  },
+  "edgeSizeL": {
+    "message": "Lớn"
+  },
+  "edgeSizeHidden": {
+    "message": "Ẩn cho đến khi tôi giữ con trỏ ở mép"
+  },
+  "edgeSizeDrawer": {
+    "message": "Toàn bộ bảng, khi tôi để con trỏ ở mép"
+  },
+  "keepOpen": {
+    "message": "Giữ mở"
+  },
+  "edgeBack": {
+    "message": "Quay lại"
+  },
+  "backBtn": {
+    "message": "Quay lại"
+  },
+  "backTitle": {
+    "message": "Quay lại $1"
+  },
+  "closedHead": {
+    "message": "Đã đóng gần đây"
+  },
+  "closedReopen": {
+    "message": "Mở lại $1 trong $2"
+  },
+  "closedMore": {
+    "message": "Hiện tất cả ($1)"
+  },
+  "closedFewer": {
+    "message": "Hiện ít hơn"
+  },
+  "closedFold": {
+    "message": "Đã đóng: $1"
+  },
+  "roomButton": {
+    "message": "Phòng"
+  },
+  "compassOpen": {
+    "message": "Mở phòng của mega tab này ở dạng 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Không đọc được ghi chú: trình trợ giúp Board chưa được thiết lập."
+  },
+  "roomBack": {
+    "message": "Quay lại phòng trước"
+  },
+  "roomWhere": {
+    "message": "Bạn đang ở đâu trong 3D"
+  },
+  "roomsInside": {
+    "message": "Các phòng bên trong"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Phòng này chỉ được lưu trong trình duyệt này; AI không thấy được cho đến khi trình trợ giúp Board được cập nhật.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Bản vẽ trong phòng này gần đầy; các nét cũ nhất sẽ chuyển vào kho lưu trữ của phòng.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "Đã chuyển $COUNT$ nét cũ nhất vào kho lưu trữ của phòng để có chỗ.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Gói"
+  },
+  "planFree": {
+    "message": "Gói miễn phí"
+  },
+  "planPro": {
+    "message": "Gói Pro"
+  },
+  "planOwner": {
+    "message": "Mọi tính năng đều bật trong bản này."
+  },
+  "planTestMode": {
+    "message": "Chế độ thử: không thanh toán thật."
+  },
+  "planUpgrade": {
+    "message": "Nâng cấp lên Pro"
+  },
+  "planManage": {
+    "message": "Quản lý gói"
+  },
+  "planLogin": {
+    "message": "Đã thanh toán? Đăng nhập"
+  },
+  "planPay": {
+    "message": "Thanh toán bằng thẻ thử"
+  },
+  "planPaidDone": {
+    "message": "Đã thanh toán. Bạn có thể đóng thẻ này."
+  },
+  "asksCount": {
+    "message": "Yêu cầu dành cho bạn: $1"
+  },
+  "asksPaste": {
+    "message": "Dán câu trả lời của bạn"
+  },
+  "asksSend": {
+    "message": "Gửi câu trả lời"
+  },
+  "asksLoose": {
+    "message": "Mega tab chưa đặt tên"
+  },
+  "megaUnloadHeading": {
+    "message": "Bộ nhớ"
+  },
+  "megaUnloadLabel": {
+    "message": "Gỡ tải các mega tab tôi không ở trong sau"
+  },
+  "unloadNever": {
+    "message": "không bao giờ"
+  },
+  "unloadMinutes": {
+    "message": "$1 phút"
+  },
+  "unloadHour": {
+    "message": "1 giờ"
+  },
+  "keptHint": {
+    "message": "Các thẻ khác của bạn vẫn được giữ. ‹ Quay lại đưa bạn trở về các thẻ đó."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs đã được cài đặt"
+  },
+  "welcomePin": {
+    "message": "Để dùng cho tiện, bấm biểu tượng mảnh ghép ở góc trên bên phải Chrome, rồi bấm ghim cạnh Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Bấm biểu tượng Mega Tabs để mở bảng của nó."
+  },
+  "welcomeOpenKey": {
+    "message": "Bấm biểu tượng Mega Tabs hoặc nhấn $1 để mở bảng của nó."
+  },
+  "welcomeWhat": {
+    "message": "Mega tab là một bộ thẻ bạn chuyển sang cùng lúc. Tạo một cái trong bảng bằng + Mega tab mới."
+  },
+  "notesNeedFolder": {
+    "message": "Để lưu ghi chú, hãy chọn một thư mục. Trình hỗ trợ đằng sau Thiết lập là tùy chọn, hiện dành cho nhà phát triển."
   }
 }

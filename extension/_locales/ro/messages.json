@@ -3,10 +3,10 @@
     "message": "ro"
   },
   "extName": {
-    "message": "Mega Tabs: spații, notițe și canvas"
+    "message": "Mega Tabs: restaurare file și spații"
   },
   "extDescription": {
-    "message": "Schimbă setul de file după proiect, fără reîncărcare. Alături, notițe și un canvas editabil și de AI. Privat și gratuit."
+    "message": "Restaurează filele închise, pe spațiu. Schimbă setul fără reîncărcare. Fără cont, fără limită de spații. Gratuit."
   },
   "cmdOpen": {
     "message": "Deschide lista spațiilor de lucru"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Toate spațiile"
   },
-  "switchSpace": {
-    "message": "Schimbă spațiul"
-  },
   "board": {
     "message": "Tablă"
   },
@@ -249,10 +246,10 @@
     "message": "Afișare la margine"
   },
   "edgeToggle": {
-    "message": "Arată un mic comutator când cursorul rămâne la marginea ecranului"
+    "message": "Arată o bară de pătrate colorate la marginea ecranului, câte unul pentru fiecare spațiu"
   },
   "edgeHelp": {
-    "message": "Ține cursorul un moment la margine și mega-filele tale apar peste pagină. Chrome cere o singură dată permisiunea de a rula pe pagini web. Comutatorul nu citește nimic din ele și nu trimite nimic nicăieri. Nu apare pe pagina cu file noi și pe paginile chrome://."
+    "message": "O bară liniștită de pătrate colorate, câte unul pentru fiecare spațiu, stă la marginea paginilor web. Îndreaptă cursorul spre ea ca să vezi numele și dă clic pe un pătrat ca să afișezi ultima mega-filă a acelui spațiu. Primul pătrat se întoarce la mega-fila anterioară. Chrome cere o singură dată permisiunea de a rula pe paginile web. Bara nu citește nimic din ele și nu trimite nimic nicăieri. Nu apare pe pagina de filă nouă și nici pe paginile chrome://."
   },
   "side": {
     "message": "Partea"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Scrie în acest fișier (E)"
   },
-  "openCursor": {
-    "message": "Deschide în Cursor"
+  "openFile": {
+    "message": "Deschide"
   },
-  "openCursorTitle": {
-    "message": "Deschide acest fișier în Cursor"
+  "openFileTitle": {
+    "message": "Deschide acest fișier în aplicația implicită"
+  },
+  "openFailed": {
+    "message": "Fișierul nu a putut fi deschis ($1)."
   },
   "typeHere": {
     "message": "Scrie aici."
@@ -435,7 +435,7 @@
     "message": "Salvat"
   },
   "mixedEol": {
-    "message": "Sfârșituri de rând amestecate: editează acest fișier în Cursor."
+    "message": "Sfârșituri de rând amestecate: editează acest fișier într-un alt editor."
   },
   "notSavedWhy": {
     "message": "Nesalvat ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Acest fișier nu se poate deschide aici ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Acest fișier nu se poate deschide aici ($1). Cursor poate."
-  },
   "cannotOpenCanvas": {
     "message": "Acest canvas nu se poate deschide aici ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Acest canvas nu se poate deschide aici ($1). Cursor poate."
   },
   "waitingStorage": {
     "message": "Se așteaptă stocarea tablei."
@@ -642,7 +636,7 @@
     "message": "Card de tipul $1"
   },
   "sInvalid": {
-    "message": "Acest fișier nu este JSON Canvas ($1). Repar-o în Cursor; între timp nu se salvează nimic aici."
+    "message": "Acest fișier nu este JSON Canvas ($1). Repar-o într-un alt editor; între timp nu se salvează nimic aici."
   },
   "sInvalidNow": {
     "message": "Modificat pe disc și acum nu mai este JSON Canvas ($1). Nu se salvează nimic aici până nu e din nou valid."
@@ -702,7 +696,10 @@
     "message": "Acest canvas nu a putut fi desenat ($1)."
   },
   "cvDrawFail2": {
-    "message": "Nimic nu s-a schimbat pe disc. Deschide în Cursor sau alege alt canvas."
+    "message": "Nimic nu s-a schimbat pe disc. Deschide-l într-un alt editor sau alege alt canvas."
+  },
+  "cvDiagramFailed": {
+    "message": "Această diagramă nu a putut fi desenată ($1)."
   },
   "statusDeleted": {
     "message": "Șters pe disc"
@@ -733,5 +730,225 @@
   },
   "megaTabs_few": {
     "message": "$1 mega-file"
+  },
+  "spaceColor": {
+    "message": "Culoarea acestui spațiu"
+  },
+  "colorBlue": {
+    "message": "Albastru"
+  },
+  "colorGreen": {
+    "message": "Verde"
+  },
+  "colorAmber": {
+    "message": "Chihlimbar"
+  },
+  "colorRose": {
+    "message": "Roz"
+  },
+  "colorViolet": {
+    "message": "Violet"
+  },
+  "colorNone": {
+    "message": "Fără culoare"
+  },
+  "moodWork": {
+    "message": "Muncă"
+  },
+  "moodLearn": {
+    "message": "Învățare"
+  },
+  "moodRest": {
+    "message": "Odihnă"
+  },
+  "moodLabel": {
+    "message": "Etichetă, de exemplu muncă, învățare sau odihnă"
+  },
+  "pickMega": {
+    "message": "Alege o mega-filă ca s-o deschizi sau începe una nouă."
+  },
+  "modeTabs": {
+    "message": "File"
+  },
+  "viewLabel": {
+    "message": "Vizualizarea panoului"
+  },
+  "notesHereTitle": {
+    "message": "Arată aici, în panou, notițele din $1"
+  },
+  "howToggle": {
+    "message": "Arată rândul „cum funcționează” sub mega-fila curentă"
+  },
+  "panelHeading": {
+    "message": "Panou"
+  },
+  "edgeSize": {
+    "message": "Mărimea barei"
+  },
+  "edgeSizeS": {
+    "message": "Mică"
+  },
+  "edgeSizeM": {
+    "message": "Medie"
+  },
+  "edgeSizeL": {
+    "message": "Mare"
+  },
+  "edgeSizeHidden": {
+    "message": "Ascunsă până las cursorul la margine"
+  },
+  "edgeSizeDrawer": {
+    "message": "Tot panoul, când las cursorul la margine"
+  },
+  "keepOpen": {
+    "message": "Păstrează deschis"
+  },
+  "edgeBack": {
+    "message": "Înapoi"
+  },
+  "backBtn": {
+    "message": "Înapoi"
+  },
+  "backTitle": {
+    "message": "Înapoi la $1"
+  },
+  "closedHead": {
+    "message": "Închise recent"
+  },
+  "closedReopen": {
+    "message": "Redeschide $1 în $2"
+  },
+  "closedMore": {
+    "message": "Arată tot ($1)"
+  },
+  "closedFewer": {
+    "message": "Arată mai puțin"
+  },
+  "closedFold": {
+    "message": "Închise: $1"
+  },
+  "roomButton": {
+    "message": "Cameră"
+  },
+  "compassOpen": {
+    "message": "Deschide camera acestei mega file în 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Notițele nu au putut fi citite: ajutorul Board nu este configurat."
+  },
+  "roomBack": {
+    "message": "Înapoi la camera anterioară"
+  },
+  "roomWhere": {
+    "message": "Unde ești în 3D"
+  },
+  "roomsInside": {
+    "message": "Camere în interior"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Această cameră e păstrată doar în acest browser; AI-ul nu o vede până nu se actualizează asistentul Board.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Desenul din această cameră e aproape plin; cele mai vechi linii vor trece în arhiva ei.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ dintre cele mai vechi linii au fost mutate în arhiva camerei ca să facă loc.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Plan"
+  },
+  "planFree": {
+    "message": "Plan gratuit"
+  },
+  "planPro": {
+    "message": "Plan Pro"
+  },
+  "planOwner": {
+    "message": "Toate funcțiile sunt active în această copie."
+  },
+  "planTestMode": {
+    "message": "Mod de test: nicio plată reală."
+  },
+  "planUpgrade": {
+    "message": "Treci la Pro"
+  },
+  "planManage": {
+    "message": "Gestionează planul"
+  },
+  "planLogin": {
+    "message": "Ai plătit deja? Conectează-te"
+  },
+  "planPay": {
+    "message": "Plătește cu un card de test"
+  },
+  "planPaidDone": {
+    "message": "Plătit. Poți închide această filă."
+  },
+  "asksCount": {
+    "message": "Cereri pentru tine: $1"
+  },
+  "asksPaste": {
+    "message": "Lipește răspunsul tău"
+  },
+  "asksSend": {
+    "message": "Trimite răspunsul"
+  },
+  "asksLoose": {
+    "message": "Mega-filă fără nume"
+  },
+  "megaUnloadHeading": {
+    "message": "Memorie"
+  },
+  "megaUnloadLabel": {
+    "message": "Descarcă mega-filele în care nu mă aflu după"
+  },
+  "unloadNever": {
+    "message": "niciodată"
+  },
+  "unloadMinutes": {
+    "message": "$1 min"
+  },
+  "unloadHour": {
+    "message": "1 oră"
+  },
+  "keptHint": {
+    "message": "Celelalte file ale tale au fost păstrate. ‹ Înapoi te duce la ele."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs este instalat"
+  },
+  "welcomePin": {
+    "message": "Ca să-l ai la îndemână, apasă pe piesa de puzzle din dreapta sus a Chrome, apoi pe pioneza de lângă Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Apasă pe pictograma Mega Tabs ca să deschizi panoul."
+  },
+  "welcomeOpenKey": {
+    "message": "Apasă pe pictograma Mega Tabs sau folosește $1 ca să deschizi panoul."
+  },
+  "welcomeWhat": {
+    "message": "O mega-filă este un set de file la care treci dintr-o mișcare. Creează una în panou cu + Mega-filă nouă."
+  },
+  "notesNeedFolder": {
+    "message": "Ca să păstrezi notițe, alege un dosar. Ajutorul din Configurează este opțional, deocamdată pentru dezvoltatori."
   }
 }

@@ -12,7 +12,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
-const { Chromium, EXT, waitFor, sleep } = require('./chromium');
+const { Chromium, EXT, waitFor, sleep, stillExpr } = require('./chromium');
 const { install } = require('../install-host');
 
 const bin = process.env.CHROME;
@@ -328,7 +328,9 @@ rate = rooms * 2
     await ui(`${boardBtn('Me')}.click(), true`);
     await sleep(500);
     assert.equal(await boardTabs(), 1);
-    assert.match(await board(`document.querySelector('.doc-bar a').href`), new RegExp('^cursor://file' + calcSheet.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'));
+    // C68: the file opens in the system's own app through the host (not clicked here: that would start a real app); no editor is named
+    assert.equal(await board(`document.querySelector('.doc-bar #open-default').textContent`), 'Open');
+    assert.equal(await board(`document.querySelector('.doc-bar a[href^="cursor:"]')`), null);
   });
 
   await t.test('markdown cannot run code or reach the network', async () => {
@@ -785,13 +787,12 @@ test('Mega tabs from MEGATAB.md files: made, URLs opened as tabs, hand-opened ta
     await waitFor(() => inPage(b, panelUrl, 'document.readyState === "complete" || Promise.reject(new Error("loading"))'));
   };
   const rowText = () => ui(`JSON.stringify([...document.querySelectorAll('section.space')].map((s) => [s.querySelector('.space-head span')?.textContent, [...s.querySelectorAll('.mega .name')].map((n) => n.textContent)]))`).then(JSON.parse);
-  // The panel shows one space at a time (C37): bring the space forward through the switcher first
+  // The panel shows one space at a time (C37): bring the space forward with its side button first
   const showSpace = async (space) => {
     await waitFor(async () => {
       const head = () => ui(`document.querySelector('section.space:not(.open) .space-head span')?.textContent`);
       if ((await head()) === space) return;
-      if (!(await ui("!!document.querySelector('.menu')"))) await ui("document.querySelector('.switcher').click(), true");
-      await ui(`[...document.querySelectorAll('.menu .item')].find((i) => i.querySelector('.label').textContent === ${JSON.stringify(space)})?.click(), true`);
+      await ui(`[...document.querySelectorAll('#rail .swap[data-space]')].find((i) => i.dataset.space === ${JSON.stringify(space)})?.click(), true`);
       assert.equal(await head(), space);
     });
   };
@@ -1025,8 +1026,15 @@ test('Board Canvas room: open a .canvas, drag / add / connect / delete saved to 
   const read = () => JSON.parse(fs.readFileSync(canvasFile, 'utf8'));
   const node = (id, doc = read()) => doc.nodes.find((n) => n.id === id);
   const tmpFiles = () => fs.readdirSync(dir).filter((n) => n.endsWith('.tmp'));
-  const box = async (sel) => JSON.parse(await ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect(); return r ? JSON.stringify({ x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2, cy: r.y + r.height / 2 }) : 'null'; })()`));
-  const zoom = () => ev(`new DOMMatrix(getComputedStyle(document.querySelector('.react-flow__viewport')).transform).a`);
+  const still = (sel) => ev(stillExpr(sel));
+  const box = async (sel) => {
+    await still(sel);
+    return JSON.parse(await ev(`(() => { const r = document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect(); return r ? JSON.stringify({ x: r.x, y: r.y, w: r.width, h: r.height, cx: r.x + r.width / 2, cy: r.y + r.height / 2 }) : 'null'; })()`));
+  };
+  const zoom = async () => {
+    await still('.react-flow__viewport');
+    return ev(`new DOMMatrix(getComputedStyle(document.querySelector('.react-flow__viewport')).transform).a`);
+  };
   const nodeSel = (id) => `.react-flow__node[data-id="${id}"]`;
   const count = (sel) => ev(`document.querySelectorAll(${JSON.stringify(sel)}).length`);
   // A mouse as a person uses it: press, move in steps with the button down, release
@@ -1181,7 +1189,9 @@ test('Board Canvas room: open a .canvas, drag / add / connect / delete saved to 
     await drag({ x: b2.cx, y: b2.cy + 30 }, { x: b2.cx + 60, y: b2.cy + 30 + 40 });
     await waitFor(async () => assert.equal(await ev(`${session}.dirty`), true));
     await waitFor(async () => assert.equal(await ev(`document.querySelector('.cv-status').textContent`), 'Unsaved'));
-    const movedBox = await box(nodeSel('t2'));
+    // In the canvas's own coordinates: the camera may move to the AI's new card (animated fitView), his card must not
+    const flowPos = async () => JSON.parse(await ev(`(() => { const m = new DOMMatrix(getComputedStyle(document.querySelector(${JSON.stringify(nodeSel('t2'))})).transform); return JSON.stringify({ x: m.e, y: m.f }); })()`));
+    const movedPos = await flowPos();
     assert.deepEqual(node('t2'), t2, 'his move is not in the file yet');
     // The AI adds a card and an edge, and edits another card's text, all in one write of the file
     const theirs = read();
@@ -1196,8 +1206,8 @@ test('Board Canvas room: open a .canvas, drag / add / connect / delete saved to 
     await waitFor(async () => assert.match(await ev(`document.querySelector(${JSON.stringify(nodeSel('t1') + ' .md')}).textContent`), /Rewritten by the AI/), { timeout: 2000, interval: 50 });
     await waitFor(async () => assert.equal(await count('.react-flow__edge'), 4));
     // His move is still on screen, still unsaved
-    const after = await box(nodeSel('t2'));
-    assert.ok(Math.abs(after.x - movedBox.x) < 1 && Math.abs(after.y - movedBox.y) < 1, 'his moved card did not jump back');
+    const afterPos = await flowPos();
+    assert.ok(Math.abs(afterPos.x - movedPos.x) < 1 && Math.abs(afterPos.y - movedPos.y) < 1, `his moved card did not jump back: ${JSON.stringify(movedPos)} -> ${JSON.stringify(afterPos)}`);
     assert.equal(await ev(`${session}.dirty`), true);
     assert.deepEqual(node('t2'), t2, 'the file still has the old position');
     await noReload('after an outside edit');
@@ -1220,8 +1230,9 @@ test('Board Canvas room: open a .canvas, drag / add / connect / delete saved to 
     assert.equal(await count('.react-flow'), 0);
     await room('canvas');
     await waitFor(async () => assert.equal(await count('.react-flow__node'), 7));
-    // A file in a folder (the host only serves top-level files) opens in Cursor
-    assert.equal(await ev(`document.querySelector('.cv-file[data-file="Reading/MEGATAB.md"] a.cv-open').getAttribute('href')`), 'cursor://file' + encodeURI(path.join(dir, 'Reading', 'MEGATAB.md')));
+    // A file in a folder (the host only serves top-level notes) opens in the system's own app through the host (C68; not clicked here)
+    assert.equal(await ev(`document.querySelector('.cv-file[data-file="Reading/MEGATAB.md"] button.cv-open').title`), 'Open this file in your default app');
+    assert.equal(await count('.cv-file a[href^="cursor:"]'), 0);
     await noReload('after opening a note from the canvas');
   });
 

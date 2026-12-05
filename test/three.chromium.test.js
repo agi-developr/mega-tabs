@@ -181,7 +181,9 @@ const picture = async (x, file) => JSON.parse(await x.ev(`(() => {
   const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
   let on = 0, h = 0;
   for (let i = 0; i < d.length; i += 4) { if (d[i + 3] > 16) on++; h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7 + d[i + 3]) >>> 0; }
-  return JSON.stringify({ w: c.width, h: c.height, on: on / (d.length / 4), h });
+  // vw, vh: the size the card's view has on screen now; the picture is drawn at that size (the card's zoom depends on the window)
+  const v = c.parentElement.getBoundingClientRect();
+  return JSON.stringify({ w: c.width, ht: c.height, vw: v.width * Math.min(2, devicePixelRatio || 1), vh: v.height * Math.min(2, devicePixelRatio || 1), on: on / (d.length / 4), h });
 })()`));
 const press = (x, k, code) => x.page(async (s) => {
   await x.b.send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code, text: k.length === 1 ? k : undefined }, s);
@@ -388,7 +390,7 @@ test('C52: a file card that points at a .glb or .gltf in the space folder render
     for (const f of ['vase.glb', 'Reading/vase.gltf']) {
       const p = await picture(x, f);
       assert.ok(p.on > 0.04 && p.on < 0.7, `${f}: the model covers part of the card, the rest is clear: ${JSON.stringify(p)}`);
-      assert.ok(p.w >= 250 && p.h >= 180, `${f}: drawn at the card's size: ${p.w}x${p.h}`);
+      assert.ok(Math.abs(p.w - p.vw) <= 2 && Math.abs(p.ht - p.vh) <= 2 && p.w > 128, `${f}: drawn at the card's size: ${p.w}x${p.ht} in a view of ${p.vw}x${p.vh}`);
     }
     assert.equal(await x.ev(`document.querySelector('.cv-model[data-file="vase.glb"] .cv-open').textContent`), 'vase');
     assert.equal(await x.ev(`document.querySelector('.cv-model[data-file="vase.glb"] canvas').getAttribute('aria-label').startsWith('3D model')`), true);

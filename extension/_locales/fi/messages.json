@@ -3,10 +3,10 @@
     "message": "fi"
   },
   "extName": {
-    "message": "Mega Tabs: tilat, muistiinpanot ja kanvas"
+    "message": "Mega Tabs: palauta välilehdet ja tilat"
   },
   "extDescription": {
-    "message": "Vaihda välilehtijoukkoa projektin mukaan ilman latausta. Rinnalla muistiinpanot ja kanvas, jota tekoälysikin muokkaa. Ilmainen."
+    "message": "Palauta suljetut välilehdet tilakohtaisesti. Vaihda joukkoa ilman latausta. Ei tiliä, ei rajaa tilojen määrälle. Ilmainen."
   },
   "cmdOpen": {
     "message": "Avaa työtilojen luettelo"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Kaikki tilat"
   },
-  "switchSpace": {
-    "message": "Vaihda tilaa"
-  },
   "board": {
     "message": "Taulu"
   },
@@ -249,10 +246,10 @@
     "message": "Näytä reunassa"
   },
   "edgeToggle": {
-    "message": "Näytä pieni vaihdin, kun osoitin pysähtyy näytön reunaan"
+    "message": "Näytä värillisten neliöiden palkki näytön reunassa, yksi neliö kutakin tilaa kohti"
   },
   "edgeHelp": {
-    "message": "Pidä osoitinta hetki reunassa, niin megavälilehtesi ilmestyvät sivun päälle. Chrome kysyy kerran lupaa toimia verkkosivuilla. Vaihdin ei lue niistä mitään eikä lähetä mitään minnekään. Se ei näy uuden välilehden sivulla eikä chrome://-sivuilla."
+    "message": "Hiljainen värillisten neliöiden palkki, yksi neliö kutakin tilaa kohti, on verkkosivujen reunassa. Osoita sitä nähdäksesi nimet ja napsauta neliötä, niin näkyviin tulee kyseisen tilan viimeksi käytetty megavälilehti. Ensimmäinen neliö palaa edelliseen megavälilehteen. Chrome kysyy kerran lupaa toimia verkkosivuilla. Palkki ei lue niistä mitään eikä lähetä mitään minnekään. Se ei näy uuden välilehden sivulla eikä chrome://-sivuilla."
   },
   "side": {
     "message": "Puoli"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Kirjoita tähän tiedostoon (E)"
   },
-  "openCursor": {
-    "message": "Avaa Cursorissa"
+  "openFile": {
+    "message": "Avaa"
   },
-  "openCursorTitle": {
-    "message": "Avaa tämä tiedosto Cursorissa"
+  "openFileTitle": {
+    "message": "Avaa tämä tiedosto oletussovelluksessa"
+  },
+  "openFailed": {
+    "message": "Tiedostoa ei voitu avata ($1)."
   },
   "typeHere": {
     "message": "Kirjoita tähän."
@@ -435,7 +435,7 @@
     "message": "Tallennettu"
   },
   "mixedEol": {
-    "message": "Sekalaiset rivinvaihdot: muokkaa tätä tiedostoa Cursorissa."
+    "message": "Sekalaiset rivinvaihdot: muokkaa tätä tiedostoa toisessa editorissa."
   },
   "notSavedWhy": {
     "message": "Ei tallennettu ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Tätä tiedostoa ei voi avata täällä ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Tätä tiedostoa ei voi avata täällä ($1). Cursor voi."
-  },
   "cannotOpenCanvas": {
     "message": "Tätä kanvasta ei voi avata täällä ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Tätä kanvasta ei voi avata täällä ($1). Cursor voi."
   },
   "waitingStorage": {
     "message": "Odotetaan taulun tallennustilaa."
@@ -642,7 +636,7 @@
     "message": "Tyyppiä $1 oleva kortti"
   },
   "sInvalid": {
-    "message": "Tämä tiedosto ei ole JSON Canvas ($1). Korjaa se Cursorissa; sillä välin täällä ei tallenneta mitään."
+    "message": "Tämä tiedosto ei ole JSON Canvas ($1). Korjaa se toisessa editorissa; sillä välin täällä ei tallenneta mitään."
   },
   "sInvalidNow": {
     "message": "Muuttunut levyllä eikä enää ole JSON Canvas ($1). Mitään ei tallenneta täällä, ennen kuin se on taas kelvollinen."
@@ -702,7 +696,10 @@
     "message": "Tätä kanvasta ei voitu piirtää ($1)."
   },
   "cvDrawFail2": {
-    "message": "Levyllä ei ole muuttunut mikään. Avaa Cursorissa tai valitse toinen kanvas."
+    "message": "Levyllä ei ole muuttunut mikään. Avaa se toisessa editorissa tai valitse toinen kanvas."
+  },
+  "cvDiagramFailed": {
+    "message": "Tätä kaaviota ei voitu piirtää ($1)."
   },
   "statusDeleted": {
     "message": "Poistettu levyltä"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 megavälilehteä"
+  },
+  "spaceColor": {
+    "message": "Tilan väri"
+  },
+  "colorBlue": {
+    "message": "Sininen"
+  },
+  "colorGreen": {
+    "message": "Vihreä"
+  },
+  "colorAmber": {
+    "message": "Meripihka"
+  },
+  "colorRose": {
+    "message": "Vaaleanpunainen"
+  },
+  "colorViolet": {
+    "message": "Violetti"
+  },
+  "colorNone": {
+    "message": "Ei väriä"
+  },
+  "moodWork": {
+    "message": "Työ"
+  },
+  "moodLearn": {
+    "message": "Oppiminen"
+  },
+  "moodRest": {
+    "message": "Lepo"
+  },
+  "moodLabel": {
+    "message": "Nimike, esim. työ, oppiminen tai lepo"
+  },
+  "pickMega": {
+    "message": "Valitse avattava megavälilehti tai aloita uusi."
+  },
+  "modeTabs": {
+    "message": "Välilehdet"
+  },
+  "viewLabel": {
+    "message": "Paneelin näkymä"
+  },
+  "notesHereTitle": {
+    "message": "Näytä tilan $1 muistiinpanot tässä paneelissa"
+  },
+  "howToggle": {
+    "message": "Näytä ”miten tämä toimii” -rivi nykyisen megavälilehden alla"
+  },
+  "panelHeading": {
+    "message": "Paneeli"
+  },
+  "edgeSize": {
+    "message": "Palkin koko"
+  },
+  "edgeSizeS": {
+    "message": "Pieni"
+  },
+  "edgeSizeM": {
+    "message": "Keskikokoinen"
+  },
+  "edgeSizeL": {
+    "message": "Suuri"
+  },
+  "edgeSizeHidden": {
+    "message": "Piilossa, kunnes pysäytän osoittimen reunaan"
+  },
+  "edgeSizeDrawer": {
+    "message": "Koko paneeli, kun pidän osoitinta reunalla"
+  },
+  "keepOpen": {
+    "message": "Pidä auki"
+  },
+  "edgeBack": {
+    "message": "Takaisin"
+  },
+  "backBtn": {
+    "message": "Takaisin"
+  },
+  "backTitle": {
+    "message": "Takaisin kohteeseen $1"
+  },
+  "closedHead": {
+    "message": "Äskettäin suljetut"
+  },
+  "closedReopen": {
+    "message": "Avaa $1 uudelleen kohteessa $2"
+  },
+  "closedMore": {
+    "message": "Näytä kaikki ($1)"
+  },
+  "closedFewer": {
+    "message": "Näytä vähemmän"
+  },
+  "closedFold": {
+    "message": "Suljetut: $1"
+  },
+  "roomButton": {
+    "message": "Huone"
+  },
+  "compassOpen": {
+    "message": "Avaa tämän megavälilehden huone 3D:nä"
+  },
+  "bubbleFilesOff": {
+    "message": "Muistiinpanoja ei voitu lukea: Board-apuria ei ole asetettu."
+  },
+  "roomBack": {
+    "message": "Takaisin edelliseen huoneeseen"
+  },
+  "roomWhere": {
+    "message": "Missä olet 3D:ssä"
+  },
+  "roomsInside": {
+    "message": "Huoneet sisällä"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Tämä huone on tallessa vain tässä selaimessa; tekoäly ei näe sitä ennen kuin Board-apuri päivitetään.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Tämän huoneen piirros on melkein täynnä; vanhimmat viivat siirtyvät sen arkistoon.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ vanhinta viivaa siirrettiin huoneen arkistoon, jotta tilaa vapautui.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Tilaus"
+  },
+  "planFree": {
+    "message": "Ilmainen tilaus"
+  },
+  "planPro": {
+    "message": "Pro-tilaus"
+  },
+  "planOwner": {
+    "message": "Kaikki toiminnot ovat käytössä tässä kopiossa."
+  },
+  "planTestMode": {
+    "message": "Testitila: ei oikeaa maksua."
+  },
+  "planUpgrade": {
+    "message": "Päivitä Pro-versioon"
+  },
+  "planManage": {
+    "message": "Hallitse tilausta"
+  },
+  "planLogin": {
+    "message": "Maksoitko jo? Kirjaudu sisään"
+  },
+  "planPay": {
+    "message": "Maksa testikortilla"
+  },
+  "planPaidDone": {
+    "message": "Maksettu. Voit sulkea tämän välilehden."
+  },
+  "asksCount": {
+    "message": "Pyyntöjä sinulle: $1"
+  },
+  "asksPaste": {
+    "message": "Liitä vastauksesi"
+  },
+  "asksSend": {
+    "message": "Lähetä vastaus"
+  },
+  "asksLoose": {
+    "message": "Nimetön megavälilehti"
+  },
+  "megaUnloadHeading": {
+    "message": "Muisti"
+  },
+  "megaUnloadLabel": {
+    "message": "Vapauta megavälilehdet, joissa en ole, tämän ajan jälkeen"
+  },
+  "unloadNever": {
+    "message": "ei koskaan"
+  },
+  "unloadMinutes": {
+    "message": "$1 minuuttia"
+  },
+  "unloadHour": {
+    "message": "1 tunti"
+  },
+  "keptHint": {
+    "message": "Muut välilehtesi ovat tallessa. ‹ Takaisin palauttaa ne."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs on asennettu"
+  },
+  "welcomePin": {
+    "message": "Pidä se käden ulottuvilla napsauttamalla Chromen oikeassa yläkulmassa olevaa palapelin palaa ja sitten Mega Tabs -kohdan vieressä olevaa nastaa."
+  },
+  "welcomeOpen": {
+    "message": "Avaa Mega Tabs -paneeli napsauttamalla Mega Tabs -kuvaketta."
+  },
+  "welcomeOpenKey": {
+    "message": "Avaa Mega Tabs -paneeli napsauttamalla Mega Tabs -kuvaketta tai painamalla $1."
+  },
+  "welcomeWhat": {
+    "message": "Megavälilehti on välilehtijoukko, johon vaihdat kerralla. Luo sellainen paneelissa painikkeella + Uusi megavälilehti."
+  },
+  "notesNeedFolder": {
+    "message": "Jos haluat tallentaa muistiinpanoja, valitse kansio. Asetukset-kohdan takana oleva apuohjelma on valinnainen, toistaiseksi kehittäjille."
   }
 }

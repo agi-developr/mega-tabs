@@ -176,3 +176,22 @@
 .cv-model-view { position: relative; flex: 1; min-height: 0; }
 .cv-model-note { position: absolute; left: 14px; right: 14px; bottom: 12px; color: var(--dim); font-size: 12px; line-height: 1.4; text-align: center; pointer-events: none; }
 .cv-model-view canvas:focus-visible { outline: 2px solid var(--accent); }
+
+/* Cards an outside writer (an AI) adds arrive one by one: a short fade and a small rise, the edge after its cards (C67) */
+@keyframes cv-in { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes cv-fade { from { opacity: 0; } to { opacity: 1; } }
+.react-flow__node.cv-enter .cv-card, .react-flow__node.cv-enter .cv-group { animation: cv-in .5s cubic-bezier(.2, .7, .2, 1) both; }
+.react-flow__edge.cv-enter { animation: cv-fade .6s ease both; }
+@media (prefers-reduced-motion: reduce) {
+  .react-flow__node.cv-enter .cv-card, .react-flow__node.cv-enter .cv-group, .react-flow__edge.cv-enter { animation: none; }
+}
+
+/* Formulas (KaTeX, vendor/katex.js with vendor/katex/katex.css) and diagrams (mermaid, vendor/mermaid.js) inside a card */
+.cv-md .katex { font-size: 1.04em; }
+.cv-md .katex-display { margin: .55em 0; overflow-x: auto; overflow-y: hidden; }
+.cv-md .cv-tex { color: var(--dim); }
+.cv-md div.cv-tex { margin: .4em 0; }
+.cv-diagram { margin: .3em 0 .6em; text-align: center; line-height: 1.2; }
+.cv-diagram svg { max-width: 100%; height: auto; }
+.cv-diagram p, .cv-diagram span { margin: 0; }
+.cv-diagram-note { margin: -.4em 0 .6em; color: var(--dim); font-size: 12px; }

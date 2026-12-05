@@ -3,10 +3,10 @@
     "message": "da"
   },
   "extName": {
-    "message": "Mega Tabs: rum, noter og lærred"
+    "message": "Mega Tabs: gendan faner og rum"
   },
   "extDescription": {
-    "message": "Skift faneopsætning pr. projekt uden at genindlæse. Ved siden af noter og et lærred, som din AI også kan redigere. Privat og gratis."
+    "message": "Gendan lukkede faner, pr. rum. Skift faneopsætning uden at genindlæse. Ingen konto, ingen grænse for rum. Gratis."
   },
   "cmdOpen": {
     "message": "Åbn listen over arbejdsområder"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Alle rum"
   },
-  "switchSpace": {
-    "message": "Skift rum"
-  },
   "board": {
     "message": "Tavle"
   },
@@ -249,10 +246,10 @@
     "message": "Vis ved kanten"
   },
   "edgeToggle": {
-    "message": "Vis en lille skifter, når markøren bliver ved skærmkanten"
+    "message": "Vis en bjælke af farvede firkanter ved skærmkanten, én pr. space"
   },
   "edgeHelp": {
-    "message": "Hold markøren et øjeblik ved kanten, så dukker dine megafaner op over siden. Chrome spørger én gang om tilladelse til at køre på websider. Skifteren læser intet fra dem og sender intet nogen steder hen. Den vises ikke på siden for ny fane og chrome://-sider."
+    "message": "En rolig bjælke af farvede firkanter, én pr. space, sidder ved kanten af websider. Peg på den for at se navnene, og klik på en firkant for at vise det spaces sidst brugte megafane. Den første firkant går tilbage til den forrige megafane. Chrome spørger én gang om tilladelse til at køre på websider. Bjælken læser intet fra dem og sender intet nogen steder hen. Den vises ikke på siden med ny fane eller på chrome://-sider."
   },
   "side": {
     "message": "Side"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Skriv i denne fil (E)"
   },
-  "openCursor": {
-    "message": "Åbn i Cursor"
+  "openFile": {
+    "message": "Åbn"
   },
-  "openCursorTitle": {
-    "message": "Åbn denne fil i Cursor"
+  "openFileTitle": {
+    "message": "Åbn denne fil i standardappen"
+  },
+  "openFailed": {
+    "message": "Filen kunne ikke åbnes ($1)."
   },
   "typeHere": {
     "message": "Skriv her."
@@ -435,7 +435,7 @@
     "message": "Gemt"
   },
   "mixedEol": {
-    "message": "Blandede linjeskift: rediger denne fil i Cursor."
+    "message": "Blandede linjeskift: rediger denne fil i en anden editor."
   },
   "notSavedWhy": {
     "message": "Ikke gemt ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Denne fil kan ikke åbnes her ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Denne fil kan ikke åbnes her ($1). Det kan Cursor."
-  },
   "cannotOpenCanvas": {
     "message": "Dette lærred kan ikke åbnes her ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Dette lærred kan ikke åbnes her ($1). Det kan Cursor."
   },
   "waitingStorage": {
     "message": "Venter på tavlens lager."
@@ -642,7 +636,7 @@
     "message": "Kort af typen $1"
   },
   "sInvalid": {
-    "message": "Denne fil er ikke JSON Canvas ($1). Ret den i Cursor; imens gemmes intet her."
+    "message": "Denne fil er ikke JSON Canvas ($1). Ret den i en anden editor; imens gemmes intet her."
   },
   "sInvalidNow": {
     "message": "Ændret på disken og nu ikke JSON Canvas ($1). Intet gemmes her, før den er gyldig igen."
@@ -702,7 +696,10 @@
     "message": "Dette lærred kunne ikke tegnes ($1)."
   },
   "cvDrawFail2": {
-    "message": "Intet er ændret på disken. Åbn i Cursor, eller vælg et andet lærred."
+    "message": "Intet er ændret på disken. Åbn den i en anden editor, eller vælg et andet lærred."
+  },
+  "cvDiagramFailed": {
+    "message": "Dette diagram kunne ikke tegnes ($1)."
   },
   "statusDeleted": {
     "message": "Slettet på disken"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 megafaner"
+  },
+  "spaceColor": {
+    "message": "Farve på dette rum"
+  },
+  "colorBlue": {
+    "message": "Blå"
+  },
+  "colorGreen": {
+    "message": "Grøn"
+  },
+  "colorAmber": {
+    "message": "Rav"
+  },
+  "colorRose": {
+    "message": "Rosa"
+  },
+  "colorViolet": {
+    "message": "Violet"
+  },
+  "colorNone": {
+    "message": "Ingen farve"
+  },
+  "moodWork": {
+    "message": "Arbejde"
+  },
+  "moodLearn": {
+    "message": "Læring"
+  },
+  "moodRest": {
+    "message": "Hvile"
+  },
+  "moodLabel": {
+    "message": "Etiket, fx arbejde, læring eller hvile"
+  },
+  "pickMega": {
+    "message": "Vælg en megafane for at åbne den, eller start en ny."
+  },
+  "modeTabs": {
+    "message": "Faner"
+  },
+  "viewLabel": {
+    "message": "Panelvisning"
+  },
+  "notesHereTitle": {
+    "message": "Vis noterne for $1 her i panelet"
+  },
+  "howToggle": {
+    "message": "Vis linjen »sådan virker det« under den aktuelle megafane"
+  },
+  "panelHeading": {
+    "message": "Panel"
+  },
+  "edgeSize": {
+    "message": "Bjælkens størrelse"
+  },
+  "edgeSizeS": {
+    "message": "Lille"
+  },
+  "edgeSizeM": {
+    "message": "Mellem"
+  },
+  "edgeSizeL": {
+    "message": "Stor"
+  },
+  "edgeSizeHidden": {
+    "message": "Skjult, til jeg lader markøren hvile ved kanten"
+  },
+  "edgeSizeDrawer": {
+    "message": "Hele panelet, når jeg lader markøren hvile ved kanten"
+  },
+  "keepOpen": {
+    "message": "Hold åben"
+  },
+  "edgeBack": {
+    "message": "Tilbage"
+  },
+  "backBtn": {
+    "message": "Tilbage"
+  },
+  "backTitle": {
+    "message": "Tilbage til $1"
+  },
+  "closedHead": {
+    "message": "Lukket for nylig"
+  },
+  "closedReopen": {
+    "message": "Åbn $1 igen i $2"
+  },
+  "closedMore": {
+    "message": "Vis alle ($1)"
+  },
+  "closedFewer": {
+    "message": "Vis færre"
+  },
+  "closedFold": {
+    "message": "Lukkede: $1"
+  },
+  "roomButton": {
+    "message": "Rum"
+  },
+  "compassOpen": {
+    "message": "Åbn denne megafanes rum i 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Dine noter kunne ikke læses: Board-hjælperen er ikke sat op."
+  },
+  "roomBack": {
+    "message": "Tilbage til det forrige rum"
+  },
+  "roomWhere": {
+    "message": "Hvor du er i 3D"
+  },
+  "roomsInside": {
+    "message": "Rum indeni"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Dette rum gemmes kun i denne browser; AI'en kan ikke se det, før Board-hjælperen er opdateret.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Tegningen i dette rum er næsten fuld; de ældste streger flyttes til rummets arkiv.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ af de ældste streger er flyttet til rummets arkiv for at give plads.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Abonnement"
+  },
+  "planFree": {
+    "message": "Gratis abonnement"
+  },
+  "planPro": {
+    "message": "Pro-abonnement"
+  },
+  "planOwner": {
+    "message": "Alle funktioner er slået til i denne kopi."
+  },
+  "planTestMode": {
+    "message": "Testtilstand: ingen rigtig betaling."
+  },
+  "planUpgrade": {
+    "message": "Opgrader til Pro"
+  },
+  "planManage": {
+    "message": "Administrer abonnement"
+  },
+  "planLogin": {
+    "message": "Har du allerede betalt? Log ind"
+  },
+  "planPay": {
+    "message": "Betal med et testkort"
+  },
+  "planPaidDone": {
+    "message": "Betalt. Du kan lukke denne fane."
+  },
+  "asksCount": {
+    "message": "Forespørgsler til dig: $1"
+  },
+  "asksPaste": {
+    "message": "Indsæt dit svar"
+  },
+  "asksSend": {
+    "message": "Send svar"
+  },
+  "asksLoose": {
+    "message": "Megafane uden navn"
+  },
+  "megaUnloadHeading": {
+    "message": "Hukommelse"
+  },
+  "megaUnloadLabel": {
+    "message": "Aflæs megafaner, jeg ikke er i, efter"
+  },
+  "unloadNever": {
+    "message": "aldrig"
+  },
+  "unloadMinutes": {
+    "message": "$1 minutter"
+  },
+  "unloadHour": {
+    "message": "1 time"
+  },
+  "keptHint": {
+    "message": "Dine andre faner er gemt. ‹ Tilbage fører dig til dem."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs er installeret"
+  },
+  "welcomePin": {
+    "message": "Hold den inden for rækkevidde: Klik på puslespilsbrikken øverst til højre i Chrome og derefter på nålen ud for Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Klik på Mega Tabs-ikonet for at åbne panelet."
+  },
+  "welcomeOpenKey": {
+    "message": "Klik på Mega Tabs-ikonet, eller tryk på $1, for at åbne panelet."
+  },
+  "welcomeWhat": {
+    "message": "En megafane er et sæt faner, du skifter til på én gang. Lav en i panelet med + Ny megafane."
+  },
+  "notesNeedFolder": {
+    "message": "Vælg en mappe for at gemme noter. Hjælperen bag Opsætning er valgfri, indtil videre for udviklere."
   }
 }

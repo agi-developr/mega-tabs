@@ -3,10 +3,10 @@
     "message": "sl"
   },
   "extName": {
-    "message": "Mega Tabs: prostori, zapiski in platno"
+    "message": "Mega Tabs: obnovitev zavihkov in prostori"
   },
   "extDescription": {
-    "message": "Menjajte nabor zavihkov po projektih brez ponovnega nalaganja. Ob tem zapiski in platno, ki ga ureja tudi AI. Zasebno, brezplačno."
+    "message": "Obnovite zaprte zavihke, po prostorih. Menjajte nabor brez ponovnega nalaganja. Brez računa in brez omejitve prostorov. Brezplačno."
   },
   "cmdOpen": {
     "message": "Odpri seznam delovnih prostorov"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Vsi prostori"
   },
-  "switchSpace": {
-    "message": "Zamenjaj prostor"
-  },
   "board": {
     "message": "Tabla"
   },
@@ -249,10 +246,10 @@
     "message": "Prikaz na robu"
   },
   "edgeToggle": {
-    "message": "Pokaži majhen preklopnik, ko kazalec obstane ob robu zaslona"
+    "message": "Pokaži ob robu zaslona vrstico barvnih kvadratkov, po enega za vsak prostor"
   },
   "edgeHelp": {
-    "message": "Kazalec za trenutek zadržite ob robu in vaši megazavihki se pojavijo nad stranjo. Chrome enkrat vpraša za dovoljenje za delovanje na spletnih straneh. Preklopnik iz njih ničesar ne bere in nikamor ničesar ne pošilja. Ne prikaže se na strani novega zavihka in na straneh chrome://."
+    "message": "Mirna vrstica barvnih kvadratkov, po enega za vsak prostor, stoji ob robu spletnih strani. Pokažite nanjo, da vidite imena, in kliknite kvadratek, da se prikaže zadnji megazavihek tega prostora. Prvi kvadratek vodi nazaj na prejšnji megazavihek. Chrome enkrat vpraša za dovoljenje za delovanje na spletnih straneh. Vrstica z njih ne bere ničesar in nikamor ničesar ne pošilja. Ne pojavi se na strani novega zavihka ali na straneh chrome://."
   },
   "side": {
     "message": "Stran"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Piši v to datoteko (E)"
   },
-  "openCursor": {
-    "message": "Odpri v Cursorju"
+  "openFile": {
+    "message": "Odpri"
   },
-  "openCursorTitle": {
-    "message": "Odpri to datoteko v Cursorju"
+  "openFileTitle": {
+    "message": "Odpri to datoteko v privzeti aplikaciji"
+  },
+  "openFailed": {
+    "message": "Datoteke ni bilo mogoče odpreti ($1)."
   },
   "typeHere": {
     "message": "Pišite tukaj."
@@ -435,7 +435,7 @@
     "message": "Shranjeno"
   },
   "mixedEol": {
-    "message": "Pomešani konci vrstic: uredite to datoteko v Cursorju."
+    "message": "Pomešani konci vrstic: uredite to datoteko v drugem urejevalniku."
   },
   "notSavedWhy": {
     "message": "Ni shranjeno ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Te datoteke tu ni mogoče odpreti ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Te datoteke tu ni mogoče odpreti ($1). Cursor zmore."
-  },
   "cannotOpenCanvas": {
     "message": "Tega platna tu ni mogoče odpreti ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Tega platna tu ni mogoče odpreti ($1). Cursor zmore."
   },
   "waitingStorage": {
     "message": "Čakam na shrambo table."
@@ -642,7 +636,7 @@
     "message": "Kartica vrste $1"
   },
   "sInvalid": {
-    "message": "Ta datoteka ni JSON Canvas ($1). Popravite jo v Cursorju; do takrat se tu nič ne shranjuje."
+    "message": "Ta datoteka ni JSON Canvas ($1). Popravite jo v drugem urejevalniku; do takrat se tu nič ne shranjuje."
   },
   "sInvalidNow": {
     "message": "Spremenjeno na disku in zdaj ni JSON Canvas ($1). Tu se nič ne bo shranjevalo, dokler spet ne bo veljavno."
@@ -702,7 +696,10 @@
     "message": "Tega platna ni bilo mogoče narisati ($1)."
   },
   "cvDrawFail2": {
-    "message": "Na disku se ni nič spremenilo. Odprite v Cursorju ali izberite drugo platno."
+    "message": "Na disku se ni nič spremenilo. Odprite jo v drugem urejevalniku ali izberite drugo platno."
+  },
+  "cvDiagramFailed": {
+    "message": "Tega diagrama ni bilo mogoče narisati ($1)."
   },
   "statusDeleted": {
     "message": "Izbrisano na disku"
@@ -742,5 +739,225 @@
   },
   "megaTabs_few": {
     "message": "$1 megazavihki"
+  },
+  "spaceColor": {
+    "message": "Barva tega prostora"
+  },
+  "colorBlue": {
+    "message": "Modra"
+  },
+  "colorGreen": {
+    "message": "Zelena"
+  },
+  "colorAmber": {
+    "message": "Jantarna"
+  },
+  "colorRose": {
+    "message": "Roza"
+  },
+  "colorViolet": {
+    "message": "Vijolična"
+  },
+  "colorNone": {
+    "message": "Brez barve"
+  },
+  "moodWork": {
+    "message": "Delo"
+  },
+  "moodLearn": {
+    "message": "Učenje"
+  },
+  "moodRest": {
+    "message": "Počitek"
+  },
+  "moodLabel": {
+    "message": "Oznaka, na primer delo, učenje ali počitek"
+  },
+  "pickMega": {
+    "message": "Izberite megazavihek, ki ga želite odpreti, ali začnite novega."
+  },
+  "modeTabs": {
+    "message": "Zavihki"
+  },
+  "viewLabel": {
+    "message": "Pogled panela"
+  },
+  "notesHereTitle": {
+    "message": "Pokaži zapiske prostora $1 tukaj v panelu"
+  },
+  "howToggle": {
+    "message": "Pokaži vrstico »kako deluje« pod trenutnim megazavihkom"
+  },
+  "panelHeading": {
+    "message": "Panel"
+  },
+  "edgeSize": {
+    "message": "Velikost vrstice"
+  },
+  "edgeSizeS": {
+    "message": "Majhna"
+  },
+  "edgeSizeM": {
+    "message": "Srednja"
+  },
+  "edgeSizeL": {
+    "message": "Velika"
+  },
+  "edgeSizeHidden": {
+    "message": "Skrita, dokler kazalca ne zadržim ob robu"
+  },
+  "edgeSizeDrawer": {
+    "message": "Celotna plošča, ko kazalec pustim ob robu"
+  },
+  "keepOpen": {
+    "message": "Pusti odprto"
+  },
+  "edgeBack": {
+    "message": "Nazaj"
+  },
+  "backBtn": {
+    "message": "Nazaj"
+  },
+  "backTitle": {
+    "message": "Nazaj na $1"
+  },
+  "closedHead": {
+    "message": "Nedavno zaprto"
+  },
+  "closedReopen": {
+    "message": "Znova odpri $1 v $2"
+  },
+  "closedMore": {
+    "message": "Pokaži vse ($1)"
+  },
+  "closedFewer": {
+    "message": "Pokaži manj"
+  },
+  "closedFold": {
+    "message": "Zaprto: $1"
+  },
+  "roomButton": {
+    "message": "Soba"
+  },
+  "compassOpen": {
+    "message": "Odpri sobo tega mega zavihka v 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Zapiskov ni bilo mogoče prebrati: pomočnik Board ni nastavljen."
+  },
+  "roomBack": {
+    "message": "Nazaj v prejšnjo sobo"
+  },
+  "roomWhere": {
+    "message": "Kje ste v 3D"
+  },
+  "roomsInside": {
+    "message": "Sobe znotraj"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Ta soba je shranjena samo v tem brskalniku; UI je ne vidi, dokler pomočnik Board ni posodobljen.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Risba v tej sobi je skoraj polna; najstarejše črte se bodo preselile v njen arhiv.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ najstarejših črt je bilo prestavljenih v arhiv sobe, da je prostor.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Paket"
+  },
+  "planFree": {
+    "message": "Brezplačni paket"
+  },
+  "planPro": {
+    "message": "Paket Pro"
+  },
+  "planOwner": {
+    "message": "V tej kopiji so vklopljene vse funkcije."
+  },
+  "planTestMode": {
+    "message": "Preizkusni način: brez pravega plačila."
+  },
+  "planUpgrade": {
+    "message": "Nadgradi na Pro"
+  },
+  "planManage": {
+    "message": "Upravljaj paket"
+  },
+  "planLogin": {
+    "message": "Ste že plačali? Prijavite se"
+  },
+  "planPay": {
+    "message": "Plačaj s preizkusno kartico"
+  },
+  "planPaidDone": {
+    "message": "Plačano. Ta zavihek lahko zaprete."
+  },
+  "asksCount": {
+    "message": "Prošnje za vas: $1"
+  },
+  "asksPaste": {
+    "message": "Prilepite svoj odgovor"
+  },
+  "asksSend": {
+    "message": "Pošlji odgovor"
+  },
+  "asksLoose": {
+    "message": "Megazavihek brez imena"
+  },
+  "megaUnloadHeading": {
+    "message": "Pomnilnik"
+  },
+  "megaUnloadLabel": {
+    "message": "Sprosti megazavihke, v katerih nisem, po"
+  },
+  "unloadNever": {
+    "message": "nikoli"
+  },
+  "unloadMinutes": {
+    "message": "$1 min"
+  },
+  "unloadHour": {
+    "message": "1 ura"
+  },
+  "keptHint": {
+    "message": "Vaši drugi zavihki so ohranjeni. ‹ Nazaj vas vrne k njim."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs je nameščen"
+  },
+  "welcomePin": {
+    "message": "Da bo pri roki, kliknite ikono sestavljanke zgoraj desno v Chromu, nato buciko poleg Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Kliknite ikono Mega Tabs, da odprete njegovo podokno."
+  },
+  "welcomeOpenKey": {
+    "message": "Kliknite ikono Mega Tabs ali pritisnite $1, da odprete njegovo podokno."
+  },
+  "welcomeWhat": {
+    "message": "Megazavihek je nabor zavihkov, na katerega preklopite naenkrat. Ustvarite ga v podoknu z + Nov megazavihek."
+  },
+  "notesNeedFolder": {
+    "message": "Za shranjevanje zapiskov izberite mapo. Pomočnik za Nastavi je neobvezen, zaenkrat za razvijalce."
   }
 }

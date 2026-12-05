@@ -61,13 +61,26 @@ async function openAll(bin, { lang } = {}) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'megatabs-chromium-'));
   const b = new Chromium(bin, profile);
   install({ id: b.extId, manifestDir: path.join(profile, 'NativeMessagingHosts'), wrapperDir: path.join(profile, 'board-host'), spaces });
-  await b.launch({ restore: 'newtab', lang });
-  const win = await waitFor(async () => {
-    const { windowWs } = await b.sw("return chrome.storage.session.get('windowWs');");
-    const id = Object.keys(windowWs || {})[0];
-    assert.ok(id, 'no main window assigned yet');
-    return Number(id);
-  });
+  // A failed start must not leave the server open (an open server keeps the test file waiting)
+  const abandon = async (e) => {
+    await b.kill();
+    srv.close();
+    fs.rmSync(profile, { recursive: true, force: true });
+    fs.rmSync(spaces, { recursive: true, force: true });
+    throw e;
+  };
+  let win;
+  try {
+    await b.launch({ restore: 'newtab', lang });
+    win = await waitFor(async () => {
+      const { windowWs } = await b.sw("return chrome.storage.session.get('windowWs');");
+      const id = Object.keys(windowWs || {})[0];
+      assert.ok(id, 'no main window assigned yet');
+      return Number(id);
+    });
+  } catch (e) {
+    await abandon(e);
+  }
   const root = `chrome-extension://${b.extId}/`;
   const urls = {
     panel: `${root}sidepanel.html?window=${win}`,

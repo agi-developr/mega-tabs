@@ -3,10 +3,10 @@
     "message": "bg"
   },
   "extName": {
-    "message": "Mega Tabs: пространства, бележки и платно"
+    "message": "Mega Tabs: възстановяване на раздели и пространства"
   },
   "extDescription": {
-    "message": "Сменяйте набор от раздели за всеки проект без презареждане. До тях бележки и платно, което редактира и вашият AI. Лично и безплатно."
+    "message": "Възстановявайте затворени раздели във всяко пространство. Смяна без презареждане. Без акаунт и лимит на пространства. Безплатно."
   },
   "cmdOpen": {
     "message": "Отваряне на списъка с работни пространства"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Всички пространства"
   },
-  "switchSpace": {
-    "message": "Смяна на пространството"
-  },
   "board": {
     "message": "Табло"
   },
@@ -249,10 +246,10 @@
     "message": "Показване при ръба"
   },
   "edgeToggle": {
-    "message": "Показване на малък превключвател, когато показалецът остане до ръба на екрана"
+    "message": "Показване на лента от цветни квадрати до ръба на екрана, по един за всяко пространство"
   },
   "edgeHelp": {
-    "message": "Задръжте показалеца за миг до ръба и мегаразделите ви се показват над страницата. Chrome пита веднъж за разрешение да работи по уеб страници. Превключвателят не чете нищо от тях и не изпраща нищо никъде. Не се показва на страницата на новия раздел и на страниците chrome://."
+    "message": "Тиха лента от цветни квадрати, по един за всяко пространство, стои на ръба на уеб страниците. Посочете я, за да видите имената, и щракнете квадрат, за да покажете последния мегараздел на това пространство. Първият квадрат връща към предишния мегараздел. Chrome пита веднъж за разрешение да работи на уеб страници. Лентата не чете нищо от тях и не изпраща нищо никъде. Не се показва на страницата за нов раздел и на chrome:// страници."
   },
   "side": {
     "message": "Страна"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Писане в този файл (E)"
   },
-  "openCursor": {
-    "message": "Отваряне в Cursor"
+  "openFile": {
+    "message": "Отвори"
   },
-  "openCursorTitle": {
-    "message": "Отваряне на този файл в Cursor"
+  "openFileTitle": {
+    "message": "Отворете този файл в приложението по подразбиране"
+  },
+  "openFailed": {
+    "message": "Файлът не можа да се отвори ($1)."
   },
   "typeHere": {
     "message": "Пишете тук."
@@ -435,7 +435,7 @@
     "message": "Запазено"
   },
   "mixedEol": {
-    "message": "Смесени краища на редове: редактирайте този файл в Cursor."
+    "message": "Смесени краища на редове: редактирайте този файл в друг редактор."
   },
   "notSavedWhy": {
     "message": "Незапазено ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Този файл не може да се отвори тук ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Този файл не може да се отвори тук ($1). Cursor може."
-  },
   "cannotOpenCanvas": {
     "message": "Това платно не може да се отвори тук ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Това платно не може да се отвори тук ($1). Cursor може."
   },
   "waitingStorage": {
     "message": "Изчакване на хранилището на таблото."
@@ -642,7 +636,7 @@
     "message": "Карта от тип $1"
   },
   "sInvalid": {
-    "message": "Този файл не е JSON Canvas ($1). Поправете го в Cursor; дотогава тук нищо не се запазва."
+    "message": "Този файл не е JSON Canvas ($1). Поправете го в друг редактор; дотогава тук нищо не се запазва."
   },
   "sInvalidNow": {
     "message": "Променено на диска и вече не е JSON Canvas ($1). Нищо няма да се запазва тук, докато не стане отново валиден."
@@ -702,7 +696,10 @@
     "message": "Това платно не можа да се начертае ($1)."
   },
   "cvDrawFail2": {
-    "message": "Нищо не се е променило на диска. Отворете в Cursor или изберете друго платно."
+    "message": "Нищо не се е променило на диска. Отворете го в друг редактор или изберете друго платно."
+  },
+  "cvDiagramFailed": {
+    "message": "Тази диаграма не можа да се нарисува ($1)."
   },
   "statusDeleted": {
     "message": "Изтрито на диска"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 мегараздела"
+  },
+  "spaceColor": {
+    "message": "Цвят на това пространство"
+  },
+  "colorBlue": {
+    "message": "Синьо"
+  },
+  "colorGreen": {
+    "message": "Зелено"
+  },
+  "colorAmber": {
+    "message": "Кехлибарено"
+  },
+  "colorRose": {
+    "message": "Розово"
+  },
+  "colorViolet": {
+    "message": "Лилаво"
+  },
+  "colorNone": {
+    "message": "Без цвят"
+  },
+  "moodWork": {
+    "message": "Работа"
+  },
+  "moodLearn": {
+    "message": "Учене"
+  },
+  "moodRest": {
+    "message": "Почивка"
+  },
+  "moodLabel": {
+    "message": "Етикет, например работа, учене или почивка"
+  },
+  "pickMega": {
+    "message": "Изберете мегараздел, за да го отворите, или започнете нов."
+  },
+  "modeTabs": {
+    "message": "Раздели"
+  },
+  "viewLabel": {
+    "message": "Изглед на панела"
+  },
+  "notesHereTitle": {
+    "message": "Показване на бележките на $1 тук, в панела"
+  },
+  "howToggle": {
+    "message": "Показване на реда „как работи“ под текущия мегараздел"
+  },
+  "panelHeading": {
+    "message": "Панел"
+  },
+  "edgeSize": {
+    "message": "Размер на лентата"
+  },
+  "edgeSizeS": {
+    "message": "Малка"
+  },
+  "edgeSizeM": {
+    "message": "Средна"
+  },
+  "edgeSizeL": {
+    "message": "Голяма"
+  },
+  "edgeSizeHidden": {
+    "message": "Скрита, докато задържам показалеца до ръба"
+  },
+  "edgeSizeDrawer": {
+    "message": "Целият панел, когато задържа показалеца на ръба"
+  },
+  "keepOpen": {
+    "message": "Остави отворен"
+  },
+  "edgeBack": {
+    "message": "Назад"
+  },
+  "backBtn": {
+    "message": "Назад"
+  },
+  "backTitle": {
+    "message": "Назад към $1"
+  },
+  "closedHead": {
+    "message": "Наскоро затворени"
+  },
+  "closedReopen": {
+    "message": "Отваряне на $1 отново в $2"
+  },
+  "closedMore": {
+    "message": "Покажи всички ($1)"
+  },
+  "closedFewer": {
+    "message": "Покажи по-малко"
+  },
+  "closedFold": {
+    "message": "Затворени: $1"
+  },
+  "roomButton": {
+    "message": "Стая"
+  },
+  "compassOpen": {
+    "message": "Отвори стаята на този мега раздел в 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Бележките не можаха да бъдат прочетени: помощникът на Board не е настроен."
+  },
+  "roomBack": {
+    "message": "Назад към предишната стая"
+  },
+  "roomWhere": {
+    "message": "Къде сте в 3D"
+  },
+  "roomsInside": {
+    "message": "Стаи вътре"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Тази стая се пази само в този браузър; ИИ не я вижда, докато помощникът на Board не бъде обновен.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Рисунката в тази стая е почти пълна; най-старите линии ще отидат в архива ѝ.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ от най-старите линии са преместени в архива на стаята, за да има място.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "План"
+  },
+  "planFree": {
+    "message": "Безплатен план"
+  },
+  "planPro": {
+    "message": "План Pro"
+  },
+  "planOwner": {
+    "message": "Всички функции са включени в това копие."
+  },
+  "planTestMode": {
+    "message": "Тестов режим: без истинско плащане."
+  },
+  "planUpgrade": {
+    "message": "Надграждане до Pro"
+  },
+  "planManage": {
+    "message": "Управление на плана"
+  },
+  "planLogin": {
+    "message": "Вече сте платили? Влезте"
+  },
+  "planPay": {
+    "message": "Плащане с тестова карта"
+  },
+  "planPaidDone": {
+    "message": "Платено. Можете да затворите този раздел."
+  },
+  "asksCount": {
+    "message": "Запитвания към вас: $1"
+  },
+  "asksPaste": {
+    "message": "Поставете отговора си"
+  },
+  "asksSend": {
+    "message": "Изпрати отговора"
+  },
+  "asksLoose": {
+    "message": "Безименен мегараздел"
+  },
+  "megaUnloadHeading": {
+    "message": "Памет"
+  },
+  "megaUnloadLabel": {
+    "message": "Разтоварване на мегараздели, в които не съм, след"
+  },
+  "unloadNever": {
+    "message": "никога"
+  },
+  "unloadMinutes": {
+    "message": "$1 мин"
+  },
+  "unloadHour": {
+    "message": "1 час"
+  },
+  "keptHint": {
+    "message": "Другите ви раздели са запазени. ‹ Назад ви връща към тях."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs е инсталиран"
+  },
+  "welcomePin": {
+    "message": "За да е под ръка, щракнете върху иконата с пъзел горе вдясно в Chrome, след това върху кабърчето до Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Щракнете върху иконата на Mega Tabs, за да отворите панела му."
+  },
+  "welcomeOpenKey": {
+    "message": "Щракнете върху иконата на Mega Tabs или натиснете $1, за да отворите панела му."
+  },
+  "welcomeWhat": {
+    "message": "Мегаразделът е набор от раздели, към който преминавате наведнъж. Създайте такъв в панела с „+ Нов мегараздел“."
+  },
+  "notesNeedFolder": {
+    "message": "За да пазите бележки, изберете папка. Помощникът зад „Настройка“ е по избор, засега за разработчици."
   }
 }

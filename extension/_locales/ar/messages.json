@@ -3,10 +3,10 @@
     "message": "ar"
   },
   "extName": {
-    "message": "Mega Tabs: المساحات والملاحظات واللوحة"
+    "message": "Mega Tabs: استعادة التبويبات والمساحات"
   },
   "extDescription": {
-    "message": "بدّل بين مجموعات علامات التبويب حسب المشروع دون إعادة تحميل. بجانبها ملاحظات ولوحة يمكن لذكائك الاصطناعي تعديلها. خاص ومجاني."
+    "message": "استعادة التبويبات المغلقة لكل مساحة. بدّل مجموعات التبويبات دون إعادة تحميل. بلا حساب وبلا حد للمساحات. مجاني."
   },
   "cmdOpen": {
     "message": "فتح قائمة مساحات العمل"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "كل المساحات"
   },
-  "switchSpace": {
-    "message": "تبديل المساحة"
-  },
   "board": {
     "message": "اللوحة"
   },
@@ -249,10 +246,10 @@
     "message": "الظهور عند الحافة"
   },
   "edgeToggle": {
-    "message": "إظهار مبدّل مصغّر عندما يتوقف المؤشر عند حافة الشاشة"
+    "message": "إظهار شريط من مربعات ملوّنة عند حافة الشاشة، مربع لكل مساحة"
   },
   "edgeHelp": {
-    "message": "أبقِ المؤشر ثابتًا لحظة عند الحافة فتظهر Mega Tabs فوق الصفحة. يطلب Chrome إذنًا مرة واحدة للعمل على صفحات الويب. لا يقرأ المبدّل شيئًا منها ولا يرسل شيئًا إلى أي مكان. ولا يظهر في صفحة علامة التبويب الجديدة ولا في صفحات chrome://."
+    "message": "شريط هادئ من مربعات ملوّنة، مربع لكل مساحة، يقف عند حافة صفحات الويب. أشر إليه لترى الأسماء، وانقر مربعًا لعرض آخر Mega Tab استُخدم في تلك المساحة. المربع الأول يعيدك إلى Mega Tab السابق. يطلب Chrome الإذن مرة واحدة للعمل على صفحات الويب. لا يقرأ الشريط شيئًا منها ولا يرسل شيئًا إلى أي مكان. ولا يظهر في صفحة التبويب الجديد أو صفحات chrome://."
   },
   "side": {
     "message": "الجانب"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "الكتابة في هذا الملف (E)"
   },
-  "openCursor": {
-    "message": "فتح في Cursor"
+  "openFile": {
+    "message": "فتح"
   },
-  "openCursorTitle": {
-    "message": "فتح هذا الملف في Cursor"
+  "openFileTitle": {
+    "message": "افتح هذا الملف في التطبيق الافتراضي"
+  },
+  "openFailed": {
+    "message": "تعذّر فتح الملف ($1)."
   },
   "typeHere": {
     "message": "اكتب هنا."
@@ -435,7 +435,7 @@
     "message": "تم الحفظ"
   },
   "mixedEol": {
-    "message": "نهايات أسطر مختلطة: عدّل هذا الملف في Cursor."
+    "message": "نهايات أسطر مختلطة: عدّل هذا الملف في محرر آخر."
   },
   "notSavedWhy": {
     "message": "لم يُحفظ ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "لا يمكن فتح هذا الملف هنا ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "لا يمكن فتح هذا الملف هنا ($1). يستطيع Cursor ذلك."
-  },
   "cannotOpenCanvas": {
     "message": "لا يمكن فتح هذه اللوحة هنا ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "لا يمكن فتح هذه اللوحة هنا ($1). يستطيع Cursor ذلك."
   },
   "waitingStorage": {
     "message": "بانتظار تخزين اللوحة."
@@ -642,7 +636,7 @@
     "message": "بطاقة من النوع $1"
   },
   "sInvalid": {
-    "message": "هذا الملف ليس JSON Canvas ($1). أصلحه في Cursor؛ ولا يُحفظ شيء هنا في هذه الأثناء."
+    "message": "هذا الملف ليس JSON Canvas ($1). أصلحه في محرر آخر؛ ولا يُحفظ شيء هنا في هذه الأثناء."
   },
   "sInvalidNow": {
     "message": "تغيّر على القرص وصار ليس JSON Canvas ($1). لن يُحفظ شيء هنا حتى يصبح صالحًا مجددًا."
@@ -702,7 +696,10 @@
     "message": "تعذّر رسم هذه اللوحة ($1)."
   },
   "cvDrawFail2": {
-    "message": "لم يتغيّر شيء على القرص. افتحها في Cursor أو اختر لوحة أخرى."
+    "message": "لم يتغيّر شيء على القرص. افتحها في محرر آخر أو اختر لوحة أخرى."
+  },
+  "cvDiagramFailed": {
+    "message": "تعذّر رسم هذا المخطط ($1)."
   },
   "statusDeleted": {
     "message": "حُذف على القرص"
@@ -760,5 +757,225 @@
   },
   "megaTabs_many": {
     "message": "$1 Mega Tab"
+  },
+  "spaceColor": {
+    "message": "لون هذه المساحة"
+  },
+  "colorBlue": {
+    "message": "أزرق"
+  },
+  "colorGreen": {
+    "message": "أخضر"
+  },
+  "colorAmber": {
+    "message": "عنبري"
+  },
+  "colorRose": {
+    "message": "وردي"
+  },
+  "colorViolet": {
+    "message": "بنفسجي"
+  },
+  "colorNone": {
+    "message": "بدون لون"
+  },
+  "moodWork": {
+    "message": "عمل"
+  },
+  "moodLearn": {
+    "message": "تعلّم"
+  },
+  "moodRest": {
+    "message": "راحة"
+  },
+  "moodLabel": {
+    "message": "تسمية، مثل: عمل أو تعلّم أو راحة"
+  },
+  "pickMega": {
+    "message": "اختر Mega Tab لفتحه، أو ابدأ واحدًا جديدًا."
+  },
+  "modeTabs": {
+    "message": "علامات التبويب"
+  },
+  "viewLabel": {
+    "message": "عرض اللوحة الجانبية"
+  },
+  "notesHereTitle": {
+    "message": "عرض ملاحظات $1 هنا في اللوحة الجانبية"
+  },
+  "howToggle": {
+    "message": "إظهار سطر «كيف يعمل» تحت الـ Mega Tab الحالي"
+  },
+  "panelHeading": {
+    "message": "اللوحة الجانبية"
+  },
+  "edgeSize": {
+    "message": "حجم الشريط"
+  },
+  "edgeSizeS": {
+    "message": "صغير"
+  },
+  "edgeSizeM": {
+    "message": "متوسط"
+  },
+  "edgeSizeL": {
+    "message": "كبير"
+  },
+  "edgeSizeHidden": {
+    "message": "مخفي حتى أبقي المؤشر عند الحافة"
+  },
+  "edgeSizeDrawer": {
+    "message": "اللوحة كاملة عندما أترك المؤشر عند الحافة"
+  },
+  "keepOpen": {
+    "message": "إبقاء مفتوحة"
+  },
+  "edgeBack": {
+    "message": "رجوع"
+  },
+  "backBtn": {
+    "message": "رجوع"
+  },
+  "backTitle": {
+    "message": "العودة إلى $1"
+  },
+  "closedHead": {
+    "message": "أُغلقت مؤخرًا"
+  },
+  "closedReopen": {
+    "message": "إعادة فتح $1 في $2"
+  },
+  "closedMore": {
+    "message": "عرض الكل ($1)"
+  },
+  "closedFewer": {
+    "message": "عرض أقل"
+  },
+  "closedFold": {
+    "message": "مغلقة: $1"
+  },
+  "roomButton": {
+    "message": "الغرفة"
+  },
+  "compassOpen": {
+    "message": "افتح غرفة علامة التبويب الكبرى هذه بالأبعاد الثلاثية"
+  },
+  "bubbleFilesOff": {
+    "message": "تعذّرت قراءة ملاحظاتك: مساعد Board غير مُعدّ."
+  },
+  "roomBack": {
+    "message": "العودة إلى الغرفة السابقة"
+  },
+  "roomWhere": {
+    "message": "أين أنت في الأبعاد الثلاثية"
+  },
+  "roomsInside": {
+    "message": "الغرف بالداخل"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "تُحفظ هذه الغرفة في هذا المتصفح فقط؛ لا يراها الذكاء الاصطناعي حتى يُحدَّث مساعد Board.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "رسم هذه الغرفة شبه ممتلئ؛ ستنتقل أقدم الخطوط إلى أرشيفها.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "نُقل $COUNT$ من أقدم الخطوط إلى أرشيف هذه الغرفة لإفساح المجال.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "الخطة"
+  },
+  "planFree": {
+    "message": "الخطة المجانية"
+  },
+  "planPro": {
+    "message": "خطة Pro"
+  },
+  "planOwner": {
+    "message": "كل الميزات مفعّلة في هذه النسخة."
+  },
+  "planTestMode": {
+    "message": "وضع الاختبار: لا دفع حقيقي."
+  },
+  "planUpgrade": {
+    "message": "الترقية إلى Pro"
+  },
+  "planManage": {
+    "message": "إدارة الخطة"
+  },
+  "planLogin": {
+    "message": "دفعت من قبل؟ سجّل الدخول"
+  },
+  "planPay": {
+    "message": "ادفع ببطاقة اختبار"
+  },
+  "planPaidDone": {
+    "message": "تم الدفع. يمكنك إغلاق هذا التبويب."
+  },
+  "asksCount": {
+    "message": "طلبات لك: $1"
+  },
+  "asksPaste": {
+    "message": "الصق إجابتك"
+  },
+  "asksSend": {
+    "message": "أرسل الإجابة"
+  },
+  "asksLoose": {
+    "message": "Mega Tab بلا اسم"
+  },
+  "megaUnloadHeading": {
+    "message": "الذاكرة"
+  },
+  "megaUnloadLabel": {
+    "message": "أفرغ Mega Tabs التي لست فيها بعد"
+  },
+  "unloadNever": {
+    "message": "أبدًا"
+  },
+  "unloadMinutes": {
+    "message": "$1 د"
+  },
+  "unloadHour": {
+    "message": "ساعة واحدة"
+  },
+  "keptHint": {
+    "message": "علامات التبويب الأخرى محفوظة. ‹ رجوع يعيدك إليها."
+  },
+  "welcomeTitle": {
+    "message": "تم تثبيت Mega Tabs"
+  },
+  "welcomePin": {
+    "message": "لإبقائه في متناول يدك، انقر على رمز قطعة الأحجية في شريط أدوات Chrome، ثم على الدبوس بجوار Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "انقر على رمز Mega Tabs لفتح لوحته."
+  },
+  "welcomeOpenKey": {
+    "message": "انقر على رمز Mega Tabs أو اضغط $1 لفتح لوحته."
+  },
+  "welcomeWhat": {
+    "message": "الـ Mega Tab مجموعة علامات تبويب تنتقل إليها دفعة واحدة. أنشئ واحدًا في اللوحة عبر «+ Mega Tab جديد»."
+  },
+  "notesNeedFolder": {
+    "message": "لحفظ الملاحظات، اختر مجلدًا. المساعد خلف «إعداد» اختياري، للمطورين حاليًا."
   }
 }

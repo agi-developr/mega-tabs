@@ -3,10 +3,10 @@
     "message": "ko"
   },
   "extName": {
-    "message": "Mega Tabs: 스페이스, 메모, 캔버스"
+    "message": "Mega Tabs: 탭 복원과 스페이스"
   },
   "extDescription": {
-    "message": "프로젝트별로 탭 묶음을 새로고침 없이 전환하세요. 옆에는 메모와 캔버스, AI도 편집할 수 있어요. 비공개, 무료."
+    "message": "닫은 탭을 스페이스별로 복원하세요. 새로고침 없이 탭 묶음 전환. 계정 필요 없음, 스페이스 수 제한 없음. 무료."
   },
   "cmdOpen": {
     "message": "워크스페이스 목록 열기"
@@ -221,9 +221,6 @@
   "allSpaces": {
     "message": "모든 스페이스"
   },
-  "switchSpace": {
-    "message": "스페이스 전환"
-  },
   "board": {
     "message": "보드"
   },
@@ -309,10 +306,10 @@
     "message": "가장자리 표시"
   },
   "edgeToggle": {
-    "message": "포인터가 화면 가장자리에 머물면 미니 전환기 표시"
+    "message": "화면 가장자리에 스페이스마다 하나씩 색깔 사각형을 늘어놓은 레일 표시"
   },
   "edgeHelp": {
-    "message": "가장자리에서 포인터를 잠시 멈추면 메가 탭이 페이지 위에 나타납니다. Chrome이 웹페이지에서 실행할 권한을 한 번 물어봅니다. 전환기는 웹페이지에서 아무것도 읽지 않고 어디에도 보내지 않습니다. 새 탭 페이지와 chrome:// 페이지에는 나타나지 않습니다."
+    "message": "스페이스마다 하나씩 색깔 사각형을 늘어놓은 조용한 레일이 웹페이지 가장자리에 놓입니다. 포인터를 올리면 이름이 보이고, 사각형을 클릭하면 그 스페이스에서 마지막으로 쓴 메가 탭이 나타납니다. 첫 번째 사각형은 이전 메가 탭으로 돌아갑니다. Chrome이 웹페이지에서 실행할 권한을 한 번 묻습니다. 레일은 페이지에서 아무것도 읽지 않고 어디로도 아무것도 보내지 않습니다. 새 탭 페이지와 chrome:// 페이지에는 나타나지 않습니다."
   },
   "side": {
     "message": "위치"
@@ -473,11 +470,14 @@
   "typeInFile": {
     "message": "이 파일에 입력(E)"
   },
-  "openCursor": {
-    "message": "Cursor에서 열기"
+  "openFile": {
+    "message": "열기"
   },
-  "openCursorTitle": {
-    "message": "이 파일을 Cursor에서 열기"
+  "openFileTitle": {
+    "message": "이 파일을 기본 앱으로 열기"
+  },
+  "openFailed": {
+    "message": "파일을 열 수 없습니다($1)."
   },
   "typeHere": {
     "message": "여기에 입력하세요."
@@ -495,7 +495,7 @@
     "message": "저장됨"
   },
   "mixedEol": {
-    "message": "줄 끝 형식이 섞여 있습니다. 이 파일은 Cursor에서 편집하세요."
+    "message": "줄 끝 형식이 섞여 있습니다. 이 파일은 다른 편집기에서 편집하세요."
   },
   "notSavedWhy": {
     "message": "저장되지 않음($1)"
@@ -542,14 +542,8 @@
   "cannotOpenNote": {
     "message": "이 파일은 여기서 열 수 없습니다($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "이 파일은 여기서 열 수 없습니다($1). Cursor에서는 열 수 있습니다."
-  },
   "cannotOpenCanvas": {
     "message": "이 캔버스는 여기서 열 수 없습니다($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "이 캔버스는 여기서 열 수 없습니다($1). Cursor에서는 열 수 있습니다."
   },
   "waitingStorage": {
     "message": "보드 저장소를 기다리는 중입니다."
@@ -702,7 +696,7 @@
     "message": "$1 유형의 카드"
   },
   "sInvalid": {
-    "message": "이 파일은 JSON Canvas가 아닙니다($1). Cursor에서 고치세요. 그동안 여기에는 아무것도 저장되지 않습니다."
+    "message": "이 파일은 JSON Canvas가 아닙니다($1). 다른 편집기에서 고치세요. 그동안 여기에는 아무것도 저장되지 않습니다."
   },
   "sInvalidNow": {
     "message": "디스크에서 변경되어 이제 JSON Canvas가 아닙니다($1). 다시 올바르게 될 때까지 여기에는 아무것도 저장되지 않습니다."
@@ -762,7 +756,10 @@
     "message": "이 캔버스를 그릴 수 없습니다($1)."
   },
   "cvDrawFail2": {
-    "message": "디스크에서는 아무것도 바뀌지 않았습니다. Cursor에서 열거나 다른 캔버스를 고르세요."
+    "message": "디스크에서는 아무것도 바뀌지 않았습니다. 다른 편집기에서 열거나 다른 캔버스를 고르세요."
+  },
+  "cvDiagramFailed": {
+    "message": "이 다이어그램을 그릴 수 없습니다($1)."
   },
   "statusDeleted": {
     "message": "디스크에서 삭제됨"
@@ -781,5 +778,225 @@
   },
   "megaTabs_other": {
     "message": "메가 탭 $1개"
+  },
+  "spaceColor": {
+    "message": "이 스페이스의 색"
+  },
+  "colorBlue": {
+    "message": "파랑"
+  },
+  "colorGreen": {
+    "message": "초록"
+  },
+  "colorAmber": {
+    "message": "호박색"
+  },
+  "colorRose": {
+    "message": "장미색"
+  },
+  "colorViolet": {
+    "message": "보라"
+  },
+  "colorNone": {
+    "message": "색 없음"
+  },
+  "moodWork": {
+    "message": "업무"
+  },
+  "moodLearn": {
+    "message": "학습"
+  },
+  "moodRest": {
+    "message": "휴식"
+  },
+  "moodLabel": {
+    "message": "라벨(예: 업무, 학습, 휴식)"
+  },
+  "pickMega": {
+    "message": "열 메가 탭을 고르거나 새로 만드세요."
+  },
+  "modeTabs": {
+    "message": "탭"
+  },
+  "viewLabel": {
+    "message": "패널 보기"
+  },
+  "notesHereTitle": {
+    "message": "$1의 메모를 여기 패널에 표시"
+  },
+  "howToggle": {
+    "message": "현재 메가 탭 아래에 ‘사용법’ 줄 표시"
+  },
+  "panelHeading": {
+    "message": "패널"
+  },
+  "edgeSize": {
+    "message": "레일 크기"
+  },
+  "edgeSizeS": {
+    "message": "작게"
+  },
+  "edgeSizeM": {
+    "message": "보통"
+  },
+  "edgeSizeL": {
+    "message": "크게"
+  },
+  "edgeSizeHidden": {
+    "message": "가장자리에 포인터를 둘 때까지 숨김"
+  },
+  "edgeSizeDrawer": {
+    "message": "가장자리에 포인터를 두면 패널 전체 표시"
+  },
+  "keepOpen": {
+    "message": "열어 두기"
+  },
+  "edgeBack": {
+    "message": "뒤로"
+  },
+  "backBtn": {
+    "message": "뒤로"
+  },
+  "backTitle": {
+    "message": "$1(으)로 돌아가기"
+  },
+  "closedHead": {
+    "message": "최근에 닫은 탭"
+  },
+  "closedReopen": {
+    "message": "$2에서 $1 다시 열기"
+  },
+  "closedMore": {
+    "message": "모두 보기($1)"
+  },
+  "closedFewer": {
+    "message": "간략히 보기"
+  },
+  "closedFold": {
+    "message": "닫은 탭: $1"
+  },
+  "roomButton": {
+    "message": "룸"
+  },
+  "compassOpen": {
+    "message": "이 메가 탭의 방을 3D로 열기"
+  },
+  "bubbleFilesOff": {
+    "message": "메모를 읽을 수 없습니다: Board 도우미가 설정되지 않았습니다."
+  },
+  "roomBack": {
+    "message": "이전 방으로 돌아가기"
+  },
+  "roomWhere": {
+    "message": "3D에서 현재 위치"
+  },
+  "roomsInside": {
+    "message": "안쪽 방"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "이 방은 이 브라우저에만 저장되어 있습니다. Board 도우미를 업데이트하기 전에는 AI가 볼 수 없습니다.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "이 방의 그림이 거의 찼습니다. 가장 오래된 선은 보관함으로 옮겨집니다.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "공간을 만들기 위해 가장 오래된 선 $COUNT$개를 이 방의 보관함으로 옮겼습니다.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "요금제"
+  },
+  "planFree": {
+    "message": "무료 요금제"
+  },
+  "planPro": {
+    "message": "Pro 요금제"
+  },
+  "planOwner": {
+    "message": "이 사본에서는 모든 기능이 켜져 있습니다."
+  },
+  "planTestMode": {
+    "message": "테스트 모드: 실제 결제가 없습니다."
+  },
+  "planUpgrade": {
+    "message": "Pro로 업그레이드"
+  },
+  "planManage": {
+    "message": "요금제 관리"
+  },
+  "planLogin": {
+    "message": "이미 결제하셨나요? 로그인"
+  },
+  "planPay": {
+    "message": "테스트 카드로 결제"
+  },
+  "planPaidDone": {
+    "message": "결제되었습니다. 이 탭을 닫아도 됩니다."
+  },
+  "asksCount": {
+    "message": "나에게 온 요청: $1"
+  },
+  "asksPaste": {
+    "message": "답변을 붙여넣으세요"
+  },
+  "asksSend": {
+    "message": "답변 보내기"
+  },
+  "asksLoose": {
+    "message": "이름 없는 메가 탭"
+  },
+  "megaUnloadHeading": {
+    "message": "메모리"
+  },
+  "megaUnloadLabel": {
+    "message": "들어가 있지 않은 메가 탭을 이 시간 후 언로드"
+  },
+  "unloadNever": {
+    "message": "안 함"
+  },
+  "unloadMinutes": {
+    "message": "$1분"
+  },
+  "unloadHour": {
+    "message": "1시간"
+  },
+  "keptHint": {
+    "message": "다른 탭은 그대로 보관되어 있습니다. ‹ 뒤로 버튼을 누르면 돌아갑니다."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs가 설치되었습니다"
+  },
+  "welcomePin": {
+    "message": "바로 쓰려면 Chrome 오른쪽 위의 퍼즐 조각 아이콘을 클릭한 다음 Mega Tabs 옆의 핀을 클릭하세요."
+  },
+  "welcomeOpen": {
+    "message": "Mega Tabs 아이콘을 클릭하면 패널이 열립니다."
+  },
+  "welcomeOpenKey": {
+    "message": "Mega Tabs 아이콘을 클릭하거나 $1을(를) 눌러 패널을 여세요."
+  },
+  "welcomeWhat": {
+    "message": "메가 탭은 한꺼번에 전환하는 탭 묶음입니다. 패널에서 + 새 메가 탭으로 만드세요."
+  },
+  "notesNeedFolder": {
+    "message": "메모를 보관하려면 폴더를 선택하세요. 설정하기 뒤의 도우미는 선택 사항이며 현재는 개발자용입니다."
   }
 }

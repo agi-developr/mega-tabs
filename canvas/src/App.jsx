@@ -60,16 +60,10 @@ function Graph3D({ host, doc, handle }) {
         if (top && /\.md$/i.test(f)) return api.openNote(f), true; // a note opens in Notes
         if (top && /\.canvas$/i.test(f)) return api.openCanvas(f), true;
         if (modelKind(f)) return false; // a model: the camera goes to it
-        const href = api.cursorHref(f);
-        if (href) {
-          const a = document.createElement('a');
-          a.href = href;
-          a.click();
-          return true;
-        }
+        if (api.openFile && /^[^/\\]+(\/[^/\\]+)?$/.test(f)) return api.openFile(f), true; // the system's own app for the file (the host refuses a kind it does not open)
         return false;
       }
-      if (jc.type === 'link' && /^https?:\/\//i.test(jc.url || '')) return window.open(jc.url, '_blank', 'noopener,noreferrer'), true;
+      if (jc.type === 'link' && /^https?:\/\//i.test(jc.url || '')) return api.openLink(jc.url), true;
       return false;
     };
     const modelOf = (jc) => (jc.type === 'file' && modelKind(jc.file) ? { kind: modelKind(jc.file), read: () => api.readModel(jc.file) } : null);
@@ -158,16 +152,58 @@ function Canvas({ session, host, initial, setApi }) {
     setSteps({ undo: history.current.canUndo, redo: history.current.canRedo });
   }, [nodes, edges, strokes, dragging, session]);
 
+  // New cards that arrive from outside (an AI writing the file) are not dropped on the screen all at once: they are in
+  // the canvas (so they are saved and merged like any card) but hidden, and shown one by one with a short fade while the
+  // camera moves to the story so far (React Flow's animated fitView). A person who asked for less motion gets them at once.
+  const reveal = useRef({ pending: new Set(), queue: [], timer: null, story: [], storyTimer: null, every: 420 });
+  const calm = () => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const show = useCallback(
+    (ids, ms = 600) => {
+      if (!ids.length) return;
+      setTimeout(() => rf.fitView({ nodes: ids.map((id) => ({ id })), padding: 0.3, maxZoom: 1, duration: ms }), 50); // after the card is on screen
+    },
+    [rf],
+  );
+  const step = useCallback(() => {
+    const R = reveal.current;
+    R.timer = null;
+    const id = R.queue.shift();
+    if (id === undefined) return;
+    R.pending.delete(id);
+    setNodes((cur) => cur.map((n) => (n.id === id && n.hidden ? { ...n, hidden: false } : n)));
+    // an edge appears when both of its cards have
+    setEdges((cur) => cur.map((e) => (e.hidden && !R.pending.has(e.source) && !R.pending.has(e.target) ? { ...e, hidden: false, className: 'cv-enter' } : e)));
+    R.story.push(id);
+    clearTimeout(R.storyTimer);
+    R.storyTimer = setTimeout(() => {
+      R.story = [];
+    }, 4000);
+    show([...R.story]);
+    if (R.queue.length) R.timer = setTimeout(step, R.every);
+  }, [setNodes, setEdges, show]);
+  useEffect(
+    () => () => {
+      clearTimeout(reveal.current.timer);
+      clearTimeout(reveal.current.storyTimer);
+    },
+    [],
+  );
+
   // An outside edit, merged by the session: the screen follows, keeping what is selected and what is
   // being dragged
-  const applyDoc = useCallback((doc) => {
+  const applyDoc = useCallback((doc, animate = false) => {
     const f = toFlow(doc, KINDS, t);
     rest.current = restOf(doc);
+    const R = reveal.current;
+    const known = new Set(live.current.nodes.map((n) => n.id));
+    const added = animate ? f.nodes.filter((n) => !known.has(n.id) && !R.pending.has(n.id)).map((n) => n.id) : [];
+    const staged = new Set(calm() ? [] : added);
+    for (const id of staged) R.pending.add(id);
     setNodes((cur) => {
       const old = new Map(cur.map((n) => [n.id, n]));
       return f.nodes.map((n) => {
         const o = old.get(n.id);
-        if (!o) return n;
+        if (!o) return staged.has(n.id) ? { ...n, hidden: true, className: 'cv-enter' } : n;
         const keepPos = o.dragging;
         const unchanged = stable(o.data.jc) === stable(n.data.jc) && (keepPos || (o.position.x === n.position.x && o.position.y === n.position.y)) && o.width === n.width && o.height === n.height;
         if (unchanged) return o;
@@ -178,12 +214,17 @@ function Canvas({ session, host, initial, setApi }) {
       const old = new Map(cur.map((e) => [e.id, e]));
       return f.edges.map((e) => {
         const o = old.get(e.id);
-        if (!o) return e;
+        if (!o) return R.pending.has(e.source) || R.pending.has(e.target) ? { ...e, hidden: true } : e;
         return stable(o.data.jc) === stable(e.data.jc) && o.source === e.source && o.target === e.target ? o : { ...o, ...e, selected: o.selected };
       });
     });
     setStrokes(doc[STROKES] || []);
-  }, [setNodes, setEdges, t]);
+    if (staged.size) {
+      R.queue.push(...staged);
+      R.every = Math.min(420, Math.max(90, 6000 / R.queue.length));
+      if (!R.timer) R.timer = setTimeout(step, 0);
+    } else if (added.length) show(added, 0); // reduced motion: they are all there, in view, no travel
+  }, [setNodes, setEdges, t, step, show]);
 
   // Cmd+Z / Shift+Cmd+Z: a step back or forward; the result is saved like any other change
   const stepBy = useCallback((dir) => {
@@ -196,7 +237,7 @@ function Canvas({ session, host, initial, setApi }) {
   useEffect(() => {
     session.onRemote = (doc, prev) => {
       history.current.rebase(prev, doc); // the outside edit is in every step, so undo never takes it back
-      applyDoc(doc);
+      applyDoc(doc, true);
     };
     session.onStatus = (text, alert) => setStatus({ text, alert: !!alert });
     session.onDeleted = setDeleted;

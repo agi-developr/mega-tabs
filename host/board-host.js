@@ -23,24 +23,36 @@
 //   cover {space}                          -> { cover: null, reason? } or { cover: { file, mime, size, hash, data: 'data:image/..;base64,..' } }
 //   putcover {space, data}                 -> { file, size, hash }        data = data: URL, png/jpeg/webp, at most 700 KB; the old cover goes to the trash
 //   model {space, folder?, file, offset?}  -> { size, mtime, offset, length, data: 'base64', done }   READ-ONLY bytes of a .glb or .gltf, 512 KB per answer (ask offset + length until done); at most 24 MB; nothing is ever written
+//   models {space, folder?}               -> { models: [{ file, size, mtime }] }   READ-ONLY names of the .glb/.gltf files there (no symlinks, at most 50)
+//   picture {space, folder?, file, offset?} -> { mime, size, mtime, offset, length, data: 'base64', done }   READ-ONLY bytes of a picture beside a note (.png .jpg .jpeg .gif .webp, a path inside the note's folder, subfolders allowed, links resolved must stay inside; first bytes must match), 512 KB per answer; at most 12 MB; nothing is ever written
+//   open {space, folder?, file}            -> { file, folder? }            asks the system to open that file in the app the person has chosen for it (macOS `open`, Linux `xdg-open`; no shell). Only documents, pictures and models (.md .canvas .txt .pdf .png .jpg .jpeg .gif .webp .glb .gltf), never a symlink or hard link; error 'unsupported' on another system, 'open-failed' when the opener fails
 //   trash {space, folder?, file}           -> { trashId, file, folder?, trashed }   moves to ~/Spaces/.trash/<space>/[<folder>/]<name> <timestamp>
 //   untrash {space, trashId, to?}          -> { file, folder? }           trashId from trash (`id` is the message id); error 'exists' when the name is taken (then pass `to`)
 //   rename {space, folder?, file, to}      -> { file, folder?, hash?, mtime?, size? }   error 'exists' when `to` is taken
 //   search {space, q}                      -> { space, q, hits: [{ folder?, file, kind, title, inTitle, line, index, snippet, node? }], scanned, more }
+// Rooms (MT-Bridge, host/rooms.js): a mega tab's 3D room, kept in the rooms folder (--rooms, default the app-data folder;
+// never under ~/Spaces) at <space>/[<folder>/]Bubble.room.json, the same file the AI door reads and writes.
+//   roomget {space, folder?, part?}        -> { key, doc|null, rev }   part 'archive' -> { key, archive: [..] }
+//   roomput {space, folder?, doc, rev, undo?}  -> { key, rev }       error 'stale' (+ rev on disk) when rev is not what is on disk
+//   roomtick {space, folder?, pid?}        -> { key, rev, ask|null }   ask = an open AI glide ask for this page
+//   roomside {space, folder?, part, data}  -> part 'live' (his pose), 'ask' (a glide's answer), 'archive' ({add} or {mark})
 // Answers carry the same `id` and either `ok: true` or `error` (a short code) plus `message`.
 
 const os = require('node:os');
 const path = require('node:path');
 const fs = require('node:fs');
 const { createCore, HostError } = require('./core');
+const { createRooms, defaultRooms } = require('./rooms');
+const { makeOpener } = require('./open');
 
 const { allowedOrigin, startedBy } = require('./origin');
 const MAX_IN = 2 * 1024 * 1024; // a save is at most ~1 MB escaped and a cover ~1 MB as base64; anything bigger is not from our extension
 const MAX_OUT = 1000 * 1000; // Chrome refuses host messages over 1 MB
 const POLL_MS = 1000;
 
-function start({ root, stdin = process.stdin, stdout = process.stdout, exit = process.exit } = {}) {
+function start({ root, rooms = defaultRooms(), stdin = process.stdin, stdout = process.stdout, exit = process.exit, opener = makeOpener() } = {}) {
   const core = createCore({ root });
+  const room = createRooms({ core, rooms });
   const little = os.endianness() === 'LE';
   const send = (obj) => {
     let body = Buffer.from(JSON.stringify(obj), 'utf8');
@@ -131,22 +143,46 @@ function start({ root, stdin = process.stdin, stdout = process.stdout, exit = pr
     cover: (m) => core.cover(m.space),
     putcover: (m) => core.putcover(m.space, m.data),
     model: (m) => core.model(m.space, m.file, { folder: m.folder, offset: m.offset }),
+    models: (m) => core.models(m.space, { folder: m.folder }),
+    picture: (m) => core.picture(m.space, m.file, { folder: m.folder, offset: m.offset }),
+    open: async (m) => {
+      const t = core.openTarget(m.space, m.file, { folder: m.folder }); // the checks run before anything starts
+      await opener(t.abs);
+      return { file: t.file, ...(t.folder ? { folder: t.folder } : {}) };
+    },
     trash: (m) => core.trash(m.space, m.file, { folder: m.folder }),
     untrash: (m) => core.untrash(m.space, m.trashId, { to: m.to }),
     rename: (m) => core.rename(m.space, m.file, m.to, { folder: m.folder }),
     search: (m) => core.search(m.space, m.q),
+    // MT-Bridge: a mega tab's 3D room, one file shared with the AI door (host/rooms.js)
+    roomget: (m) => room.get(m.space, m.folder, { part: m.part }),
+    roomput: (m) => room.put(m.space, m.folder, m.doc, m.rev, { undo: m.undo === true }),
+    roomtick: (m) => room.tick(m.space, m.folder, { pid: m.pid }),
+    roomside: (m) => room.side(m.space, m.folder, m.part, m.data),
+    // Island 2b: an AI's asks to him, under their mega tabs (host/rooms.js)
+    roomasks: () => room.asksList(),
+    askplace: (m) => room.asksPlace(m),
+    askanswer: (m) => room.asksAnswer(m),
     ping: () => ({ max: core.MAX_FILE, ops: Object.keys(handlers) }),
   };
 
+  // An error becomes an answer. A failed opener (code 'open-failed' or 'unsupported') is told as such.
+  const fail = (id, e) => {
+    if (e instanceof HostError) send({ id, error: e.code, message: e.message, ...(e.code === 'stale' ? { rev: e.extra?.rev } : {}), ...(e.code === 'conflict' ? { theirs: e.extra?.theirs ?? null, reason: e.extra?.reason, hash: e.extra?.hash, size: e.extra?.size, gone: e.extra?.gone } : {}) });
+    else if (e && (e.code === 'open-failed' || e.code === 'unsupported' || e.code === 'bad-name')) send({ id, error: e.code, message: e.message });
+    else send({ id, error: 'internal', message: String(e?.message || e) });
+  };
   function handle(msg) {
     const id = msg && typeof msg === 'object' ? msg.id : undefined;
     try {
       const h = msg && Object.hasOwn(handlers, msg.type) ? handlers[msg.type] : null;
       if (!h) throw new HostError('bad-request', 'unknown request');
-      send({ ...h(msg), id, ok: true }); // id and ok last: an answer's own fields can never replace them
+      const r = h(msg);
+      // Only `open` is asynchronous (it waits for the system's opener); every answer goes out as soon as it is known
+      if (r && typeof r.then === 'function') r.then((v) => send({ ...v, id, ok: true }), (e) => fail(id, e));
+      else send({ ...r, id, ok: true }); // id and ok last: an answer's own fields can never replace them
     } catch (e) {
-      if (e instanceof HostError) send({ id, error: e.code, message: e.message, ...(e.code === 'conflict' ? { theirs: e.extra?.theirs ?? null, reason: e.extra?.reason, hash: e.extra?.hash, size: e.extra?.size, gone: e.extra?.gone } : {}) });
-      else send({ id, error: 'internal', message: String(e?.message || e) });
+      fail(id, e);
     }
   }
 
@@ -188,7 +224,8 @@ if (require.main === module) {
     process.exit(2);
   }
   const i = process.argv.indexOf('--root');
-  start({ root: i > 0 ? path.resolve(process.argv[i + 1]) : path.join(os.homedir(), 'Spaces') });
+  const r = process.argv.indexOf('--rooms');
+  start({ root: i > 0 ? path.resolve(process.argv[i + 1]) : path.join(os.homedir(), 'Spaces'), rooms: r > 0 ? path.resolve(process.argv[r + 1]) : defaultRooms() });
 }
 
 module.exports = { start };

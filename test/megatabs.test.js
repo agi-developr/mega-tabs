@@ -315,7 +315,7 @@ test('manifest: Alt+W belongs to toggle-panel; the toolbar icon still opens the 
   assert.equal(m.commands['toggle-panel'].suggested_key.default, 'Alt+W');
   assert.equal(m.commands._execute_action.suggested_key, undefined, 'one key, one owner');
   assert.equal(m.action.default_popup, undefined);
-  assert.equal(m.version, '0.12.0');
+  assert.equal(m.version, '0.14.0');
   const bg = fs.readFileSync(path.join(__dirname, '..', 'extension', 'background.js'), 'utf8');
   assert.match(bg, /setPanelBehavior\(\{ openPanelOnActionClick: true \}\)/);
 });

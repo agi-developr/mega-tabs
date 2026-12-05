@@ -3,10 +3,10 @@
     "message": "hr"
   },
   "extName": {
-    "message": "Mega Tabs: prostori, bilješke i platno"
+    "message": "Mega Tabs: vraćanje kartica i prostori"
   },
   "extDescription": {
-    "message": "Mijenjajte skup kartica po projektu bez ponovnog učitavanja. Uz to bilješke i platno koje uređuje i vaš AI. Privatno i besplatno."
+    "message": "Vratite zatvorene kartice, po prostoru. Mijenjajte skupove bez ponovnog učitavanja. Bez računa, bez ograničenja prostora. Besplatno."
   },
   "cmdOpen": {
     "message": "Otvori popis radnih prostora"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Svi prostori"
   },
-  "switchSpace": {
-    "message": "Promijeni prostor"
-  },
   "board": {
     "message": "Ploča"
   },
@@ -249,10 +246,10 @@
     "message": "Prikaz na rubu"
   },
   "edgeToggle": {
-    "message": "Prikaži mali izmjenjivač kad pokazivač stane na rub zaslona"
+    "message": "Prikaži traku obojenih kvadrata na rubu zaslona, po jedan za svaki prostor"
   },
   "edgeHelp": {
-    "message": "Zadržite pokazivač na rubu trenutak i vaše se megakartice pojave iznad stranice. Chrome jednom traži dopuštenje za rad na web-stranicama. Izmjenjivač s njih ništa ne čita i nikamo ništa ne šalje. Ne pojavljuje se na stranici nove kartice ni na stranicama chrome://."
+    "message": "Mirna traka obojenih kvadrata, po jedan za svaki prostor, nalazi se na rubu web-stranica. Pokažite na nju da vidite nazive i kliknite kvadrat da se prikaže posljednja megakartica tog prostora. Prvi kvadrat vraća na prethodnu megakarticu. Chrome jednom traži dopuštenje za rad na web-stranicama. Traka s njih ništa ne čita i nigdje ništa ne šalje. Ne pojavljuje se na stranici nove kartice ni na stranicama chrome://."
   },
   "side": {
     "message": "Strana"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Pišite u ovu datoteku (E)"
   },
-  "openCursor": {
-    "message": "Otvori u Cursoru"
+  "openFile": {
+    "message": "Otvori"
   },
-  "openCursorTitle": {
-    "message": "Otvori ovu datoteku u Cursoru"
+  "openFileTitle": {
+    "message": "Otvori ovu datoteku u zadanoj aplikaciji"
+  },
+  "openFailed": {
+    "message": "Datoteku nije bilo moguće otvoriti ($1)."
   },
   "typeHere": {
     "message": "Pišite ovdje."
@@ -435,7 +435,7 @@
     "message": "Spremljeno"
   },
   "mixedEol": {
-    "message": "Pomiješani završeci redaka: uredite ovu datoteku u Cursoru."
+    "message": "Pomiješani završeci redaka: uredite ovu datoteku u drugom uređivaču."
   },
   "notSavedWhy": {
     "message": "Nije spremljeno ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Ova se datoteka ovdje ne može otvoriti ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Ova se datoteka ovdje ne može otvoriti ($1). Cursor može."
-  },
   "cannotOpenCanvas": {
     "message": "Ovo se platno ovdje ne može otvoriti ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Ovo se platno ovdje ne može otvoriti ($1). Cursor može."
   },
   "waitingStorage": {
     "message": "Čekam pohranu ploče."
@@ -642,7 +636,7 @@
     "message": "Kartica vrste $1"
   },
   "sInvalid": {
-    "message": "Ova datoteka nije JSON Canvas ($1). Popravite je u Cursoru; do tada se ovdje ništa ne sprema."
+    "message": "Ova datoteka nije JSON Canvas ($1). Popravite je u drugom uređivaču; do tada se ovdje ništa ne sprema."
   },
   "sInvalidNow": {
     "message": "Promijenjeno na disku i sada nije JSON Canvas ($1). Ovdje se ništa neće spremati dok ne postane ponovno valjano."
@@ -702,7 +696,10 @@
     "message": "Ovo platno nije bilo moguće nacrtati ($1)."
   },
   "cvDrawFail2": {
-    "message": "Na disku se ništa nije promijenilo. Otvorite u Cursoru ili odaberite drugo platno."
+    "message": "Na disku se ništa nije promijenilo. Otvorite je u drugom uređivaču ili odaberite drugo platno."
+  },
+  "cvDiagramFailed": {
+    "message": "Ovaj dijagram nije bilo moguće nacrtati ($1)."
   },
   "statusDeleted": {
     "message": "Izbrisano na disku"
@@ -733,5 +730,225 @@
   },
   "megaTabs_few": {
     "message": "$1 megakartice"
+  },
+  "spaceColor": {
+    "message": "Boja ovog prostora"
+  },
+  "colorBlue": {
+    "message": "Plava"
+  },
+  "colorGreen": {
+    "message": "Zelena"
+  },
+  "colorAmber": {
+    "message": "Jantarna"
+  },
+  "colorRose": {
+    "message": "Ružičasta"
+  },
+  "colorViolet": {
+    "message": "Ljubičasta"
+  },
+  "colorNone": {
+    "message": "Bez boje"
+  },
+  "moodWork": {
+    "message": "Posao"
+  },
+  "moodLearn": {
+    "message": "Učenje"
+  },
+  "moodRest": {
+    "message": "Odmor"
+  },
+  "moodLabel": {
+    "message": "Oznaka, npr. posao, učenje ili odmor"
+  },
+  "pickMega": {
+    "message": "Odaberite megakarticu za otvaranje ili započnite novu."
+  },
+  "modeTabs": {
+    "message": "Kartice"
+  },
+  "viewLabel": {
+    "message": "Prikaz panela"
+  },
+  "notesHereTitle": {
+    "message": "Prikaži bilješke prostora $1 ovdje, u panelu"
+  },
+  "howToggle": {
+    "message": "Prikaži redak „kako to radi” ispod trenutne megakartice"
+  },
+  "panelHeading": {
+    "message": "Panel"
+  },
+  "edgeSize": {
+    "message": "Veličina trake"
+  },
+  "edgeSizeS": {
+    "message": "Mala"
+  },
+  "edgeSizeM": {
+    "message": "Srednja"
+  },
+  "edgeSizeL": {
+    "message": "Velika"
+  },
+  "edgeSizeHidden": {
+    "message": "Skrivena dok ne zadržim pokazivač na rubu"
+  },
+  "edgeSizeDrawer": {
+    "message": "Cijela ploča kad zadržim pokazivač na rubu"
+  },
+  "keepOpen": {
+    "message": "Ostavi otvoreno"
+  },
+  "edgeBack": {
+    "message": "Natrag"
+  },
+  "backBtn": {
+    "message": "Natrag"
+  },
+  "backTitle": {
+    "message": "Natrag na $1"
+  },
+  "closedHead": {
+    "message": "Nedavno zatvoreno"
+  },
+  "closedReopen": {
+    "message": "Ponovno otvori $1 u $2"
+  },
+  "closedMore": {
+    "message": "Prikaži sve ($1)"
+  },
+  "closedFewer": {
+    "message": "Prikaži manje"
+  },
+  "closedFold": {
+    "message": "Zatvoreno: $1"
+  },
+  "roomButton": {
+    "message": "Soba"
+  },
+  "compassOpen": {
+    "message": "Otvori sobu ove mega kartice u 3D-u"
+  },
+  "bubbleFilesOff": {
+    "message": "Bilješke nije moguće pročitati: pomoćnik Board nije postavljen."
+  },
+  "roomBack": {
+    "message": "Natrag u prethodnu sobu"
+  },
+  "roomWhere": {
+    "message": "Gdje ste u 3D-u"
+  },
+  "roomsInside": {
+    "message": "Sobe unutra"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Ova soba čuva se samo u ovom pregledniku; AI je ne vidi dok se pomoćnik Boarda ne ažurira.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Crtež u ovoj sobi gotovo je pun; najstarije linije premjestit će se u njezinu arhivu.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ najstarijih linija premješteno je u arhivu sobe kako bi bilo mjesta.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Paket"
+  },
+  "planFree": {
+    "message": "Besplatni paket"
+  },
+  "planPro": {
+    "message": "Paket Pro"
+  },
+  "planOwner": {
+    "message": "U ovoj kopiji uključene su sve značajke."
+  },
+  "planTestMode": {
+    "message": "Testni način: nema stvarnog plaćanja."
+  },
+  "planUpgrade": {
+    "message": "Nadogradi na Pro"
+  },
+  "planManage": {
+    "message": "Upravljaj paketom"
+  },
+  "planLogin": {
+    "message": "Već ste platili? Prijavite se"
+  },
+  "planPay": {
+    "message": "Plati testnom karticom"
+  },
+  "planPaidDone": {
+    "message": "Plaćeno. Možete zatvoriti ovu karticu."
+  },
+  "asksCount": {
+    "message": "Zahtjevi za vas: $1"
+  },
+  "asksPaste": {
+    "message": "Zalijepite svoj odgovor"
+  },
+  "asksSend": {
+    "message": "Pošalji odgovor"
+  },
+  "asksLoose": {
+    "message": "Megakartica bez naziva"
+  },
+  "megaUnloadHeading": {
+    "message": "Memorija"
+  },
+  "megaUnloadLabel": {
+    "message": "Rasteretiti megakartice u kojima nisam nakon"
+  },
+  "unloadNever": {
+    "message": "nikad"
+  },
+  "unloadMinutes": {
+    "message": "$1 min"
+  },
+  "unloadHour": {
+    "message": "1 sat"
+  },
+  "keptHint": {
+    "message": "Vaše ostale kartice su sačuvane. ‹ Natrag vraća vas na njih."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs je instaliran"
+  },
+  "welcomePin": {
+    "message": "Da bude pri ruci, kliknite ikonu slagalice u gornjem desnom kutu Chromea, a zatim pribadaču pored Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Kliknite ikonu Mega Tabs da otvorite ploču."
+  },
+  "welcomeOpenKey": {
+    "message": "Kliknite ikonu Mega Tabs ili pritisnite $1 da otvorite ploču."
+  },
+  "welcomeWhat": {
+    "message": "Megakartica je skup kartica na koji prelazite odjednom. Napravite je u ploči pomoću + Nova megakartica."
+  },
+  "notesNeedFolder": {
+    "message": "Za spremanje bilješki odaberite mapu. Pomoćnik iza Postavi neobavezan je, za sada za programere."
   }
 }

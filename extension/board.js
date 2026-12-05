@@ -16,6 +16,12 @@ const SAVE_MS = 500; // quiet time after typing before the file is saved
 const UNDO_MS = 10000; // how long "Deleted · Undo" stays
 
 const space = new URLSearchParams(location.search).get('space') || '';
+// ?compact=1 (C70): the Board inside the side panel's frame, about 292 px wide. The space's name is left out (the panel shows
+// it), the file list becomes a slim picker at the top, and the note and the canvas get the full width.
+const compact = new URLSearchParams(location.search).get('compact') === '1';
+if (compact) document.body.classList.add('compact');
+const pickEl = document.getElementById('pick');
+const rootEl = document.getElementById('list');
 const listEl = document.getElementById('files');
 const docEl = document.getElementById('doc');
 const bannerEl = document.getElementById('banner');
@@ -30,6 +36,7 @@ let groups = [];    // the names of the one-level folders, in order
 let spaceDir = '';  // the folder's absolute path, as the host reports it ('' for a picked folder)
 let folder = true;  // false when ~/Spaces/<space> does not exist
 let maxBytes = 0;   // the biggest file the storage takes: read from its ping/list, never written here
+let canOpen = false; // the host can open a file in the system's own app (its ping lists `open`); a picked folder cannot
 let store = null;   // the storage in use: the native host or the picked folder (storage.js)
 let fromLast = false; // the room was taken from "the file last open here", not from the address
 let room = roomOf(decodeURIComponent(location.hash.slice(1))); // 'notes' or 'canvas'
@@ -103,6 +110,24 @@ function alertBar(text, ...actions) {
   alertEl.replaceChildren(...(text ? [el('span', {}, text), ...actions] : []));
 }
 
+// "Open": asks the host to open one file in the app the system has for it (C68). Only with the host: a picked folder can
+// start nothing, so there is no control (openControl gives null). `name` is "file" or "Folder/file".
+async function openDefault(name) {
+  const parts = String(name).split('/');
+  if (!canOpen || parts.length > 2 || parts.some((x) => !x)) return false;
+  try {
+    await call('open', { space, ...(parts.length === 2 ? { folder: parts[0] } : {}), file: parts[parts.length - 1] });
+    return true;
+  } catch (e) {
+    toast(tr('openFailed', e.message || e.code || ''));
+    return false;
+  }
+}
+function openControl(name) {
+  if (!canOpen || !name) return null;
+  return el('button', { id: 'open-default', class: 'quiet', type: 'button', title: tr('openFileTitle'), onclick: () => openDefault(name) }, tr('openFile'));
+}
+
 function openSetup() {
   window.open(chrome.runtime.getURL('home.html#setup'), '_blank');
 }
@@ -113,6 +138,7 @@ function filesOff(why, ...extra) {
   const sig = JSON.stringify([why, extra.map((e) => e.id)]);
   if (sig === lastOff && !bannerEl.hidden) return;
   lastOff = sig;
+  newBtn.title = tr('notesNeedFolder'); // New note opens the folder picker until there is a store (C75 F10)
   banner(
     el('div', { class: 'off' }, tr('filesOffLead') + ' ', el('button', { class: 'quiet', id: 'setup', type: 'button', onclick: openSetup }, tr('setUp')), ...extra),
     why ? el('div', { class: 'why' }, why) : null,
@@ -203,6 +229,7 @@ async function begin(s) {
   store = s;
   const p = await call('ping');
   s.max = maxBytes = p.max || s.max || 0;
+  canOpen = s.kind === 'host' && Array.isArray(p.ops) && p.ops.includes('open');
   await call('watch', { space }); // also fine for a folder that is not there yet: the host waits for it
   lastOff = '';
   banner();
@@ -340,6 +367,12 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   }
 });
 
+// MEGATAB.md starts with a front matter block (--- urls: ... ---) that belongs to the machine: reading shows the
+// text under it. Editing still shows the whole file, so nothing is hidden from the person who owns it.
+const FRONT = /^\uFEFF?---[ \t]*\n[\s\S]*?\n---[ \t]*(?:\n|$)/;
+const isMegatab = (d) => !!d?.folder && /^megatab\.md$/i.test(d.file || '');
+const withoutFront = (d) => (isMegatab(d) ? d.text.replace(FRONT, '') : d.text);
+
 function render(md) {
   const html = marked.parse(md, { gfm: true });
   return DOMPurify.sanitize(html, { FORBID_TAGS: ['style', 'form', 'button', 'textarea', 'select', ...LOADERS], FORBID_ATTR: ['style', 'srcset', 'poster', 'background'] });
@@ -412,6 +445,8 @@ function drawList() {
       for (const f of inGroup) listEl.append(row(f, inCanvas));
     }
   }
+  const shown = find(current, all);
+  document.getElementById('pick-name').textContent = shown ? shownTitle(shown) : tr('filesLabel');
   newBtn.disabled = !folder;
   newBtn.textContent = tr(inCanvas ? 'newCanvas' : 'newNote');
   newBtn.title = tr(inCanvas ? 'newCanvasTitle' : 'newNoteTitle');
@@ -502,7 +537,7 @@ function showMatch(q) {
   }
 }
 
-// The document pane: the bar (name, status, Edit/Done, Open in Cursor), a conflict line when one is
+// The document pane: the bar (name, status, Edit/Done, Open), a conflict line when one is
 // pending, and the rendered text or the editor.
 function draw() {
   const d = doc;
@@ -521,7 +556,7 @@ function draw() {
         title: d.mode === 'edit' ? tr('backToReading') : tr('typeInFile'),
         onclick: () => (d.mode === 'edit' ? finishEdit() : startEdit()),
       }, d.mode === 'edit' ? tr('done') : tr('edit')),
-      f?.path ? el('a', { href: 'cursor://file' + encodeURI(f.path), title: tr('openCursorTitle') }, tr('openCursor')) : null));
+      openControl(d.key)));
   docEl.replaceChildren(bar);
   if (d.conflict) docEl.append(conflictBar(d));
   if (d.mode === 'edit') {
@@ -530,7 +565,7 @@ function draw() {
     mountEditor(d);
   } else {
     const body = el('div', { class: 'md' });
-    body.innerHTML = render(d.text);
+    body.innerHTML = render(withoutFront(d));
     docEl.append(body);
   }
   docEl.scrollTop = y;
@@ -850,8 +885,8 @@ async function openFile(key, remember, opts = {}) {
   }
   drawList();
   if (f.unreadable) {
-    docEl.replaceChildren(el('div', { class: 'doc-bar' }, el('span', {}, f.key), f.path ? el('a', { href: 'cursor://file' + encodeURI(f.path), title: tr('openCursorTitle') }, tr('openCursor')) : null),
-      el('div', { class: 'note' }, tr(f.path ? 'cannotOpenNoteCursor' : 'cannotOpenNote', f.unreadable)));
+    docEl.replaceChildren(el('div', { class: 'doc-bar' }, el('span', {}, f.key), openControl(f.key)),
+      el('div', { class: 'note' }, tr('cannotOpenNote', f.unreadable)));
     return;
   }
   let r;
@@ -910,7 +945,19 @@ async function refreshList() {
 
 // ---------------------------------------------------------------- New note
 
+// Compact: the picker opens and closes the list; picking a file closes it again
+function pickList(open) {
+  rootEl.classList.toggle('open', open);
+  pickEl.setAttribute('aria-expanded', String(open));
+}
+pickEl.addEventListener('click', () => pickList(!rootEl.classList.contains('open')));
+listEl.addEventListener('click', (e) => {
+  if (compact && e.target.closest?.('.file')) pickList(false);
+});
+
 newBtn.addEventListener('click', () => {
+  // No helper and no folder yet: a name typed now could only fail, so New note asks for the folder first (C75 F10)
+  if (!store) return chooseFolder();
   if (document.getElementById('new-name')) return;
   const inCanvas = room === 'canvas';
   const label = tr(inCanvas ? 'canvasName' : 'noteName');
@@ -1174,7 +1221,11 @@ document.addEventListener('keydown', (e) => {
     }
     return;
   }
-  if (e.key === 'Escape' && doc?.mode === 'edit') {
+  if (e.key === 'Escape' && rootEl.classList.contains('open') && !typing(e.target)) {
+    e.preventDefault();
+    pickList(false);
+    pickEl.focus();
+  } else if (e.key === 'Escape' && doc?.mode === 'edit') {
     e.preventDefault();
     finishEdit();
   } else if ((e.key === 'e' || e.key === 'E') && doc?.mode === 'read' && !typing(e.target) && !e.isComposing) {

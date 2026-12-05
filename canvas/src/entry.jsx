@@ -1,7 +1,9 @@
 // The bundle's one entry: window.MegatabsCanvas.mount(container, host) shows one .canvas file of a
 // space in `container` and returns a handle. The Board page (extension/canvas-room.js) is the only caller.
 //   host: { call(type, args), t(key, ...args) -> text in the person's language, space, file, folder?, max() -> bytes, drafts, render(md) -> safe html, noteTitle(file),
-//           openNote(file), openCanvas(file), cursorHref(file), dropped(),
+//           openNote(file), openCanvas(file), openFile(file) -> Promise<boolean> | null (the system's app for a file; null with a picked folder),
+//           openLink(url) (a link card: its page where it is already open, else a new tab), dropped(),
+//           rich: { katex() -> Promise<{ render(tex, display) }>, katexNow(), mermaid() -> Promise<{ render(source, palette) }> } (loaded when a card first needs one),
 //           readModel(file) -> Promise<{ bytes, key }> (a .glb/.gltf of the space, read only), three() -> Promise<MegatabsThree> }
 //   handle: { session, disk(entry), touch(), flush(), focusNode(id), view(), setView('2d'|'3d'), three() -> the 3D view's handle, unsafe, destroy() }
 
@@ -34,7 +36,7 @@ class Fence extends Component {
   }
 }
 
-async function mount(container, { call, t = enT, space, file, folder, max, drafts, render, noteTitle, openNote, openCanvas, cursorHref, dropped, readModel, three }) {
+async function mount(container, { call, t = enT, space, file, folder, max, drafts, render, noteTitle, openNote, openCanvas, openFile, openLink, rich, dropped, readModel, three }) {
   const session = new CanvasSession({ call, t, space, file, folder, max, drafts, normalize: (d) => roundtrip(d) });
   const doc = await session.load();
   let version = 0;
@@ -43,7 +45,7 @@ async function mount(container, { call, t = enT, space, file, folder, max, draft
   const host = {
     subscribe: (f) => (subs.add(f), () => subs.delete(f)),
     getVersion: () => version,
-    api: { t, render, noteTitle, openNote, openCanvas, cursorHref, dropped, readModel, three },
+    api: { t, render, noteTitle, openNote, openCanvas, openFile, openLink, rich, dropped, readModel, three },
   };
   const root = createRoot(container);
   const setApi = (a) => {

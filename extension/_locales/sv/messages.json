@@ -3,10 +3,10 @@
     "message": "sv"
   },
   "extName": {
-    "message": "Mega Tabs: utrymmen, anteckningar & canvas"
+    "message": "Mega Tabs: återställ flikar och utrymmen"
   },
   "extDescription": {
-    "message": "Byt flikuppsättning per projekt utan att ladda om. Anteckningar och en canvas som din AI också kan redigera. Privat och gratis."
+    "message": "Återställ stängda flikar, per utrymme. Byt flikuppsättning utan att ladda om. Inget konto, ingen gräns för utrymmen. Gratis."
   },
   "cmdOpen": {
     "message": "Öppna listan med arbetsytor"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Alla utrymmen"
   },
-  "switchSpace": {
-    "message": "Byt utrymme"
-  },
   "board": {
     "message": "Tavla"
   },
@@ -249,10 +246,10 @@
     "message": "Visa vid kanten"
   },
   "edgeToggle": {
-    "message": "Visa en liten växlare när pekaren stannar vid skärmkanten"
+    "message": "Visa ett fält med färgade rutor vid skärmkanten, en per space"
   },
   "edgeHelp": {
-    "message": "Håll pekaren stilla vid kanten en stund så visas dina megaflikar över sidan. Chrome frågar en gång om lov att köras på webbsidor. Växlaren läser inget från dem och skickar inget någonstans. Den visas inte på sidan för ny flik eller på chrome://-sidor."
+    "message": "Ett lugnt fält med färgade rutor, en per space, sitter vid kanten av webbsidor. Peka på det för att se namnen och klicka på en ruta för att visa det spacets senast använda megaflik. Den första rutan går tillbaka till föregående megaflik. Chrome frågar en gång om tillstånd att köras på webbsidor. Fältet läser ingenting från dem och skickar ingenting någonstans. Det visas inte på sidan för ny flik eller på chrome://-sidor."
   },
   "side": {
     "message": "Sida"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Skriv i den här filen (E)"
   },
-  "openCursor": {
-    "message": "Öppna i Cursor"
+  "openFile": {
+    "message": "Öppna"
   },
-  "openCursorTitle": {
-    "message": "Öppna den här filen i Cursor"
+  "openFileTitle": {
+    "message": "Öppna den här filen i standardappen"
+  },
+  "openFailed": {
+    "message": "Filen kunde inte öppnas ($1)."
   },
   "typeHere": {
     "message": "Skriv här."
@@ -435,7 +435,7 @@
     "message": "Sparad"
   },
   "mixedEol": {
-    "message": "Blandade radslut: redigera den här filen i Cursor."
+    "message": "Blandade radslut: redigera den här filen i ett annat redigeringsprogram."
   },
   "notSavedWhy": {
     "message": "Inte sparad ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Den här filen kan inte öppnas här ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Den här filen kan inte öppnas här ($1). Cursor kan."
-  },
   "cannotOpenCanvas": {
     "message": "Den här canvasen kan inte öppnas här ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Den här canvasen kan inte öppnas här ($1). Cursor kan."
   },
   "waitingStorage": {
     "message": "Väntar på tavlans lagring."
@@ -642,7 +636,7 @@
     "message": "Kort av typen $1"
   },
   "sInvalid": {
-    "message": "Den här filen är inte JSON Canvas ($1). Rätta den i Cursor; under tiden sparas inget här."
+    "message": "Den här filen är inte JSON Canvas ($1). Rätta den i ett annat redigeringsprogram; under tiden sparas inget här."
   },
   "sInvalidNow": {
     "message": "Ändrad på disken och nu inte JSON Canvas ($1). Inget sparas här förrän den är giltig igen."
@@ -702,7 +696,10 @@
     "message": "Den här canvasen kunde inte ritas ($1)."
   },
   "cvDrawFail2": {
-    "message": "Inget har ändrats på disken. Öppna i Cursor eller välj en annan canvas."
+    "message": "Inget har ändrats på disken. Öppna den i ett annat redigeringsprogram eller välj en annan canvas."
+  },
+  "cvDiagramFailed": {
+    "message": "Det här diagrammet kunde inte ritas ($1)."
   },
   "statusDeleted": {
     "message": "Borttagen på disken"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 megaflikar"
+  },
+  "spaceColor": {
+    "message": "Färg på detta utrymme"
+  },
+  "colorBlue": {
+    "message": "Blå"
+  },
+  "colorGreen": {
+    "message": "Grön"
+  },
+  "colorAmber": {
+    "message": "Bärnsten"
+  },
+  "colorRose": {
+    "message": "Rosa"
+  },
+  "colorViolet": {
+    "message": "Violett"
+  },
+  "colorNone": {
+    "message": "Ingen färg"
+  },
+  "moodWork": {
+    "message": "Arbete"
+  },
+  "moodLearn": {
+    "message": "Lärande"
+  },
+  "moodRest": {
+    "message": "Vila"
+  },
+  "moodLabel": {
+    "message": "Etikett, till exempel arbete, lärande eller vila"
+  },
+  "pickMega": {
+    "message": "Välj en megaflik att öppna, eller starta en ny."
+  },
+  "modeTabs": {
+    "message": "Flikar"
+  },
+  "viewLabel": {
+    "message": "Panelvy"
+  },
+  "notesHereTitle": {
+    "message": "Visa anteckningarna för $1 här i panelen"
+  },
+  "howToggle": {
+    "message": "Visa raden ”så fungerar det” under den aktuella megafliken"
+  },
+  "panelHeading": {
+    "message": "Panel"
+  },
+  "edgeSize": {
+    "message": "Fältets storlek"
+  },
+  "edgeSizeS": {
+    "message": "Liten"
+  },
+  "edgeSizeM": {
+    "message": "Medel"
+  },
+  "edgeSizeL": {
+    "message": "Stor"
+  },
+  "edgeSizeHidden": {
+    "message": "Dolt tills jag låter pekaren vila vid kanten"
+  },
+  "edgeSizeDrawer": {
+    "message": "Hela panelen, när jag låter pekaren vila vid kanten"
+  },
+  "keepOpen": {
+    "message": "Håll öppen"
+  },
+  "edgeBack": {
+    "message": "Tillbaka"
+  },
+  "backBtn": {
+    "message": "Tillbaka"
+  },
+  "backTitle": {
+    "message": "Tillbaka till $1"
+  },
+  "closedHead": {
+    "message": "Nyligen stängda"
+  },
+  "closedReopen": {
+    "message": "Öppna $1 igen i $2"
+  },
+  "closedMore": {
+    "message": "Visa alla ($1)"
+  },
+  "closedFewer": {
+    "message": "Visa färre"
+  },
+  "closedFold": {
+    "message": "Stängda: $1"
+  },
+  "roomButton": {
+    "message": "Rum"
+  },
+  "compassOpen": {
+    "message": "Öppna den här megaflikens rum i 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Dina anteckningar kunde inte läsas: Board-hjälparen är inte inställd."
+  },
+  "roomBack": {
+    "message": "Tillbaka till förra rummet"
+  },
+  "roomWhere": {
+    "message": "Var du är i 3D"
+  },
+  "roomsInside": {
+    "message": "Rum inuti"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Det här rummet sparas bara i den här webbläsaren; AI:n kan inte se det förrän Board-hjälparen har uppdaterats.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Teckningen i det här rummet är nästan full; de äldsta strecken flyttas till rummets arkiv.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ av de äldsta strecken har flyttats till rummets arkiv för att ge plats.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Abonnemang"
+  },
+  "planFree": {
+    "message": "Gratisabonnemang"
+  },
+  "planPro": {
+    "message": "Pro-abonnemang"
+  },
+  "planOwner": {
+    "message": "Alla funktioner är på i den här kopian."
+  },
+  "planTestMode": {
+    "message": "Testläge: ingen riktig betalning."
+  },
+  "planUpgrade": {
+    "message": "Uppgradera till Pro"
+  },
+  "planManage": {
+    "message": "Hantera abonnemang"
+  },
+  "planLogin": {
+    "message": "Redan betalat? Logga in"
+  },
+  "planPay": {
+    "message": "Betala med ett testkort"
+  },
+  "planPaidDone": {
+    "message": "Betalt. Du kan stänga den här fliken."
+  },
+  "asksCount": {
+    "message": "Förfrågningar till dig: $1"
+  },
+  "asksPaste": {
+    "message": "Klistra in ditt svar"
+  },
+  "asksSend": {
+    "message": "Skicka svar"
+  },
+  "asksLoose": {
+    "message": "Megaflik utan namn"
+  },
+  "megaUnloadHeading": {
+    "message": "Minne"
+  },
+  "megaUnloadLabel": {
+    "message": "Frigör megaflikar jag inte är i efter"
+  },
+  "unloadNever": {
+    "message": "aldrig"
+  },
+  "unloadMinutes": {
+    "message": "$1 minuter"
+  },
+  "unloadHour": {
+    "message": "1 timme"
+  },
+  "keptHint": {
+    "message": "Dina andra flikar finns kvar. ‹ Tillbaka tar dig till dem."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs är installerat"
+  },
+  "welcomePin": {
+    "message": "För att ha det nära till hands, klicka på pusselbiten uppe till höger i Chrome och sedan på nålen bredvid Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Klicka på Mega Tabs-ikonen för att öppna panelen."
+  },
+  "welcomeOpenKey": {
+    "message": "Klicka på Mega Tabs-ikonen eller tryck på $1 för att öppna panelen."
+  },
+  "welcomeWhat": {
+    "message": "En megaflik är en uppsättning flikar som du byter till i ett svep. Skapa en i panelen med + Ny megaflik."
+  },
+  "notesNeedFolder": {
+    "message": "Välj en mapp för att spara anteckningar. Hjälparen bakom Konfigurera är valfri, än så länge för utvecklare."
   }
 }

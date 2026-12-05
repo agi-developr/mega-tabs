@@ -3,10 +3,10 @@
     "message": "lt"
   },
   "extName": {
-    "message": "Mega Tabs: erdvės, užrašai ir drobė"
+    "message": "Mega Tabs: kortelių atkūrimas ir erdvės"
   },
   "extDescription": {
-    "message": "Keiskite kortelių rinkinį pagal projektą be įkėlimo iš naujo. Šalia užrašai ir drobė, kurią redaguoja ir jūsų AI. Nemokama."
+    "message": "Atkurkite uždarytas korteles kiekvienoje erdvėje. Keiskite rinkinį be įkėlimo iš naujo. Be paskyros, be erdvių limito. Nemokama."
   },
   "cmdOpen": {
     "message": "Atidaryti darbo sričių sąrašą"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Visos erdvės"
   },
-  "switchSpace": {
-    "message": "Keisti erdvę"
-  },
   "board": {
     "message": "Lenta"
   },
@@ -249,10 +246,10 @@
     "message": "Rodymas krašte"
   },
   "edgeToggle": {
-    "message": "Rodyti mažą jungiklį, kai žymeklis sustoja ekrano krašte"
+    "message": "Rodyti spalvotų kvadratų juostą ekrano krašte, po vieną kiekvienai erdvei"
   },
   "edgeHelp": {
-    "message": "Palaikykite žymeklį akimirką prie krašto ir jūsų megakortelės pasirodys virš puslapio. „Chrome“ vieną kartą paprašys leidimo veikti tinklalapiuose. Jungiklis iš jų nieko neskaito ir niekur nieko nesiunčia. Jis nerodomas naujos kortelės puslapyje ir chrome:// puslapiuose."
+    "message": "Rami spalvotų kvadratų juosta, po vieną kiekvienai erdvei, yra tinklalapių krašte. Užveskite žymeklį, kad pamatytumėte pavadinimus, ir spustelėkite kvadratą, kad būtų parodyta paskutinė tos erdvės megakortelė. Pirmas kvadratas grąžina į ankstesnę megakortelę. „Chrome“ vieną kartą paprašo leidimo veikti tinklalapiuose. Juosta iš jų nieko neskaito ir niekur nieko nesiunčia. Ji nerodoma naujo skirtuko puslapyje ar chrome:// puslapiuose."
   },
   "side": {
     "message": "Pusė"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Rašyti į šį failą (E)"
   },
-  "openCursor": {
-    "message": "Atidaryti „Cursor“"
+  "openFile": {
+    "message": "Atidaryti"
   },
-  "openCursorTitle": {
-    "message": "Atidaryti šį failą „Cursor“"
+  "openFileTitle": {
+    "message": "Atidaryti šį failą numatytąja programa"
+  },
+  "openFailed": {
+    "message": "Failo nepavyko atidaryti ($1)."
   },
   "typeHere": {
     "message": "Rašykite čia."
@@ -435,7 +435,7 @@
     "message": "Išsaugota"
   },
   "mixedEol": {
-    "message": "Mišrios eilučių pabaigos: redaguokite šį failą „Cursor“."
+    "message": "Mišrios eilučių pabaigos: redaguokite šį failą kitu redaktoriumi."
   },
   "notSavedWhy": {
     "message": "Neišsaugota ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Šio failo čia atidaryti negalima ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Šio failo čia atidaryti negalima ($1). „Cursor“ gali."
-  },
   "cannotOpenCanvas": {
     "message": "Šios drobės čia atidaryti negalima ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Šios drobės čia atidaryti negalima ($1). „Cursor“ gali."
   },
   "waitingStorage": {
     "message": "Laukiama lentos saugyklos."
@@ -642,7 +636,7 @@
     "message": "$1 tipo kortelė"
   },
   "sInvalid": {
-    "message": "Šis failas nėra JSON Canvas ($1). Pataisykite jį „Cursor“; kol kas čia nieko neišsaugoma."
+    "message": "Šis failas nėra JSON Canvas ($1). Pataisykite jį kitu redaktoriumi; kol kas čia nieko neišsaugoma."
   },
   "sInvalidNow": {
     "message": "Pakeista diske ir dabar tai nėra JSON Canvas ($1). Čia nieko neišsaugoma, kol vėl taps tinkamas."
@@ -702,7 +696,10 @@
     "message": "Šios drobės nepavyko nupiešti ($1)."
   },
   "cvDrawFail2": {
-    "message": "Diske niekas nepasikeitė. Atidarykite „Cursor“ arba pasirinkite kitą drobę."
+    "message": "Diske niekas nepasikeitė. Atidarykite jį kitu redaktoriumi arba pasirinkite kitą drobę."
+  },
+  "cvDiagramFailed": {
+    "message": "Šios diagramos nepavyko nubraižyti ($1)."
   },
   "statusDeleted": {
     "message": "Ištrinta diske"
@@ -733,5 +730,225 @@
   },
   "megaTabs_few": {
     "message": "$1 megakortelės"
+  },
+  "spaceColor": {
+    "message": "Šios erdvės spalva"
+  },
+  "colorBlue": {
+    "message": "Mėlyna"
+  },
+  "colorGreen": {
+    "message": "Žalia"
+  },
+  "colorAmber": {
+    "message": "Gintaro"
+  },
+  "colorRose": {
+    "message": "Rožinė"
+  },
+  "colorViolet": {
+    "message": "Violetinė"
+  },
+  "colorNone": {
+    "message": "Be spalvos"
+  },
+  "moodWork": {
+    "message": "Darbas"
+  },
+  "moodLearn": {
+    "message": "Mokymasis"
+  },
+  "moodRest": {
+    "message": "Poilsis"
+  },
+  "moodLabel": {
+    "message": "Etiketė, pvz., darbas, mokymasis ar poilsis"
+  },
+  "pickMega": {
+    "message": "Pasirinkite megakortelę, kad ją atidarytumėte, arba pradėkite naują."
+  },
+  "modeTabs": {
+    "message": "Kortelės"
+  },
+  "viewLabel": {
+    "message": "Skydelio rodinys"
+  },
+  "notesHereTitle": {
+    "message": "Rodyti erdvės $1 užrašus čia, skydelyje"
+  },
+  "howToggle": {
+    "message": "Rodyti eilutę „kaip tai veikia“ po dabartine megakortele"
+  },
+  "panelHeading": {
+    "message": "Skydelis"
+  },
+  "edgeSize": {
+    "message": "Juostos dydis"
+  },
+  "edgeSizeS": {
+    "message": "Maža"
+  },
+  "edgeSizeM": {
+    "message": "Vidutinė"
+  },
+  "edgeSizeL": {
+    "message": "Didelė"
+  },
+  "edgeSizeHidden": {
+    "message": "Paslėpta, kol sustabdau žymeklį krašte"
+  },
+  "edgeSizeDrawer": {
+    "message": "Visas skydelis, kai palaikau žymeklį prie krašto"
+  },
+  "keepOpen": {
+    "message": "Palikti atidarytą"
+  },
+  "edgeBack": {
+    "message": "Atgal"
+  },
+  "backBtn": {
+    "message": "Atgal"
+  },
+  "backTitle": {
+    "message": "Atgal į $1"
+  },
+  "closedHead": {
+    "message": "Neseniai uždaryta"
+  },
+  "closedReopen": {
+    "message": "Vėl atidaryti $1 čia: $2"
+  },
+  "closedMore": {
+    "message": "Rodyti viską ($1)"
+  },
+  "closedFewer": {
+    "message": "Rodyti mažiau"
+  },
+  "closedFold": {
+    "message": "Uždaryta: $1"
+  },
+  "roomButton": {
+    "message": "Kambarys"
+  },
+  "compassOpen": {
+    "message": "Atverti šio mega skirtuko kambarį 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Užrašų nepavyko perskaityti: Board pagalbininkas nenustatytas."
+  },
+  "roomBack": {
+    "message": "Atgal į ankstesnį kambarį"
+  },
+  "roomWhere": {
+    "message": "Kur esate 3D"
+  },
+  "roomsInside": {
+    "message": "Kambariai viduje"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Šis kambarys laikomas tik šioje naršyklėje; DI jo nemato, kol neatnaujintas Board pagalbininkas.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Šio kambario piešinys beveik pilnas; seniausios linijos keliaus į jo archyvą.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ seniausių linijų perkelta į kambario archyvą, kad atsirastų vietos.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Planas"
+  },
+  "planFree": {
+    "message": "Nemokamas planas"
+  },
+  "planPro": {
+    "message": "Planas Pro"
+  },
+  "planOwner": {
+    "message": "Šioje kopijoje įjungtos visos funkcijos."
+  },
+  "planTestMode": {
+    "message": "Bandomasis režimas: tikro mokėjimo nėra."
+  },
+  "planUpgrade": {
+    "message": "Pereiti prie Pro"
+  },
+  "planManage": {
+    "message": "Tvarkyti planą"
+  },
+  "planLogin": {
+    "message": "Jau sumokėjote? Prisijunkite"
+  },
+  "planPay": {
+    "message": "Mokėti bandomąja kortele"
+  },
+  "planPaidDone": {
+    "message": "Sumokėta. Galite uždaryti šį skirtuką."
+  },
+  "asksCount": {
+    "message": "Prašymai jums: $1"
+  },
+  "asksPaste": {
+    "message": "Įklijuokite savo atsakymą"
+  },
+  "asksSend": {
+    "message": "Siųsti atsakymą"
+  },
+  "asksLoose": {
+    "message": "Megakortelė be pavadinimo"
+  },
+  "megaUnloadHeading": {
+    "message": "Atmintis"
+  },
+  "megaUnloadLabel": {
+    "message": "Iškrauti megakortelės, kuriose nesu, po"
+  },
+  "unloadNever": {
+    "message": "niekada"
+  },
+  "unloadMinutes": {
+    "message": "$1 min."
+  },
+  "unloadHour": {
+    "message": "1 val."
+  },
+  "keptHint": {
+    "message": "Kitos jūsų kortelės išsaugotos. Paspaudę ‹ Atgal, prie jų sugrįšite."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs įdiegta"
+  },
+  "welcomePin": {
+    "message": "Norėdami turėti po ranka, spustelėkite dėlionės detalės piktogramą viršutiniame dešiniajame „Chrome“ kampe, tada – smeigtuką šalia Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Spustelėkite Mega Tabs piktogramą, kad atidarytumėte jos skydelį."
+  },
+  "welcomeOpenKey": {
+    "message": "Spustelėkite Mega Tabs piktogramą arba paspauskite $1, kad atidarytumėte jos skydelį."
+  },
+  "welcomeWhat": {
+    "message": "Megakortelė yra kortelių rinkinys, į kurį persijungiate vienu žingsniu. Sukurkite ją skydelyje paspausdami + Nauja megakortelė."
+  },
+  "notesNeedFolder": {
+    "message": "Norėdami saugoti užrašus, pasirinkite aplanką. Pagalbininkas už Nustatyti neprivalomas, kol kas skirtas kūrėjams."
   }
 }

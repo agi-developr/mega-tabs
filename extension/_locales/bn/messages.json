@@ -3,10 +3,10 @@
     "message": "bn"
   },
   "extName": {
-    "message": "Mega Tabs: স্পেস, নোট ও ক্যানভাস"
+    "message": "Mega Tabs: বন্ধ ট্যাব ফিরিয়ে আনুন ও স্পেস"
   },
   "extDescription": {
-    "message": "রিলোড ছাড়াই প্রজেক্ট অনুযায়ী ট্যাব সেট বদলান। সঙ্গে নোট ও ক্যানভাস, যা আপনার AI-ও সম্পাদনা করতে পারে। ব্যক্তিগত ও বিনামূল্যে।"
+    "message": "বন্ধ ট্যাব ফিরিয়ে আনুন, প্রতিটি স্পেসে আলাদা। রিলোড ছাড়াই ট্যাব সেট বদলান। অ্যাকাউন্ট লাগে না, স্পেসের সীমা নেই। বিনামূল্যে।"
   },
   "cmdOpen": {
     "message": "ওয়ার্কস্পেসের তালিকা খুলুন"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "সব স্পেস"
   },
-  "switchSpace": {
-    "message": "স্পেস বদলান"
-  },
   "board": {
     "message": "বোর্ড"
   },
@@ -249,10 +246,10 @@
     "message": "প্রান্তে দেখানো"
   },
   "edgeToggle": {
-    "message": "কার্সর স্ক্রিনের প্রান্তে থামলে একটি ছোট সুইচার দেখান"
+    "message": "স্ক্রিনের প্রান্তে রঙিন বর্গের একটি রেল দেখান, প্রতিটি স্পেসের জন্য একটি"
   },
   "edgeHelp": {
-    "message": "কার্সর প্রান্তে কিছুক্ষণ রাখুন, আপনার মেগা ট্যাবগুলো পেজের ওপর ভেসে উঠবে। ওয়েব পেজে চলার জন্য Chrome একবার অনুমতি চাইবে। সুইচার পেজ থেকে কিছু পড়ে না, কোথাও কিছু পাঠায় না। নতুন ট্যাব পেজ ও chrome:// পেজে এটি দেখা যায় না।"
+    "message": "রঙিন বর্গের একটি শান্ত রেল, প্রতিটি স্পেসের জন্য একটি, ওয়েব পেজের প্রান্তে থাকে। নাম দেখতে এর ওপর পয়েন্টার রাখুন, আর কোনো বর্গে ক্লিক করলে সেই স্পেসের সর্বশেষ মেগা ট্যাব দেখা যায়। প্রথম বর্গটি আগের মেগা ট্যাবে ফিরে যায়। ওয়েব পেজে চলার জন্য Chrome একবার অনুমতি চাইবে। রেলটি পেজ থেকে কিছু পড়ে না, কোথাও কিছু পাঠায় না। নতুন ট্যাব পেজ ও chrome:// পেজে এটি দেখা যায় না।"
   },
   "side": {
     "message": "পাশ"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "এই ফাইলে লিখুন (E)"
   },
-  "openCursor": {
-    "message": "Cursor-এ খুলুন"
+  "openFile": {
+    "message": "খুলুন"
   },
-  "openCursorTitle": {
-    "message": "এই ফাইলটি Cursor-এ খুলুন"
+  "openFileTitle": {
+    "message": "এই ফাইলটি ডিফল্ট অ্যাপে খুলুন"
+  },
+  "openFailed": {
+    "message": "ফাইলটি খোলা যায়নি ($1)।"
   },
   "typeHere": {
     "message": "এখানে লিখুন।"
@@ -435,7 +435,7 @@
     "message": "সংরক্ষিত"
   },
   "mixedEol": {
-    "message": "মেশানো লাইনের শেষ: এই ফাইলটি Cursor-এ সম্পাদনা করুন।"
+    "message": "মেশানো লাইনের শেষ: এই ফাইলটি অন্য কোনো এডিটরে সম্পাদনা করুন।"
   },
   "notSavedWhy": {
     "message": "সংরক্ষিত হয়নি ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "এই ফাইলটি এখানে খোলা যায় না ($1)।"
   },
-  "cannotOpenNoteCursor": {
-    "message": "এই ফাইলটি এখানে খোলা যায় না ($1)। Cursor পারে।"
-  },
   "cannotOpenCanvas": {
     "message": "এই ক্যানভাসটি এখানে খোলা যায় না ($1)।"
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "এই ক্যানভাসটি এখানে খোলা যায় না ($1)। Cursor পারে।"
   },
   "waitingStorage": {
     "message": "বোর্ড স্টোরেজের অপেক্ষায়।"
@@ -642,7 +636,7 @@
     "message": "$1 ধরনের কার্ড"
   },
   "sInvalid": {
-    "message": "এই ফাইল JSON Canvas নয় ($1)। Cursor-এ ঠিক করুন; ততক্ষণ এখানে কিছু সংরক্ষিত হবে না।"
+    "message": "এই ফাইল JSON Canvas নয় ($1)। অন্য কোনো এডিটরে ঠিক করুন; ততক্ষণ এখানে কিছু সংরক্ষিত হবে না।"
   },
   "sInvalidNow": {
     "message": "ডিস্কে বদলেছে এবং এখন JSON Canvas নয় ($1)। আবার বৈধ না হওয়া পর্যন্ত এখানে কিছু সংরক্ষিত হবে না।"
@@ -702,7 +696,10 @@
     "message": "এই ক্যানভাস আঁকা যায়নি ($1)।"
   },
   "cvDrawFail2": {
-    "message": "ডিস্কে কিছু বদলায়নি। Cursor-এ খুলুন বা অন্য ক্যানভাস বেছে নিন।"
+    "message": "ডিস্কে কিছু বদলায়নি। অন্য কোনো এডিটরে খুলুন বা অন্য ক্যানভাস বেছে নিন।"
+  },
+  "cvDiagramFailed": {
+    "message": "এই ডায়াগ্রাম আঁকা যায়নি ($1)।"
   },
   "statusDeleted": {
     "message": "ডিস্কে মুছে গেছে"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1টি মেগা ট্যাব"
+  },
+  "spaceColor": {
+    "message": "এই স্পেসের রং"
+  },
+  "colorBlue": {
+    "message": "নীল"
+  },
+  "colorGreen": {
+    "message": "সবুজ"
+  },
+  "colorAmber": {
+    "message": "অ্যাম্বার"
+  },
+  "colorRose": {
+    "message": "গোলাপি"
+  },
+  "colorViolet": {
+    "message": "বেগুনি"
+  },
+  "colorNone": {
+    "message": "কোনো রং নেই"
+  },
+  "moodWork": {
+    "message": "কাজ"
+  },
+  "moodLearn": {
+    "message": "শেখা"
+  },
+  "moodRest": {
+    "message": "বিশ্রাম"
+  },
+  "moodLabel": {
+    "message": "লেবেল, যেমন কাজ, শেখা বা বিশ্রাম"
+  },
+  "pickMega": {
+    "message": "খুলতে একটি মেগা ট্যাব বেছে নিন, অথবা নতুন একটি শুরু করুন।"
+  },
+  "modeTabs": {
+    "message": "ট্যাব"
+  },
+  "viewLabel": {
+    "message": "প্যানেলের ভিউ"
+  },
+  "notesHereTitle": {
+    "message": "$1-এর নোট এখানে, প্যানেলে দেখান"
+  },
+  "howToggle": {
+    "message": "বর্তমান মেগা ট্যাবের নিচে “কীভাবে কাজ করে” লাইনটি দেখান"
+  },
+  "panelHeading": {
+    "message": "প্যানেল"
+  },
+  "edgeSize": {
+    "message": "রেলের আকার"
+  },
+  "edgeSizeS": {
+    "message": "ছোট"
+  },
+  "edgeSizeM": {
+    "message": "মাঝারি"
+  },
+  "edgeSizeL": {
+    "message": "বড়"
+  },
+  "edgeSizeHidden": {
+    "message": "প্রান্তে পয়েন্টার রাখার আগে পর্যন্ত লুকানো"
+  },
+  "edgeSizeDrawer": {
+    "message": "পুরো প্যানেল, যখন আমি পয়েন্টার প্রান্তে রাখি"
+  },
+  "keepOpen": {
+    "message": "খোলা রাখুন"
+  },
+  "edgeBack": {
+    "message": "ফিরে যান"
+  },
+  "backBtn": {
+    "message": "পিছনে"
+  },
+  "backTitle": {
+    "message": "$1-এ ফিরুন"
+  },
+  "closedHead": {
+    "message": "সম্প্রতি বন্ধ করা"
+  },
+  "closedReopen": {
+    "message": "$2-এ $1 আবার খুলুন"
+  },
+  "closedMore": {
+    "message": "সব দেখান ($1)"
+  },
+  "closedFewer": {
+    "message": "কম দেখান"
+  },
+  "closedFold": {
+    "message": "বন্ধ: $1"
+  },
+  "roomButton": {
+    "message": "ঘর"
+  },
+  "compassOpen": {
+    "message": "এই মেগা ট্যাবের ঘর 3D-তে খুলুন"
+  },
+  "bubbleFilesOff": {
+    "message": "আপনার নোট পড়া যায়নি: Board সহায়ক সেট আপ করা নেই।"
+  },
+  "roomBack": {
+    "message": "আগের ঘরে ফিরুন"
+  },
+  "roomWhere": {
+    "message": "আপনি 3D-তে কোথায়"
+  },
+  "roomsInside": {
+    "message": "ভেতরের ঘর"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "এই ঘরটি শুধু এই ব্রাউজারে রাখা আছে; Board সহায়ক আপডেট না হওয়া পর্যন্ত AI এটি দেখতে পায় না।",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "এই ঘরের আঁকা প্রায় পূর্ণ; সবচেয়ে পুরোনো রেখাগুলো এর আর্কাইভে যাবে।",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "জায়গা করতে সবচেয়ে পুরোনো $COUNT$টি রেখা এই ঘরের আর্কাইভে সরানো হয়েছে।",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "প্ল্যান"
+  },
+  "planFree": {
+    "message": "ফ্রি প্ল্যান"
+  },
+  "planPro": {
+    "message": "Pro প্ল্যান"
+  },
+  "planOwner": {
+    "message": "এই কপিতে সব ফিচার চালু আছে।"
+  },
+  "planTestMode": {
+    "message": "টেস্ট মোড: আসল পেমেন্ট নয়।"
+  },
+  "planUpgrade": {
+    "message": "Pro-তে আপগ্রেড করুন"
+  },
+  "planManage": {
+    "message": "প্ল্যান পরিচালনা"
+  },
+  "planLogin": {
+    "message": "আগেই পেমেন্ট করেছেন? লগ ইন করুন"
+  },
+  "planPay": {
+    "message": "টেস্ট কার্ড দিয়ে পেমেন্ট করুন"
+  },
+  "planPaidDone": {
+    "message": "পেমেন্ট হয়েছে। এই ট্যাব বন্ধ করতে পারেন।"
+  },
+  "asksCount": {
+    "message": "আপনার জন্য অনুরোধ: $1"
+  },
+  "asksPaste": {
+    "message": "আপনার উত্তর পেস্ট করুন"
+  },
+  "asksSend": {
+    "message": "উত্তর পাঠান"
+  },
+  "asksLoose": {
+    "message": "নামহীন মেগা ট্যাব"
+  },
+  "megaUnloadHeading": {
+    "message": "মেমরি"
+  },
+  "megaUnloadLabel": {
+    "message": "আমি যে মেগা ট্যাবে নেই সেগুলো আনলোড করুন"
+  },
+  "unloadNever": {
+    "message": "কখনও না"
+  },
+  "unloadMinutes": {
+    "message": "$1 মিনিট"
+  },
+  "unloadHour": {
+    "message": "১ ঘণ্টা"
+  },
+  "keptHint": {
+    "message": "আপনার অন্য ট্যাবগুলো রাখা আছে। ‹ পিছনে চাপলে সেগুলোতে ফিরে যাবেন।"
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs ইনস্টল হয়েছে"
+  },
+  "welcomePin": {
+    "message": "হাতের কাছে রাখতে Chrome-এর উপরে ডানদিকে পাজলের টুকরো আইকনে ক্লিক করুন, তারপর Mega Tabs-এর পাশের পিনে।"
+  },
+  "welcomeOpen": {
+    "message": "প্যানেল খুলতে Mega Tabs আইকনে ক্লিক করুন।"
+  },
+  "welcomeOpenKey": {
+    "message": "প্যানেল খুলতে Mega Tabs আইকনে ক্লিক করুন বা $1 চাপুন।"
+  },
+  "welcomeWhat": {
+    "message": "মেগা ট্যাব হলো একসঙ্গে বদলে যাওয়া ট্যাবের একটি সেট। প্যানেলে + নতুন মেগা ট্যাব দিয়ে একটি বানান।"
+  },
+  "notesNeedFolder": {
+    "message": "নোট রাখতে একটি ফোল্ডার বেছে নিন। সেট আপ-এর পেছনের সহায়কটি ঐচ্ছিক, আপাতত ডেভেলপারদের জন্য।"
   }
 }

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <!-- the room page loads nothing from the network (MT-Ship2 T1): the backstop to the guards in bubble-boot.js -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title></title>
+  <link rel="stylesheet" href="bubble/bubble.css">
+  <style>.mt-blocked { color: #8a847a; font-style: italic; }
+  /* the quiet line sits in the bottom corner, clear of the room's centred hint and its Home button (store walk 2026-12-04) */
+  .files-off { position: fixed; inset-inline-end: 24px; bottom: 24px; max-width: 320px; text-align: end; margin: 0; font: 12px/1.4 -apple-system, Helvetica, sans-serif; color: #8a847a; z-index: 20; pointer-events: none; }
+  /* MT-Ship5: no making things in this build: the Make word is never drawn; M shows one line at the top (bubble-boot.js) */
+  html:not(.make-on) .bubble-make { display: none !important; }
+  .no-make { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); margin: 0; padding: 6px 14px; border-radius: 12px; background: rgba(255,255,255,.9); font: 14px -apple-system, Helvetica, sans-serif; color: #4a463f; z-index: 22; pointer-events: none; }</style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="bubble-store.js"></script>
+  <script src="bubble-boot.js"></script>
+</body>
+</html>

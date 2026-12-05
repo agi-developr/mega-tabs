@@ -3,10 +3,10 @@
     "message": "hu"
   },
   "extName": {
-    "message": "Mega Tabs: terek, jegyzetek és vászon"
+    "message": "Mega Tabs: lapok visszaállítása és terek"
   },
   "extDescription": {
-    "message": "Projektenként váltson lapkészletet újratöltés nélkül. Mellé jegyzetek és vászon, amit az AI is szerkeszthet. Privát, ingyenes."
+    "message": "Állítsa vissza a bezárt lapokat, terenként. Váltson készletet újratöltés nélkül. Fiók nélkül, a terek száma nem korlátozott."
   },
   "cmdOpen": {
     "message": "Munkaterületek listájának megnyitása"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Minden tér"
   },
-  "switchSpace": {
-    "message": "Tér váltása"
-  },
   "board": {
     "message": "Tábla"
   },
@@ -249,10 +246,10 @@
     "message": "Megjelenés a szélen"
   },
   "edgeToggle": {
-    "message": "Kis váltó megjelenítése, ha a mutató a képernyő szélén marad"
+    "message": "Színes négyzetekből álló sáv megjelenítése a képernyő szélén, térenként egy négyzet"
   },
   "edgeHelp": {
-    "message": "Tartsa a mutatót egy pillanatra a szélen, és a megalapok megjelennek az oldal fölött. A Chrome egyszer engedélyt kér a weboldalakon való futáshoz. A váltó nem olvas ki semmit belőlük, és nem küld sehova semmit. Az új lap oldalán és a chrome:// oldalakon nem jelenik meg."
+    "message": "Színes négyzetekből álló csendes sáv, térenként egy négyzet, áll a weboldalak szélén. Mutasson rá a nevek megtekintéséhez, és kattintson egy négyzetre az adott tér utoljára használt megalapjának megjelenítéséhez. Az első négyzet az előző megalapra lép vissza. A Chrome egyszer kér engedélyt, hogy weboldalakon fusson. A sáv nem olvas ki belőlük semmit, és semmit nem küld sehová. Az új lap oldalán és a chrome:// oldalakon nem jelenik meg."
   },
   "side": {
     "message": "Oldal"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Írás ebbe a fájlba (E)"
   },
-  "openCursor": {
-    "message": "Megnyitás Cursorban"
+  "openFile": {
+    "message": "Megnyitás"
   },
-  "openCursorTitle": {
-    "message": "A fájl megnyitása Cursorban"
+  "openFileTitle": {
+    "message": "A fájl megnyitása az alapértelmezett alkalmazással"
+  },
+  "openFailed": {
+    "message": "A fájlt nem sikerült megnyitni ($1)."
   },
   "typeHere": {
     "message": "Írjon ide."
@@ -435,7 +435,7 @@
     "message": "Mentve"
   },
   "mixedEol": {
-    "message": "Vegyes sorvégek: szerkessze a fájlt Cursorban."
+    "message": "Vegyes sorvégek: szerkessze a fájlt másik szerkesztőben."
   },
   "notSavedWhy": {
     "message": "Nincs mentve ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Ez a fájl itt nem nyitható meg ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Ez a fájl itt nem nyitható meg ($1). A Cursor meg tudja."
-  },
   "cannotOpenCanvas": {
     "message": "Ez a vászon itt nem nyitható meg ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Ez a vászon itt nem nyitható meg ($1). A Cursor meg tudja."
   },
   "waitingStorage": {
     "message": "Várakozás a tábla tárolójára."
@@ -642,7 +636,7 @@
     "message": "$1 típusú kártya"
   },
   "sInvalid": {
-    "message": "Ez a fájl nem JSON Canvas ($1). Javítsa Cursorban; addig itt semmi nem mentődik."
+    "message": "Ez a fájl nem JSON Canvas ($1). Javítsa másik szerkesztőben; addig itt semmi nem mentődik."
   },
   "sInvalidNow": {
     "message": "Megváltozott a lemezen, és most nem JSON Canvas ($1). Itt semmi nem mentődik, amíg újra érvényes nem lesz."
@@ -702,7 +696,10 @@
     "message": "Ez a vászon nem rajzolható ki ($1)."
   },
   "cvDrawFail2": {
-    "message": "Nem változott semmi a lemezen. Nyissa meg Cursorban, vagy válasszon másik vásznat."
+    "message": "Nem változott semmi a lemezen. Nyissa meg másik szerkesztőben, vagy válasszon másik vásznat."
+  },
+  "cvDiagramFailed": {
+    "message": "Ezt a diagramot nem sikerült megrajzolni ($1)."
   },
   "statusDeleted": {
     "message": "Törölve a lemezen"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 megalap"
+  },
+  "spaceColor": {
+    "message": "A tér színe"
+  },
+  "colorBlue": {
+    "message": "Kék"
+  },
+  "colorGreen": {
+    "message": "Zöld"
+  },
+  "colorAmber": {
+    "message": "Borostyán"
+  },
+  "colorRose": {
+    "message": "Rózsaszín"
+  },
+  "colorViolet": {
+    "message": "Lila"
+  },
+  "colorNone": {
+    "message": "Nincs szín"
+  },
+  "moodWork": {
+    "message": "Munka"
+  },
+  "moodLearn": {
+    "message": "Tanulás"
+  },
+  "moodRest": {
+    "message": "Pihenés"
+  },
+  "moodLabel": {
+    "message": "Címke, pl. munka, tanulás vagy pihenés"
+  },
+  "pickMega": {
+    "message": "Válasszon egy megalapot a megnyitáshoz, vagy kezdjen újat."
+  },
+  "modeTabs": {
+    "message": "Lapok"
+  },
+  "viewLabel": {
+    "message": "Panelnézet"
+  },
+  "notesHereTitle": {
+    "message": "$1 jegyzeteinek megjelenítése itt, a panelen"
+  },
+  "howToggle": {
+    "message": "A „hogyan működik” sor megjelenítése az aktuális megalap alatt"
+  },
+  "panelHeading": {
+    "message": "Panel"
+  },
+  "edgeSize": {
+    "message": "A sáv mérete"
+  },
+  "edgeSizeS": {
+    "message": "Kicsi"
+  },
+  "edgeSizeM": {
+    "message": "Közepes"
+  },
+  "edgeSizeL": {
+    "message": "Nagy"
+  },
+  "edgeSizeHidden": {
+    "message": "Rejtett, amíg a mutatót a szélen nem tartom"
+  },
+  "edgeSizeDrawer": {
+    "message": "A teljes panel, amikor a mutatót a szélen tartom"
+  },
+  "keepOpen": {
+    "message": "Nyitva tartás"
+  },
+  "edgeBack": {
+    "message": "Vissza"
+  },
+  "backBtn": {
+    "message": "Vissza"
+  },
+  "backTitle": {
+    "message": "Vissza ide: $1"
+  },
+  "closedHead": {
+    "message": "Nemrég bezárt"
+  },
+  "closedReopen": {
+    "message": "$1 újranyitása itt: $2"
+  },
+  "closedMore": {
+    "message": "Mind megjelenítése ($1)"
+  },
+  "closedFewer": {
+    "message": "Kevesebb megjelenítése"
+  },
+  "closedFold": {
+    "message": "Bezárt: $1"
+  },
+  "roomButton": {
+    "message": "Szoba"
+  },
+  "compassOpen": {
+    "message": "A megafül szobájának megnyitása 3D-ben"
+  },
+  "bubbleFilesOff": {
+    "message": "A jegyzetek nem olvashatók: a Board segéd nincs beállítva."
+  },
+  "roomBack": {
+    "message": "Vissza az előző szobába"
+  },
+  "roomWhere": {
+    "message": "Hol vagy 3D-ben"
+  },
+  "roomsInside": {
+    "message": "Szobák benne"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Ez a szoba csak ebben a böngészőben van meg; az MI addig nem látja, amíg a Board segédje nincs frissítve.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Ennek a szobának a rajza majdnem megtelt; a legrégebbi vonalak az archívumába kerülnek.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ legrégebbi vonal a szoba archívumába került, hogy legyen hely.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Csomag"
+  },
+  "planFree": {
+    "message": "Ingyenes csomag"
+  },
+  "planPro": {
+    "message": "Pro csomag"
+  },
+  "planOwner": {
+    "message": "Ebben a példányban minden funkció be van kapcsolva."
+  },
+  "planTestMode": {
+    "message": "Tesztmód: nincs valódi fizetés."
+  },
+  "planUpgrade": {
+    "message": "Váltás Pro-ra"
+  },
+  "planManage": {
+    "message": "Csomag kezelése"
+  },
+  "planLogin": {
+    "message": "Már fizetett? Jelentkezzen be"
+  },
+  "planPay": {
+    "message": "Fizetés tesztkártyával"
+  },
+  "planPaidDone": {
+    "message": "Kifizetve. Bezárhatja ezt a lapot."
+  },
+  "asksCount": {
+    "message": "Kérések neked: $1"
+  },
+  "asksPaste": {
+    "message": "Illeszd be a válaszodat"
+  },
+  "asksSend": {
+    "message": "Válasz küldése"
+  },
+  "asksLoose": {
+    "message": "Névtelen megalap"
+  },
+  "megaUnloadHeading": {
+    "message": "Memória"
+  },
+  "megaUnloadLabel": {
+    "message": "Azon megalapok kiürítése, amelyekben nem vagyok, ennyi idő után:"
+  },
+  "unloadNever": {
+    "message": "soha"
+  },
+  "unloadMinutes": {
+    "message": "$1 perc"
+  },
+  "unloadHour": {
+    "message": "1 óra"
+  },
+  "keptHint": {
+    "message": "A többi lapja megmaradt. A ‹ Vissza gomb visszavisz hozzájuk."
+  },
+  "welcomeTitle": {
+    "message": "A Mega Tabs telepítve van"
+  },
+  "welcomePin": {
+    "message": "Hogy kéznél legyen, kattintson a Chrome jobb felső sarkában a puzzle ikonra, majd a Mega Tabs melletti kitűző ikonra."
+  },
+  "welcomeOpen": {
+    "message": "Kattintson a Mega Tabs ikonra a panel megnyitásához."
+  },
+  "welcomeOpenKey": {
+    "message": "Kattintson a Mega Tabs ikonra, vagy nyomja meg ezt: $1, a panel megnyitásához."
+  },
+  "welcomeWhat": {
+    "message": "A megalap egy lapkészlet, amelyre egyszerre vált át. Hozzon létre egyet a panelen az + Új megalap gombbal."
+  },
+  "notesNeedFolder": {
+    "message": "A jegyzetek megtartásához válasszon egy mappát. A Beállítás mögötti segítő opcionális, egyelőre fejlesztőknek."
   }
 }

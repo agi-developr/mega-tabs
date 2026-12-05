@@ -3,10 +3,10 @@
     "message": "el"
   },
   "extName": {
-    "message": "Mega Tabs: χώροι, σημειώσεις και καμβάς"
+    "message": "Mega Tabs: επαναφορά καρτελών και χώροι"
   },
   "extDescription": {
-    "message": "Αλλάξτε καρτέλες ανά project χωρίς επαναφόρτωση. Δίπλα σημειώσεις και καμβάς που επεξεργάζεται και το AI. Ιδιωτικό, δωρεάν."
+    "message": "Επαναφορά κλειστών καρτελών ανά χώρο. Εναλλαγή χωρίς επαναφόρτωση. Χωρίς λογαριασμό, χωρίς όριο χώρων. Δωρεάν."
   },
   "cmdOpen": {
     "message": "Άνοιγμα λίστας χώρων εργασίας"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Όλοι οι χώροι"
   },
-  "switchSpace": {
-    "message": "Αλλαγή χώρου"
-  },
   "board": {
     "message": "Πίνακας"
   },
@@ -249,10 +246,10 @@
     "message": "Εμφάνιση στην άκρη"
   },
   "edgeToggle": {
-    "message": "Εμφάνιση μικρού εναλλάκτη όταν ο δείκτης μένει στην άκρη της οθόνης"
+    "message": "Εμφάνιση μίας μπάρας με χρωματιστά τετράγωνα στην άκρη της οθόνης, ένα ανά χώρο"
   },
   "edgeHelp": {
-    "message": "Κρατήστε τον δείκτη λίγο στην άκρη και οι mega καρτέλες σας εμφανίζονται πάνω από τη σελίδα. Το Chrome ζητά μία φορά άδεια για να τρέχει σε ιστοσελίδες. Ο εναλλάκτης δεν διαβάζει τίποτα από αυτές και δεν στέλνει τίποτα πουθενά. Δεν εμφανίζεται στη σελίδα νέας καρτέλας και στις σελίδες chrome://."
+    "message": "Μια ήσυχη μπάρα με χρωματιστά τετράγωνα, ένα ανά χώρο, βρίσκεται στην άκρη των σελίδων ιστού. Προσεγγίστε την για να δείτε τα ονόματα και πατήστε ένα τετράγωνο για να εμφανιστεί η τελευταία mega καρτέλα αυτού του χώρου. Το πρώτο τετράγωνο πηγαίνει πίσω στην προηγούμενη mega καρτέλα. Το Chrome ζητά μία φορά άδεια για να τρέχει σε σελίδες ιστού. Η μπάρα δεν διαβάζει τίποτα από αυτές και δεν στέλνει τίποτα πουθενά. Δεν εμφανίζεται στη σελίδα νέας καρτέλας ή στις σελίδες chrome://."
   },
   "side": {
     "message": "Πλευρά"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Πληκτρολόγηση σε αυτό το αρχείο (E)"
   },
-  "openCursor": {
-    "message": "Άνοιγμα στο Cursor"
+  "openFile": {
+    "message": "Άνοιγμα"
   },
-  "openCursorTitle": {
-    "message": "Άνοιγμα αυτού του αρχείου στο Cursor"
+  "openFileTitle": {
+    "message": "Άνοιγμα αυτού του αρχείου στην προεπιλεγμένη εφαρμογή"
+  },
+  "openFailed": {
+    "message": "Δεν ήταν δυνατό να ανοιχτεί το αρχείο ($1)."
   },
   "typeHere": {
     "message": "Γράψτε εδώ."
@@ -435,7 +435,7 @@
     "message": "Αποθηκεύτηκε"
   },
   "mixedEol": {
-    "message": "Μικτά τέλη γραμμών: επεξεργαστείτε αυτό το αρχείο στο Cursor."
+    "message": "Μικτά τέλη γραμμών: επεξεργαστείτε αυτό το αρχείο σε άλλον επεξεργαστή."
   },
   "notSavedWhy": {
     "message": "Δεν αποθηκεύτηκε ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Αυτό το αρχείο δεν ανοίγει εδώ ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Αυτό το αρχείο δεν ανοίγει εδώ ($1). Το Cursor μπορεί."
-  },
   "cannotOpenCanvas": {
     "message": "Αυτός ο καμβάς δεν ανοίγει εδώ ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Αυτός ο καμβάς δεν ανοίγει εδώ ($1). Το Cursor μπορεί."
   },
   "waitingStorage": {
     "message": "Αναμονή για την αποθήκευση του πίνακα."
@@ -642,7 +636,7 @@
     "message": "Κάρτα τύπου $1"
   },
   "sInvalid": {
-    "message": "Αυτό το αρχείο δεν είναι JSON Canvas ($1). Διορθώστε το στο Cursor· στο μεταξύ δεν αποθηκεύεται τίποτα εδώ."
+    "message": "Αυτό το αρχείο δεν είναι JSON Canvas ($1). Διορθώστε το σε άλλον επεξεργαστή· στο μεταξύ δεν αποθηκεύεται τίποτα εδώ."
   },
   "sInvalidNow": {
     "message": "Άλλαξε στον δίσκο και τώρα δεν είναι JSON Canvas ($1). Τίποτα δεν θα αποθηκευτεί εδώ μέχρι να γίνει ξανά έγκυρο."
@@ -702,7 +696,10 @@
     "message": "Αυτός ο καμβάς δεν μπόρεσε να σχεδιαστεί ($1)."
   },
   "cvDrawFail2": {
-    "message": "Τίποτα δεν άλλαξε στον δίσκο. Ανοίξτε το στο Cursor ή επιλέξτε άλλον καμβά."
+    "message": "Τίποτα δεν άλλαξε στον δίσκο. Ανοίξτε το σε άλλον επεξεργαστή ή επιλέξτε άλλον καμβά."
+  },
+  "cvDiagramFailed": {
+    "message": "Δεν ήταν δυνατό να σχεδιαστεί αυτό το διάγραμμα ($1)."
   },
   "statusDeleted": {
     "message": "Διαγράφηκε στον δίσκο"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 mega καρτέλες"
+  },
+  "spaceColor": {
+    "message": "Χρώμα αυτού του χώρου"
+  },
+  "colorBlue": {
+    "message": "Μπλε"
+  },
+  "colorGreen": {
+    "message": "Πράσινο"
+  },
+  "colorAmber": {
+    "message": "Κεχριμπαρί"
+  },
+  "colorRose": {
+    "message": "Ροζ"
+  },
+  "colorViolet": {
+    "message": "Βιολετί"
+  },
+  "colorNone": {
+    "message": "Χωρίς χρώμα"
+  },
+  "moodWork": {
+    "message": "Δουλειά"
+  },
+  "moodLearn": {
+    "message": "Μάθηση"
+  },
+  "moodRest": {
+    "message": "Ξεκούραση"
+  },
+  "moodLabel": {
+    "message": "Ετικέτα, π.χ. δουλειά, μάθηση ή ξεκούραση"
+  },
+  "pickMega": {
+    "message": "Διαλέξτε μια mega καρτέλα για να την ανοίξετε ή ξεκινήστε μια νέα."
+  },
+  "modeTabs": {
+    "message": "Καρτέλες"
+  },
+  "viewLabel": {
+    "message": "Προβολή πάνελ"
+  },
+  "notesHereTitle": {
+    "message": "Εμφάνιση των σημειώσεων του $1 εδώ, στο πάνελ"
+  },
+  "howToggle": {
+    "message": "Εμφάνιση της γραμμής «πώς λειτουργεί» κάτω από την τρέχουσα mega καρτέλα"
+  },
+  "panelHeading": {
+    "message": "Πάνελ"
+  },
+  "edgeSize": {
+    "message": "Μέγεθος μπάρας"
+  },
+  "edgeSizeS": {
+    "message": "Μικρό"
+  },
+  "edgeSizeM": {
+    "message": "Μεσαίο"
+  },
+  "edgeSizeL": {
+    "message": "Μεγάλο"
+  },
+  "edgeSizeHidden": {
+    "message": "Κρυμμένη έως ότου αφήσω τον δείκτη στην άκρη"
+  },
+  "edgeSizeDrawer": {
+    "message": "Ολόκληρος ο πίνακας, όταν αφήνω τον δείκτη στην άκρη"
+  },
+  "keepOpen": {
+    "message": "Να μείνει ανοιχτό"
+  },
+  "edgeBack": {
+    "message": "Πίσω"
+  },
+  "backBtn": {
+    "message": "Πίσω"
+  },
+  "backTitle": {
+    "message": "Επιστροφή στο $1"
+  },
+  "closedHead": {
+    "message": "Πρόσφατα κλεισμένες"
+  },
+  "closedReopen": {
+    "message": "Άνοιγμα ξανά του $1 στο $2"
+  },
+  "closedMore": {
+    "message": "Εμφάνιση όλων ($1)"
+  },
+  "closedFewer": {
+    "message": "Εμφάνιση λιγότερων"
+  },
+  "closedFold": {
+    "message": "Κλειστές: $1"
+  },
+  "roomButton": {
+    "message": "Δωμάτιο"
+  },
+  "compassOpen": {
+    "message": "Άνοιγμα του δωματίου αυτής της μέγα καρτέλας σε 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Δεν ήταν δυνατή η ανάγνωση των σημειώσεων: ο βοηθός του Board δεν έχει ρυθμιστεί."
+  },
+  "roomBack": {
+    "message": "Πίσω στο προηγούμενο δωμάτιο"
+  },
+  "roomWhere": {
+    "message": "Πού βρίσκεστε σε 3D"
+  },
+  "roomsInside": {
+    "message": "Δωμάτια μέσα"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Αυτό το δωμάτιο φυλάσσεται μόνο σε αυτό το πρόγραμμα περιήγησης· η AI δεν το βλέπει μέχρι να ενημερωθεί ο βοηθός του Board.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Το σχέδιο αυτού του δωματίου είναι σχεδόν γεμάτο· οι παλαιότερες γραμμές θα πάνε στο αρχείο του.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ από τις παλαιότερες γραμμές μεταφέρθηκαν στο αρχείο του δωματίου για να γίνει χώρος.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Πρόγραμμα"
+  },
+  "planFree": {
+    "message": "Δωρεάν πρόγραμμα"
+  },
+  "planPro": {
+    "message": "Πρόγραμμα Pro"
+  },
+  "planOwner": {
+    "message": "Όλες οι λειτουργίες είναι ενεργές σε αυτό το αντίγραφο."
+  },
+  "planTestMode": {
+    "message": "Λειτουργία δοκιμής: καμία πραγματική πληρωμή."
+  },
+  "planUpgrade": {
+    "message": "Αναβάθμιση σε Pro"
+  },
+  "planManage": {
+    "message": "Διαχείριση προγράμματος"
+  },
+  "planLogin": {
+    "message": "Έχετε ήδη πληρώσει; Συνδεθείτε"
+  },
+  "planPay": {
+    "message": "Πληρωμή με δοκιμαστική κάρτα"
+  },
+  "planPaidDone": {
+    "message": "Πληρώθηκε. Μπορείτε να κλείσετε αυτή την καρτέλα."
+  },
+  "asksCount": {
+    "message": "Αιτήματα για εσάς: $1"
+  },
+  "asksPaste": {
+    "message": "Επικολλήστε την απάντησή σας"
+  },
+  "asksSend": {
+    "message": "Αποστολή απάντησης"
+  },
+  "asksLoose": {
+    "message": "Mega καρτέλα χωρίς όνομα"
+  },
+  "megaUnloadHeading": {
+    "message": "Μνήμη"
+  },
+  "megaUnloadLabel": {
+    "message": "Εκφόρτωση των mega καρτελών που δεν χρησιμοποιώ μετά από"
+  },
+  "unloadNever": {
+    "message": "ποτέ"
+  },
+  "unloadMinutes": {
+    "message": "$1 λεπτά"
+  },
+  "unloadHour": {
+    "message": "1 ώρα"
+  },
+  "keptHint": {
+    "message": "Οι άλλες καρτέλες σας διατηρούνται. Το ‹ Πίσω σάς επιστρέφει σε αυτές."
+  },
+  "welcomeTitle": {
+    "message": "Το Mega Tabs εγκαταστάθηκε"
+  },
+  "welcomePin": {
+    "message": "Για να το έχετε πρόχειρο, πατήστε το εικονίδιο με το κομμάτι παζλ πάνω δεξιά στο Chrome και μετά την πινέζα δίπλα στο Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Πατήστε το εικονίδιο του Mega Tabs για να ανοίξετε το πάνελ του."
+  },
+  "welcomeOpenKey": {
+    "message": "Πατήστε το εικονίδιο του Mega Tabs ή πιέστε $1 για να ανοίξετε το πάνελ του."
+  },
+  "welcomeWhat": {
+    "message": "Μια mega καρτέλα είναι ένα σύνολο καρτελών στο οποίο περνάτε με μία κίνηση. Φτιάξτε μία στο πάνελ με το + Νέα mega καρτέλα."
+  },
+  "notesNeedFolder": {
+    "message": "Για να κρατάτε σημειώσεις, επιλέξτε έναν φάκελο. Ο βοηθός πίσω από τη Ρύθμιση είναι προαιρετικός, προς το παρόν για προγραμματιστές."
   }
 }

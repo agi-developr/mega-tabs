@@ -3,10 +3,10 @@
     "message": "zh-TW"
   },
   "extName": {
-    "message": "Mega Tabs：空間、筆記與畫布"
+    "message": "Mega Tabs：還原分頁與空間"
   },
   "extDescription": {
-    "message": "依專案切換分頁組合，不必重新載入。旁邊有筆記與畫布，你的 AI 也能編輯。私密且免費。"
+    "message": "還原已關閉的分頁，依空間分別記錄。切換分頁組合不必重新載入。不需帳號，空間數量不限。免費。"
   },
   "cmdOpen": {
     "message": "開啟工作區清單"
@@ -155,9 +155,6 @@
   "allSpaces": {
     "message": "所有空間"
   },
-  "switchSpace": {
-    "message": "切換空間"
-  },
   "board": {
     "message": "看板"
   },
@@ -243,10 +240,10 @@
     "message": "邊緣喚出"
   },
   "edgeToggle": {
-    "message": "指標停在螢幕邊緣時顯示迷你切換器"
+    "message": "在螢幕邊緣顯示一列彩色方塊，每個空間一個方塊"
   },
   "edgeHelp": {
-    "message": "把指標在邊緣停一下，你的 Mega Tab 就會出現在頁面上方。Chrome 會詢問一次是否允許在網頁上執行。切換器不會讀取網頁內容，也不會傳送任何資料。新分頁頁面和 chrome:// 頁面上不會出現。"
+    "message": "一列安靜的彩色方塊，每個空間一個方塊，位於網頁邊緣。指向它可看到名稱，點一下方塊會顯示該空間最近使用的 Mega Tab。第一個方塊會回到上一個 Mega Tab。Chrome 會就在網頁上執行一次性詢問權限。這一列不會讀取網頁的任何內容，也不會向任何地方傳送任何內容。它不會出現在新分頁和 chrome:// 頁面上。"
   },
   "side": {
     "message": "側邊"
@@ -407,11 +404,14 @@
   "typeInFile": {
     "message": "在此檔案中輸入（E）"
   },
-  "openCursor": {
-    "message": "在 Cursor 中開啟"
+  "openFile": {
+    "message": "開啟"
   },
-  "openCursorTitle": {
-    "message": "在 Cursor 中開啟此檔案"
+  "openFileTitle": {
+    "message": "用預設應用程式開啟此檔案"
+  },
+  "openFailed": {
+    "message": "無法開啟該檔案（$1）。"
   },
   "typeHere": {
     "message": "在這裡輸入。"
@@ -429,7 +429,7 @@
     "message": "已儲存"
   },
   "mixedEol": {
-    "message": "換行符號混用：請在 Cursor 中編輯此檔案。"
+    "message": "換行符號混用：請在其他編輯器中編輯此檔案。"
   },
   "notSavedWhy": {
     "message": "未儲存（$1）"
@@ -476,14 +476,8 @@
   "cannotOpenNote": {
     "message": "此檔案無法在這裡開啟（$1）。"
   },
-  "cannotOpenNoteCursor": {
-    "message": "此檔案無法在這裡開啟（$1）。Cursor 可以。"
-  },
   "cannotOpenCanvas": {
     "message": "此畫布無法在這裡開啟（$1）。"
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "此畫布無法在這裡開啟（$1）。Cursor 可以。"
   },
   "waitingStorage": {
     "message": "正在等待看板儲存空間。"
@@ -636,7 +630,7 @@
     "message": "類型為 $1 的卡片"
   },
   "sInvalid": {
-    "message": "此檔案不是 JSON Canvas（$1）。請在 Cursor 中修正；在那之前這裡不會儲存任何內容。"
+    "message": "此檔案不是 JSON Canvas（$1）。請在其他編輯器中修正；在那之前這裡不會儲存任何內容。"
   },
   "sInvalidNow": {
     "message": "磁碟上已變更，現在不是 JSON Canvas（$1）。在它恢復有效之前，這裡不會儲存任何內容。"
@@ -696,7 +690,10 @@
     "message": "無法繪製此畫布（$1）。"
   },
   "cvDrawFail2": {
-    "message": "磁碟上沒有任何變更。請在 Cursor 中開啟，或選擇另一個畫布。"
+    "message": "磁碟上沒有任何變更。請在其他編輯器中開啟它，或選擇另一個畫布。"
+  },
+  "cvDiagramFailed": {
+    "message": "無法繪製此圖表（$1）。"
   },
   "statusDeleted": {
     "message": "磁碟上已刪除"
@@ -715,5 +712,225 @@
   },
   "megaTabs_other": {
     "message": "$1 個 Mega Tab"
+  },
+  "spaceColor": {
+    "message": "此空間的顏色"
+  },
+  "colorBlue": {
+    "message": "藍色"
+  },
+  "colorGreen": {
+    "message": "綠色"
+  },
+  "colorAmber": {
+    "message": "琥珀色"
+  },
+  "colorRose": {
+    "message": "玫瑰紅"
+  },
+  "colorViolet": {
+    "message": "紫色"
+  },
+  "colorNone": {
+    "message": "無顏色"
+  },
+  "moodWork": {
+    "message": "工作"
+  },
+  "moodLearn": {
+    "message": "學習"
+  },
+  "moodRest": {
+    "message": "休息"
+  },
+  "moodLabel": {
+    "message": "標籤，例如工作、學習或休息"
+  },
+  "pickMega": {
+    "message": "選一個 Mega Tab 來開啟，或新增一個。"
+  },
+  "modeTabs": {
+    "message": "分頁"
+  },
+  "viewLabel": {
+    "message": "面板檢視"
+  },
+  "notesHereTitle": {
+    "message": "在面板中顯示 $1 的筆記"
+  },
+  "howToggle": {
+    "message": "在目前的 Mega Tab 下方顯示「運作方式」這一行"
+  },
+  "panelHeading": {
+    "message": "面板"
+  },
+  "edgeSize": {
+    "message": "列的大小"
+  },
+  "edgeSizeS": {
+    "message": "小"
+  },
+  "edgeSizeM": {
+    "message": "中"
+  },
+  "edgeSizeL": {
+    "message": "大"
+  },
+  "edgeSizeHidden": {
+    "message": "隱藏，直到我把指標停在邊緣"
+  },
+  "edgeSizeDrawer": {
+    "message": "將指標停在邊緣時顯示整個面板"
+  },
+  "keepOpen": {
+    "message": "保持開啟"
+  },
+  "edgeBack": {
+    "message": "返回"
+  },
+  "backBtn": {
+    "message": "返回"
+  },
+  "backTitle": {
+    "message": "返回 $1"
+  },
+  "closedHead": {
+    "message": "最近關閉"
+  },
+  "closedReopen": {
+    "message": "在 $2 中重新開啟 $1"
+  },
+  "closedMore": {
+    "message": "顯示全部（$1）"
+  },
+  "closedFewer": {
+    "message": "收合"
+  },
+  "closedFold": {
+    "message": "已關閉：$1"
+  },
+  "roomButton": {
+    "message": "房間"
+  },
+  "compassOpen": {
+    "message": "以 3D 開啟此超級分頁的房間"
+  },
+  "bubbleFilesOff": {
+    "message": "無法讀取你的筆記：Board 助手尚未設定。"
+  },
+  "roomBack": {
+    "message": "返回上一個房間"
+  },
+  "roomWhere": {
+    "message": "你在 3D 中的位置"
+  },
+  "roomsInside": {
+    "message": "裡面的房間"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "此房間只儲存在這個瀏覽器中；在更新 Board 助手之前，AI 看不到它。",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "此房間的繪畫快滿了；最早的線條會移入它的封存。",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "為了騰出空間，已將最早的 $COUNT$ 條線移入此房間的封存。",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "方案"
+  },
+  "planFree": {
+    "message": "免費方案"
+  },
+  "planPro": {
+    "message": "Pro 方案"
+  },
+  "planOwner": {
+    "message": "此副本已開啟全部功能。"
+  },
+  "planTestMode": {
+    "message": "測試模式：不會真的付款。"
+  },
+  "planUpgrade": {
+    "message": "升級至 Pro"
+  },
+  "planManage": {
+    "message": "管理方案"
+  },
+  "planLogin": {
+    "message": "已付款？登入"
+  },
+  "planPay": {
+    "message": "用測試卡付款"
+  },
+  "planPaidDone": {
+    "message": "已付款。可以關閉此分頁。"
+  },
+  "asksCount": {
+    "message": "給你的請求：$1"
+  },
+  "asksPaste": {
+    "message": "貼上你的回答"
+  },
+  "asksSend": {
+    "message": "傳送回答"
+  },
+  "asksLoose": {
+    "message": "未命名的 Mega Tab"
+  },
+  "megaUnloadHeading": {
+    "message": "記憶體"
+  },
+  "megaUnloadLabel": {
+    "message": "卸載我不在其中的 Mega Tab，等待時間"
+  },
+  "unloadNever": {
+    "message": "從不"
+  },
+  "unloadMinutes": {
+    "message": "$1 分鐘"
+  },
+  "unloadHour": {
+    "message": "1 小時"
+  },
+  "keptHint": {
+    "message": "你的其他分頁都還在。按「‹ 返回」即可回到它們。"
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs 已安裝"
+  },
+  "welcomePin": {
+    "message": "想方便使用，請點 Chrome 右上角的拼圖圖示，再點 Mega Tabs 旁邊的圖釘。"
+  },
+  "welcomeOpen": {
+    "message": "點 Mega Tabs 圖示即可開啟它的面板。"
+  },
+  "welcomeOpenKey": {
+    "message": "點 Mega Tabs 圖示，或按 $1，即可開啟它的面板。"
+  },
+  "welcomeWhat": {
+    "message": "Mega Tab 是一組可整組切換的分頁。在面板中點「+ 新增 Mega Tab」即可新增。"
+  },
+  "notesNeedFolder": {
+    "message": "要保存筆記，請選擇一個資料夾。「設定」背後的小幫手是選用的，目前為開發者提供。"
   }
 }

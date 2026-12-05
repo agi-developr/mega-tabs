@@ -3,10 +3,10 @@
     "message": "cs"
   },
   "extName": {
-    "message": "Mega Tabs: prostory, poznámky a plátno"
+    "message": "Mega Tabs: obnovení karet a prostory"
   },
   "extDescription": {
-    "message": "Přepínejte sady karet podle projektu bez obnovení. K tomu poznámky a plátno, které upraví i vaše AI. Soukromé a zdarma."
+    "message": "Obnovte zavřené karty, pro každý prostor zvlášť. Přepínejte sady bez obnovení stránek. Bez účtu a bez limitu prostorů. Zdarma."
   },
   "cmdOpen": {
     "message": "Otevřít seznam pracovních prostorů"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Všechny prostory"
   },
-  "switchSpace": {
-    "message": "Změnit prostor"
-  },
   "board": {
     "message": "Nástěnka"
   },
@@ -249,10 +246,10 @@
     "message": "Zobrazit u okraje"
   },
   "edgeToggle": {
-    "message": "Zobrazit malý přepínač, když kurzor zůstane u okraje obrazovky"
+    "message": "Zobrazit u okraje obrazovky lištu barevných čtverečků, jeden pro každý prostor"
   },
   "edgeHelp": {
-    "message": "Podržte kurzor chvíli u okraje a vaše megakarty se objeví nad stránkou. Chrome se jednou zeptá na oprávnění běžet na webových stránkách. Přepínač z nich nic nečte a nic nikam neposílá. Na stránce nové karty a stránkách chrome:// se nezobrazí."
+    "message": "Klidná lišta barevných čtverečků, jeden pro každý prostor, sedí u okraje webových stránek. Najetím na ni uvidíte názvy a kliknutím na čtvereček zobrazíte poslední megakartu daného prostoru. První čtvereček vrací na předchozí megakartu. Chrome se jednou zeptá na povolení běžet na webových stránkách. Lišta z nich nic nečte a nic nikam neposílá. Nezobrazí se na stránce nové karty ani na stránkách chrome://."
   },
   "side": {
     "message": "Strana"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "Psát do tohoto souboru (E)"
   },
-  "openCursor": {
-    "message": "Otevřít v Cursoru"
+  "openFile": {
+    "message": "Otevřít"
   },
-  "openCursorTitle": {
-    "message": "Otevřít tento soubor v Cursoru"
+  "openFileTitle": {
+    "message": "Otevřít tento soubor ve výchozí aplikaci"
+  },
+  "openFailed": {
+    "message": "Soubor se nepodařilo otevřít ($1)."
   },
   "typeHere": {
     "message": "Pište sem."
@@ -435,7 +435,7 @@
     "message": "Uloženo"
   },
   "mixedEol": {
-    "message": "Smíšené konce řádků: upravte tento soubor v Cursoru."
+    "message": "Smíšené konce řádků: upravte tento soubor v jiném editoru."
   },
   "notSavedWhy": {
     "message": "Neuloženo ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Tento soubor tu nejde otevřít ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Tento soubor tu nejde otevřít ($1). Cursor to umí."
-  },
   "cannotOpenCanvas": {
     "message": "Toto plátno tu nejde otevřít ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Toto plátno tu nejde otevřít ($1). Cursor to umí."
   },
   "waitingStorage": {
     "message": "Čekám na úložiště nástěnky."
@@ -642,7 +636,7 @@
     "message": "Karta typu $1"
   },
   "sInvalid": {
-    "message": "Tento soubor není JSON Canvas ($1). Opravte ho v Cursoru; mezitím se tu nic neukládá."
+    "message": "Tento soubor není JSON Canvas ($1). Opravte ho v jiném editoru; mezitím se tu nic neukládá."
   },
   "sInvalidNow": {
     "message": "Změněno na disku a nyní to není JSON Canvas ($1). Nic se tu neuloží, dokud nebude znovu platný."
@@ -702,7 +696,10 @@
     "message": "Toto plátno se nepodařilo vykreslit ($1)."
   },
   "cvDrawFail2": {
-    "message": "Na disku se nic nezměnilo. Otevřete v Cursoru nebo vyberte jiné plátno."
+    "message": "Na disku se nic nezměnilo. Otevřete ho v jiném editoru nebo vyberte jiné plátno."
+  },
+  "cvDiagramFailed": {
+    "message": "Tento diagram se nepodařilo vykreslit ($1)."
   },
   "statusDeleted": {
     "message": "Smazáno na disku"
@@ -733,5 +730,225 @@
   },
   "megaTabs_few": {
     "message": "$1 megakarty"
+  },
+  "spaceColor": {
+    "message": "Barva tohoto prostoru"
+  },
+  "colorBlue": {
+    "message": "Modrá"
+  },
+  "colorGreen": {
+    "message": "Zelená"
+  },
+  "colorAmber": {
+    "message": "Jantarová"
+  },
+  "colorRose": {
+    "message": "Růžová"
+  },
+  "colorViolet": {
+    "message": "Fialová"
+  },
+  "colorNone": {
+    "message": "Bez barvy"
+  },
+  "moodWork": {
+    "message": "Práce"
+  },
+  "moodLearn": {
+    "message": "Učení"
+  },
+  "moodRest": {
+    "message": "Odpočinek"
+  },
+  "moodLabel": {
+    "message": "Štítek, například práce, učení nebo odpočinek"
+  },
+  "pickMega": {
+    "message": "Vyberte megakartu, kterou otevřete, nebo začněte novou."
+  },
+  "modeTabs": {
+    "message": "Karty"
+  },
+  "viewLabel": {
+    "message": "Zobrazení panelu"
+  },
+  "notesHereTitle": {
+    "message": "Zobrazit poznámky prostoru $1 tady v panelu"
+  },
+  "howToggle": {
+    "message": "Zobrazit řádek „jak to funguje“ pod aktuální megakartou"
+  },
+  "panelHeading": {
+    "message": "Panel"
+  },
+  "edgeSize": {
+    "message": "Velikost lišty"
+  },
+  "edgeSizeS": {
+    "message": "Malá"
+  },
+  "edgeSizeM": {
+    "message": "Střední"
+  },
+  "edgeSizeL": {
+    "message": "Velká"
+  },
+  "edgeSizeHidden": {
+    "message": "Skrytá, dokud nezastavím kurzor u okraje"
+  },
+  "edgeSizeDrawer": {
+    "message": "Celý panel, když nechám ukazatel u okraje"
+  },
+  "keepOpen": {
+    "message": "Nechat otevřené"
+  },
+  "edgeBack": {
+    "message": "Zpět"
+  },
+  "backBtn": {
+    "message": "Zpět"
+  },
+  "backTitle": {
+    "message": "Zpět na $1"
+  },
+  "closedHead": {
+    "message": "Nedávno zavřené"
+  },
+  "closedReopen": {
+    "message": "Znovu otevřít $1 v $2"
+  },
+  "closedMore": {
+    "message": "Zobrazit vše ($1)"
+  },
+  "closedFewer": {
+    "message": "Zobrazit méně"
+  },
+  "closedFold": {
+    "message": "Zavřené: $1"
+  },
+  "roomButton": {
+    "message": "Místnost"
+  },
+  "compassOpen": {
+    "message": "Otevřít místnost této mega karty ve 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Poznámky nelze přečíst: pomocník Board není nastaven."
+  },
+  "roomBack": {
+    "message": "Zpět do předchozí místnosti"
+  },
+  "roomWhere": {
+    "message": "Kde jste ve 3D"
+  },
+  "roomsInside": {
+    "message": "Místnosti uvnitř"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Tato místnost je uložena jen v tomto prohlížeči; AI ji neuvidí, dokud se pomocník Board neaktualizuje.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Kresba v této místnosti je skoro plná; nejstarší čáry se přesunou do jejího archivu.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ nejstarších čar bylo přesunuto do archivu místnosti, aby bylo místo.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Tarif"
+  },
+  "planFree": {
+    "message": "Bezplatný tarif"
+  },
+  "planPro": {
+    "message": "Tarif Pro"
+  },
+  "planOwner": {
+    "message": "V této kopii jsou zapnuté všechny funkce."
+  },
+  "planTestMode": {
+    "message": "Testovací režim: žádná skutečná platba."
+  },
+  "planUpgrade": {
+    "message": "Přejít na Pro"
+  },
+  "planManage": {
+    "message": "Spravovat tarif"
+  },
+  "planLogin": {
+    "message": "Už jste zaplatili? Přihlaste se"
+  },
+  "planPay": {
+    "message": "Zaplatit testovací kartou"
+  },
+  "planPaidDone": {
+    "message": "Zaplaceno. Tuto kartu můžete zavřít."
+  },
+  "asksCount": {
+    "message": "Požadavky pro vás: $1"
+  },
+  "asksPaste": {
+    "message": "Vložte svou odpověď"
+  },
+  "asksSend": {
+    "message": "Odeslat odpověď"
+  },
+  "asksLoose": {
+    "message": "Nepojmenovaná megakarta"
+  },
+  "megaUnloadHeading": {
+    "message": "Paměť"
+  },
+  "megaUnloadLabel": {
+    "message": "Uvolnit megakarty, ve kterých nejsem, po"
+  },
+  "unloadNever": {
+    "message": "nikdy"
+  },
+  "unloadMinutes": {
+    "message": "$1 min"
+  },
+  "unloadHour": {
+    "message": "1 hodina"
+  },
+  "keptHint": {
+    "message": "Ostatní karty zůstaly zachovány. ‹ Zpět vás k nim vrátí."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs je nainstalováno"
+  },
+  "welcomePin": {
+    "message": "Aby bylo po ruce, klikněte vpravo nahoře v Chromu na ikonu dílku skládačky a pak na špendlík vedle Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Panel otevřete kliknutím na ikonu Mega Tabs."
+  },
+  "welcomeOpenKey": {
+    "message": "Panel otevřete kliknutím na ikonu Mega Tabs nebo stiskem $1."
+  },
+  "welcomeWhat": {
+    "message": "Megakarta je sada karet, na kterou přepnete jedním krokem. Vytvořte ji v panelu tlačítkem + Nová megakarta."
+  },
+  "notesNeedFolder": {
+    "message": "Chcete-li uchovávat poznámky, vyberte složku. Pomocník za tlačítkem Nastavit je volitelný, zatím pro vývojáře."
   }
 }

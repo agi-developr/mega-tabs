@@ -3,10 +3,10 @@
     "message": "hi"
   },
   "extName": {
-    "message": "Mega Tabs: स्पेस, नोट्स और कैनवस"
+    "message": "Mega Tabs: बंद टैब वापस लाएं और स्पेस"
   },
   "extDescription": {
-    "message": "प्रोजेक्ट के हिसाब से टैब के सेट बिना रीलोड बदलें। साथ में नोट्स और कैनवस, जिन्हें आपका AI भी बदल सकता है। निजी और मुफ़्त।"
+    "message": "बंद टैब वापस लाएं, हर स्पेस में अलग। बिना रीलोड टैब सेट बदलें। न खाता, न स्पेस की सीमा। मुफ़्त।"
   },
   "cmdOpen": {
     "message": "वर्कस्पेस की सूची खोलें"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "सभी स्पेस"
   },
-  "switchSpace": {
-    "message": "स्पेस बदलें"
-  },
   "board": {
     "message": "बोर्ड"
   },
@@ -249,10 +246,10 @@
     "message": "किनारे पर दिखना"
   },
   "edgeToggle": {
-    "message": "पॉइंटर स्क्रीन के किनारे पर टिकने पर मिनी स्विचर दिखाएँ"
+    "message": "स्क्रीन के किनारे रंगीन वर्गों की एक पट्टी दिखाएँ, हर स्पेस के लिए एक"
   },
   "edgeHelp": {
-    "message": "पॉइंटर को किनारे पर थोड़ी देर स्थिर रखें और आपके मेगा टैब पेज के ऊपर दिखेंगे। Chrome वेब पेजों पर चलने की अनुमति एक बार पूछता है। स्विचर उनसे कुछ नहीं पढ़ता और कहीं कुछ नहीं भेजता। यह नए टैब पेज और chrome:// पेजों पर नहीं दिखता।"
+    "message": "रंगीन वर्गों की एक शांत पट्टी, हर स्पेस के लिए एक, वेब पेजों के किनारे पर रहती है। नाम देखने के लिए उस पर पॉइंटर ले जाएँ, और किसी वर्ग पर क्लिक करके उस स्पेस का पिछला मेगा टैब दिखाएँ। पहला वर्ग पिछले मेगा टैब पर लौटाता है। Chrome वेब पेजों पर चलने की अनुमति एक बार पूछता है। पट्टी उनसे कुछ नहीं पढ़ती और कहीं कुछ नहीं भेजती। यह नए टैब पेज और chrome:// पेजों पर नहीं दिखती।"
   },
   "side": {
     "message": "तरफ़"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "इस फ़ाइल में लिखें (E)"
   },
-  "openCursor": {
-    "message": "Cursor में खोलें"
+  "openFile": {
+    "message": "खोलें"
   },
-  "openCursorTitle": {
-    "message": "इस फ़ाइल को Cursor में खोलें"
+  "openFileTitle": {
+    "message": "इस फ़ाइल को डिफ़ॉल्ट ऐप में खोलें"
+  },
+  "openFailed": {
+    "message": "फ़ाइल खोली नहीं जा सकी ($1)।"
   },
   "typeHere": {
     "message": "यहाँ लिखें।"
@@ -435,7 +435,7 @@
     "message": "सेव हो गया"
   },
   "mixedEol": {
-    "message": "लाइन के अंत मिले-जुले हैं: इस फ़ाइल को Cursor में बदलें।"
+    "message": "लाइन के अंत मिले-जुले हैं: इस फ़ाइल को किसी दूसरे एडिटर में बदलें।"
   },
   "notSavedWhy": {
     "message": "सेव नहीं हुआ ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "यह फ़ाइल यहाँ नहीं खुल सकती ($1)।"
   },
-  "cannotOpenNoteCursor": {
-    "message": "यह फ़ाइल यहाँ नहीं खुल सकती ($1)। Cursor खोल सकता है।"
-  },
   "cannotOpenCanvas": {
     "message": "यह कैनवस यहाँ नहीं खुल सकता ($1)।"
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "यह कैनवस यहाँ नहीं खुल सकता ($1)। Cursor खोल सकता है।"
   },
   "waitingStorage": {
     "message": "बोर्ड स्टोरेज का इंतज़ार है।"
@@ -642,7 +636,7 @@
     "message": "$1 प्रकार का कार्ड"
   },
   "sInvalid": {
-    "message": "यह फ़ाइल JSON Canvas नहीं है ($1)। इसे Cursor में ठीक करें; तब तक यहाँ कुछ सेव नहीं होगा।"
+    "message": "यह फ़ाइल JSON Canvas नहीं है ($1)। इसे किसी दूसरे एडिटर में ठीक करें; तब तक यहाँ कुछ सेव नहीं होगा।"
   },
   "sInvalidNow": {
     "message": "डिस्क पर बदल गया और अब JSON Canvas नहीं है ($1)। जब तक यह फिर मान्य न हो, यहाँ कुछ सेव नहीं होगा।"
@@ -702,7 +696,10 @@
     "message": "यह कैनवस बनाया नहीं जा सका ($1)।"
   },
   "cvDrawFail2": {
-    "message": "डिस्क पर कुछ नहीं बदला। इसे Cursor में खोलें या कोई दूसरा कैनवस चुनें।"
+    "message": "डिस्क पर कुछ नहीं बदला। इसे किसी दूसरे एडिटर में खोलें या कोई दूसरा कैनवस चुनें।"
+  },
+  "cvDiagramFailed": {
+    "message": "यह डायग्राम बनाया नहीं जा सका ($1)।"
   },
   "statusDeleted": {
     "message": "डिस्क पर हट गया"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 मेगा टैब"
+  },
+  "spaceColor": {
+    "message": "इस स्पेस का रंग"
+  },
+  "colorBlue": {
+    "message": "नीला"
+  },
+  "colorGreen": {
+    "message": "हरा"
+  },
+  "colorAmber": {
+    "message": "एम्बर"
+  },
+  "colorRose": {
+    "message": "गुलाबी"
+  },
+  "colorViolet": {
+    "message": "बैंगनी"
+  },
+  "colorNone": {
+    "message": "कोई रंग नहीं"
+  },
+  "moodWork": {
+    "message": "काम"
+  },
+  "moodLearn": {
+    "message": "सीखना"
+  },
+  "moodRest": {
+    "message": "आराम"
+  },
+  "moodLabel": {
+    "message": "लेबल, जैसे काम, सीखना या आराम"
+  },
+  "pickMega": {
+    "message": "खोलने के लिए कोई मेगा टैब चुनें, या नया शुरू करें।"
+  },
+  "modeTabs": {
+    "message": "टैब"
+  },
+  "viewLabel": {
+    "message": "पैनल व्यू"
+  },
+  "notesHereTitle": {
+    "message": "$1 के नोट्स यहीं पैनल में दिखाएँ"
+  },
+  "howToggle": {
+    "message": "मौजूदा मेगा टैब के नीचे “यह कैसे काम करता है” वाली पंक्ति दिखाएँ"
+  },
+  "panelHeading": {
+    "message": "पैनल"
+  },
+  "edgeSize": {
+    "message": "पट्टी का आकार"
+  },
+  "edgeSizeS": {
+    "message": "छोटा"
+  },
+  "edgeSizeM": {
+    "message": "मध्यम"
+  },
+  "edgeSizeL": {
+    "message": "बड़ा"
+  },
+  "edgeSizeHidden": {
+    "message": "छिपी रहे, जब तक मैं पॉइंटर किनारे पर न रोकूँ"
+  },
+  "edgeSizeDrawer": {
+    "message": "पूरा पैनल, जब मैं पॉइंटर को किनारे पर रोकूँ"
+  },
+  "keepOpen": {
+    "message": "खुला रखें"
+  },
+  "edgeBack": {
+    "message": "वापस"
+  },
+  "backBtn": {
+    "message": "वापस"
+  },
+  "backTitle": {
+    "message": "$1 पर वापस जाएँ"
+  },
+  "closedHead": {
+    "message": "हाल ही में बंद किए गए"
+  },
+  "closedReopen": {
+    "message": "$1 को $2 में फिर से खोलें"
+  },
+  "closedMore": {
+    "message": "सभी दिखाएँ ($1)"
+  },
+  "closedFewer": {
+    "message": "कम दिखाएँ"
+  },
+  "closedFold": {
+    "message": "बंद: $1"
+  },
+  "roomButton": {
+    "message": "कमरा"
+  },
+  "compassOpen": {
+    "message": "इस मेगा टैब का कमरा 3D में खोलें"
+  },
+  "bubbleFilesOff": {
+    "message": "आपके नोट्स पढ़े नहीं जा सके: Board सहायक सेट नहीं है।"
+  },
+  "roomBack": {
+    "message": "पिछले कमरे में वापस"
+  },
+  "roomWhere": {
+    "message": "आप 3D में कहाँ हैं"
+  },
+  "roomsInside": {
+    "message": "अंदर के कमरे"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "यह कमरा सिर्फ़ इसी ब्राउज़र में रखा है; जब तक Board सहायक अपडेट नहीं होता, AI इसे नहीं देख सकता।",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "इस कमरे की ड्रॉइंग लगभग भर गई है; सबसे पुरानी रेखाएँ इसके संग्रह में चली जाएँगी।",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "जगह बनाने के लिए सबसे पुरानी $COUNT$ रेखाएँ इस कमरे के संग्रह में भेजी गईं।",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "प्लान"
+  },
+  "planFree": {
+    "message": "मुफ़्त प्लान"
+  },
+  "planPro": {
+    "message": "Pro प्लान"
+  },
+  "planOwner": {
+    "message": "इस कॉपी में सभी सुविधाएँ चालू हैं।"
+  },
+  "planTestMode": {
+    "message": "टेस्ट मोड: कोई असली भुगतान नहीं।"
+  },
+  "planUpgrade": {
+    "message": "Pro में अपग्रेड करें"
+  },
+  "planManage": {
+    "message": "प्लान प्रबंधित करें"
+  },
+  "planLogin": {
+    "message": "पहले ही भुगतान कर चुके हैं? लॉग इन करें"
+  },
+  "planPay": {
+    "message": "टेस्ट कार्ड से भुगतान करें"
+  },
+  "planPaidDone": {
+    "message": "भुगतान हो गया। आप यह टैब बंद कर सकते हैं।"
+  },
+  "asksCount": {
+    "message": "आपके लिए अनुरोध: $1"
+  },
+  "asksPaste": {
+    "message": "अपना उत्तर पेस्ट करें"
+  },
+  "asksSend": {
+    "message": "उत्तर भेजें"
+  },
+  "asksLoose": {
+    "message": "बिना नाम का मेगा टैब"
+  },
+  "megaUnloadHeading": {
+    "message": "मेमोरी"
+  },
+  "megaUnloadLabel": {
+    "message": "जिन मेगा टैब में मैं नहीं हूँ, उन्हें इतने समय बाद अनलोड करें"
+  },
+  "unloadNever": {
+    "message": "कभी नहीं"
+  },
+  "unloadMinutes": {
+    "message": "$1 मिनट"
+  },
+  "unloadHour": {
+    "message": "1 घंटा"
+  },
+  "keptHint": {
+    "message": "आपके बाकी टैब सुरक्षित हैं। ‹ वापस दबाने पर आप उन तक लौट जाते हैं।"
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs इंस्टॉल हो गया है"
+  },
+  "welcomePin": {
+    "message": "इसे पास रखने के लिए Chrome में ऊपर दाईं ओर पज़ल पीस पर क्लिक करें, फिर Mega Tabs के बगल में पिन पर।"
+  },
+  "welcomeOpen": {
+    "message": "इसका पैनल खोलने के लिए Mega Tabs आइकॉन पर क्लिक करें।"
+  },
+  "welcomeOpenKey": {
+    "message": "इसका पैनल खोलने के लिए Mega Tabs आइकॉन पर क्लिक करें, या $1 दबाएँ।"
+  },
+  "welcomeWhat": {
+    "message": "मेगा टैब टैब का एक सेट है जिस पर आप एक साथ जाते हैं। पैनल में + नया मेगा टैब से एक बनाएँ।"
+  },
+  "notesNeedFolder": {
+    "message": "नोट्स रखने के लिए एक फ़ोल्डर चुनें। सेट अप करें के पीछे का सहायक वैकल्पिक है, अभी डेवलपर्स के लिए।"
   }
 }

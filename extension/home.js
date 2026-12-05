@@ -9,6 +9,8 @@ const tilesEl = document.getElementById('tiles');
 const noteEl = document.getElementById('note');
 const offEl = document.getElementById('files-off');
 const setupEl = document.getElementById('setup');
+const welcomeEl = document.getElementById('welcome');
+const chooseEl = document.getElementById('choose');
 let windowId = null;
 let tabId = null;
 let spaces = [];       // [{ name, megas, folder }]
@@ -17,7 +19,9 @@ let files = null;      // null until the host has been asked
 const covers = new Map(); // space -> data: URL, or null
 let renaming = null;
 let adding = false;
+let addingMega = false; // a name is being typed for a new mega tab in the space that is shown under "choose"
 let busy = false;
+let choosing = null;   // { space, megas: [{ id, name }] }: a space with no last used mega tab shows its mega tabs to choose from
 
 const mega = (type, args = {}) =>
   new Promise((resolve, reject) => {
@@ -53,6 +57,7 @@ function say(text) {
 function showFiles() {
   offEl.hidden = files !== false;
   setupEl.hidden = !(files === false && location.hash === '#setup');
+  welcomeEl.hidden = location.hash !== '#welcome';
 }
 
 async function load() {
@@ -81,7 +86,14 @@ async function open(space) {
   busy = true;
   say('');
   try {
-    await mega('switchSpace', { windowId, space, closeTab: tabId });   // closes this tab when it is done
+    // Shows the space's LAST USED mega tab and closes this tab. A space with none is not switched to its first mega tab
+    // (and no "Main" is made): its mega tabs are listed here to choose from, as in the panel.
+    const r = await mega('swapSpace', { windowId, space, closeTab: tabId });
+    choosing = r?.wsId ? null : { space, megas: r?.megas || [] };
+    addingMega = false;
+    chooseEl.replaceChildren();
+    render();
+    if (choosing) chooseEl.querySelector('button')?.focus();
   } catch (e) {
     say(e.message);
   }
@@ -96,6 +108,21 @@ async function create(name) {
   try {
     const r = await mega('newSpace', { windowId, name, closeTab: tabId });
     if (r?.files === false) { files = false; showFiles(); }
+  } catch (e) {
+    say(e.message);
+    render();
+  }
+  busy = false;
+}
+
+// A new mega tab in the space chosen here: it is made, shown, and this tab closes
+async function createMega(space, name) {
+  addingMega = false;
+  if (busy) return;
+  busy = true;
+  say('');
+  try {
+    await mega('newMega', { windowId, space, name, closeTab: tabId });
   } catch (e) {
     say(e.message);
     render();
@@ -184,8 +211,35 @@ function tile(s) {
   return t;
 }
 
+// The mega tabs of a space that has no last used one: pick one to show it (the page closes), nothing opens by itself
+function drawChoose() {
+  if (addingMega && chooseEl.querySelector('input.inline')) return;   // a name is being typed: a redraw would take it away
+  const c = choosing && spaces.some((s) => s.name === choosing.space) ? choosing : null;
+  if (!c) { choosing = null; addingMega = false; }
+  chooseEl.hidden = !c;
+  if (!c) return chooseEl.replaceChildren();
+  const megas = c.megas;
+  chooseEl.replaceChildren(
+    el('h2', { id: 'choose-title' }, c.space),
+    el('p', { class: 'dim' }, megas.length ? tr('pickMega') : tr('noMegas')),
+    ...megas.map((m) => el('button', {
+      class: 'quiet choice', type: 'button', 'data-id': m.id,
+      onclick: async () => {
+        if (busy) return;
+        busy = true;
+        say('');
+        try { await mega('showMega', { windowId, wsId: m.id, closeTab: tabId }); } catch (e) { say(e.message); }
+        busy = false;
+      },
+    }, m.name)),
+    addingMega
+      ? nameInput(tr('newMegaName'), '', (v) => createMega(c.space, v), () => { addingMega = false; })
+      : el('button', { class: 'quiet add-mega', type: 'button', onclick: () => { addingMega = true; render(); } }, tr('newMega')));
+}
+
 function render() {
   const key = document.activeElement?.dataset?.space;
+  drawChoose();
   tilesEl.replaceChildren(...spaces.map(tile));
   if (adding) {
     tilesEl.append(el('div', { class: 'tile new' },
@@ -217,6 +271,10 @@ window.addEventListener('hashchange', showFiles);
 
 (async () => {
   localize();
+  // The panel shortcut as Chrome has it set (he can change it); none set → the toolbar icon only (C75 F1)
+  const key = (await chrome.commands.getAll().catch(() => [])).find((c) => c.name === 'toggle-panel')?.shortcut;
+  document.getElementById('welcome-open').textContent = key ? tr('welcomeOpenKey', key) : tr('welcomeOpen');
+  welcomeEl.hidden = location.hash !== '#welcome';
   document.getElementById('setup-text').replaceChildren(...trNodes('homeSetupText', el('code', {}, '~/Spaces'), el('code', {}, installCommand())));
   windowId = Number(new URLSearchParams(location.search).get('window')) || (await chrome.windows.getCurrent()).id;
   tabId = (await chrome.tabs.getCurrent())?.id ?? null;
@@ -227,7 +285,7 @@ window.addEventListener('hashchange', showFiles);
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local' || !changes.workspaces) return;
     clearTimeout(timer);
-    timer = setTimeout(() => { if (!renaming && !adding) load(); }, 300);
+    timer = setTimeout(() => { if (!renaming && !adding && !addingMega) load(); }, 300);
   });
   setInterval(() => { if (!chrome.runtime?.id) location.reload(); }, 1000);
 })();

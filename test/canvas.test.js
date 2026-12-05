@@ -652,11 +652,14 @@ test('seed: Me/Board.canvas is written once, only when absent, valid JSON Canvas
   }
 });
 
-test('bundle: vendor/canvas.js and vendor/canvas3d.js are classic scripts with no network, eval or import.meta; every package inside has a permissive license on file', () => {
+test('bundle: vendor/canvas.js, canvas3d.js, katex.js and mermaid.js are classic scripts with no network, eval or import.meta; every package inside has a permissive license on file', () => {
   const vendor = path.join(__dirname, '..', 'extension', 'vendor');
-  for (const [file, global] of [['canvas.js', 'MegatabsCanvas'], ['canvas3d.js', 'MegatabsThree']]) {
+  for (const [file, global] of [['canvas.js', 'MegatabsCanvas'], ['canvas3d.js', 'MegatabsThree'], ['katex.js', 'MegatabsKatex'], ['mermaid.js', 'MegatabsMermaid']]) {
     const js = fs.readFileSync(path.join(vendor, file), 'utf8');
-    for (const bad of ['import.meta', 'eval(', 'new Function', 'fetch(', 'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'importScripts']) assert.ok(!js.includes(bad), `${file} contains ${bad}`);
+    for (const bad of ['import.meta', 'eval(', 'new Function', 'XMLHttpRequest', 'WebSocket', 'sendBeacon', 'importScripts']) assert.ok(!js.includes(bad), `${file} contains ${bad}`);
+    // a global fetch(...) with an argument is a request; `parser.fetch()` in KaTeX's tokenizer is a method of its own
+    assert.doesNotMatch(js, /(?<![\w$.])fetch\([^)]/, `${file} calls fetch`);
+    assert.doesNotMatch(js, /\b(?:window|self|globalThis)\.fetch\b/, `${file} reaches fetch`);
     assert.ok(js.includes(global), `${file} defines ${global}`);
     assert.ok(!/^\s*(import|export)\s/m.test(js), `${file} is a classic script, not a module`);
   }
@@ -664,8 +667,16 @@ test('bundle: vendor/canvas.js and vendor/canvas3d.js are classic scripts with n
   for (const pkg of ['@xyflow/react', '@xyflow/system', 'react', 'react-dom', 'zustand', 'd3-drag', 'd3-zoom', 'three', '3d-force-graph', 'three-forcegraph', 'three-render-objects', 'd3-force-3d']) assert.ok(lic.includes(`\n${pkg}@`), `license of ${pkg}`);
   assert.match(lic, /\n3d-force-graph@[\d.]+ \(MIT\)\n/);
   assert.match(lic, /\nthree@[\d.]+ \(MIT\)\n/);
-  assert.doesNotMatch(lic, /GNU (Affero )?General Public|noncommercial|non-commercial|PolyForm|Commons Clause/i);
-  for (const m of lic.matchAll(/^(@?[\w./-]+)@[\d.]+ \(([^)]+)\)$/gm)) assert.match(m[2], /^(MIT|ISC|BSD-[23]-Clause|Apache-2\.0|0BSD)$/, m[0]);
+  // (the Unlicense grants use "for any purpose, commercial or non-commercial": that is a permission, not a restriction)
+  assert.doesNotMatch(lic.replaceAll('commercial or non-commercial', ''), /GNU (Affero )?General Public|noncommercial|non-commercial|PolyForm|Commons Clause|Eclipse Public|EPL-/i);
+  for (const m of lic.matchAll(/^(@?[\w./-]+)@[\d.]+ \(([^)]+)\)$/gm)) assert.match(m[2], /^(MIT|ISC|BSD-[23]-Clause|Apache-2\.0|0BSD|Unlicense)$/, m[0]);
+  for (const pkg of ['katex', 'mermaid', 'd3', 'dagre-d3-es', 'cytoscape']) assert.ok(lic.includes(`\n${pkg}@`), `license of ${pkg}`);
+  assert.ok(!lic.includes('\nelkjs@'), 'elkjs (EPL-2.0 or GPL) is not shipped: its layout chunk is replaced by a stub');
+  // KaTeX's stylesheet loads only its own woff2 fonts, which are all there
+  const kcss = fs.readFileSync(path.join(vendor, 'katex', 'katex.css'), 'utf8');
+  const fonts = [...kcss.matchAll(/url\(fonts\/([^)]+)\)/g)].map((m) => m[1]);
+  assert.ok(fonts.length >= 15 && fonts.every((f) => f.endsWith('.woff2') && fs.existsSync(path.join(vendor, 'katex', 'fonts', f))), 'every font the stylesheet names is shipped');
+  assert.doesNotMatch(kcss, /url\((?!fonts\/)/);
   // The page code around it makes no request either
   const room = fs.readFileSync(path.join(__dirname, '..', 'extension', 'canvas-room.js'), 'utf8').replace(/\/\/.*$/gm, '');
   assert.doesNotMatch(room, /\bfetch\(|XMLHttpRequest|WebSocket/);

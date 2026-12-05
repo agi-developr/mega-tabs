@@ -10,6 +10,7 @@
 //                          (default ~/Library/Application Support/Google/Chrome/NativeMessagingHosts)
 //   --wrapper-dir <dir>    where the launcher goes (default ~/Library/Application Support/Megatabs)
 //   --spaces <dir>         pin the folder the host serves (default ~/Spaces; tests use a temp one)
+//   --rooms <dir>          pin the folder the 3D rooms are kept in (default the app-data folder; tests use a temp one)
 //   --check                only print where things are and whether they are in place
 //
 // Two files are written, both named in the output: the host manifest (com.megatabs.board.json) and
@@ -59,7 +60,7 @@ function paths({ manifestDir = DEFAULT_MANIFEST_DIR, wrapperDir = DEFAULT_WRAPPE
   return { manifest: path.join(manifestDir, `${HOST_NAME}.json`), wrapper: path.join(wrapperDir, 'board-host') };
 }
 
-function install({ manifestDir = DEFAULT_MANIFEST_DIR, wrapperDir = DEFAULT_WRAPPER_DIR, spaces, node = nodePath(), id } = {}) {
+function install({ manifestDir = DEFAULT_MANIFEST_DIR, wrapperDir = DEFAULT_WRAPPER_DIR, spaces, rooms, node = nodePath(), id } = {}) {
   const p = paths({ manifestDir, wrapperDir });
   const extId = extensionId(undefined, id);
   const origin = originOf(extId);
@@ -67,7 +68,7 @@ function install({ manifestDir = DEFAULT_MANIFEST_DIR, wrapperDir = DEFAULT_WRAP
   if (!fs.existsSync(host)) throw new Error(`missing ${host}`);
   fs.mkdirSync(wrapperDir, { recursive: true });
   fs.mkdirSync(manifestDir, { recursive: true });
-  fs.writeFileSync(p.wrapper, `#!/bin/sh\nexec ${sq(node)} ${sq(host)}${spaces ? ` --root ${sq(path.resolve(spaces))}` : ''} --origin ${sq(origin)} "$@"\n`, { mode: 0o755 });
+  fs.writeFileSync(p.wrapper, `#!/bin/sh\nexec ${sq(node)} ${sq(host)}${spaces ? ` --root ${sq(path.resolve(spaces))}` : ''}${rooms ? ` --rooms ${sq(path.resolve(rooms))}` : ''} --origin ${sq(origin)} "$@"\n`, { mode: 0o755 });
   fs.chmodSync(p.wrapper, 0o755);
   const manifest = {
     name: HOST_NAME,
@@ -103,7 +104,7 @@ if (require.main === module) {
     return i > 0 ? process.argv[i + 1] : undefined;
   };
   const arg = (n) => (raw(n) === undefined ? undefined : path.resolve(raw(n)));
-  const opts = { manifestDir: arg('--manifest-dir') || DEFAULT_MANIFEST_DIR, wrapperDir: arg('--wrapper-dir') || DEFAULT_WRAPPER_DIR, spaces: arg('--spaces'), id: raw('--id') };
+  const opts = { manifestDir: arg('--manifest-dir') || DEFAULT_MANIFEST_DIR, wrapperDir: arg('--wrapper-dir') || DEFAULT_WRAPPER_DIR, spaces: arg('--spaces'), rooms: arg('--rooms'), id: raw('--id') };
   if (process.argv.includes('--uninstall')) {
     const r = uninstall(opts);
     console.log(r.removed.length ? `removed:\n  ${r.removed.join('\n  ')}` : 'nothing to remove');

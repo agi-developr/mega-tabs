@@ -3,10 +3,10 @@
     "message": "th"
   },
   "extName": {
-    "message": "Mega Tabs: สเปซ โน้ต และแคนวาส"
+    "message": "Mega Tabs: กู้คืนแท็บและสเปซ"
   },
   "extDescription": {
-    "message": "สลับชุดแท็บตามโปรเจกต์โดยไม่ต้องโหลดใหม่ มีโน้ตและแคนวาสอยู่ข้างกัน AI ของคุณก็แก้ได้ เป็นส่วนตัวและฟรี"
+    "message": "กู้คืนแท็บที่ปิดไป แยกตามสเปซ สลับชุดแท็บโดยไม่ต้องโหลดใหม่ ไม่ต้องมีบัญชี ไม่จำกัดจำนวนสเปซ ฟรี"
   },
   "cmdOpen": {
     "message": "เปิดรายการพื้นที่ทำงาน"
@@ -155,9 +155,6 @@
   "allSpaces": {
     "message": "สเปซทั้งหมด"
   },
-  "switchSpace": {
-    "message": "สลับสเปซ"
-  },
   "board": {
     "message": "บอร์ด"
   },
@@ -243,10 +240,10 @@
     "message": "แสดงที่ขอบจอ"
   },
   "edgeToggle": {
-    "message": "แสดงตัวสลับขนาดเล็กเมื่อตัวชี้หยุดอยู่ที่ขอบจอ"
+    "message": "แสดงแถบสี่เหลี่ยมสีที่ขอบจอ หนึ่งช่องต่อหนึ่งสเปซ"
   },
   "edgeHelp": {
-    "message": "วางตัวชี้นิ่ง ๆ ที่ขอบสักครู่ แล้ว Mega Tab ของคุณจะปรากฏเหนือหน้าเว็บ Chrome จะถามสิทธิ์ให้ทำงานบนหน้าเว็บหนึ่งครั้ง ตัวสลับไม่อ่านอะไรจากหน้าเว็บและไม่ส่งอะไรไปที่ไหน จะไม่ปรากฏในหน้าแท็บใหม่และหน้า chrome://"
+    "message": "แถบสี่เหลี่ยมสีแบบเงียบ ๆ หนึ่งช่องต่อหนึ่งสเปซ อยู่ที่ขอบของหน้าเว็บ ชี้ที่แถบเพื่อดูชื่อ และคลิกสี่เหลี่ยมเพื่อแสดง Mega Tab ล่าสุดของสเปซนั้น สี่เหลี่ยมแรกจะย้อนกลับไปยัง Mega Tab ก่อนหน้า Chrome จะถามสิทธิ์ให้ทำงานบนหน้าเว็บหนึ่งครั้ง แถบไม่อ่านอะไรจากหน้าเว็บและไม่ส่งอะไรไปที่ไหน จะไม่ปรากฏในหน้าแท็บใหม่และหน้า chrome://"
   },
   "side": {
     "message": "ด้าน"
@@ -407,11 +404,14 @@
   "typeInFile": {
     "message": "พิมพ์ในไฟล์นี้ (E)"
   },
-  "openCursor": {
-    "message": "เปิดใน Cursor"
+  "openFile": {
+    "message": "เปิด"
   },
-  "openCursorTitle": {
-    "message": "เปิดไฟล์นี้ใน Cursor"
+  "openFileTitle": {
+    "message": "เปิดไฟล์นี้ในแอปเริ่มต้น"
+  },
+  "openFailed": {
+    "message": "เปิดไฟล์ไม่ได้ ($1)"
   },
   "typeHere": {
     "message": "พิมพ์ที่นี่"
@@ -429,7 +429,7 @@
     "message": "บันทึกแล้ว"
   },
   "mixedEol": {
-    "message": "ตัวจบบรรทัดปนกัน: แก้ไขไฟล์นี้ใน Cursor"
+    "message": "ตัวจบบรรทัดปนกัน: แก้ไขไฟล์นี้ในโปรแกรมแก้ไขอื่น"
   },
   "notSavedWhy": {
     "message": "ยังไม่ได้บันทึก ($1)"
@@ -476,14 +476,8 @@
   "cannotOpenNote": {
     "message": "ไฟล์นี้เปิดที่นี่ไม่ได้ ($1)"
   },
-  "cannotOpenNoteCursor": {
-    "message": "ไฟล์นี้เปิดที่นี่ไม่ได้ ($1) แต่ Cursor เปิดได้"
-  },
   "cannotOpenCanvas": {
     "message": "แคนวาสนี้เปิดที่นี่ไม่ได้ ($1)"
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "แคนวาสนี้เปิดที่นี่ไม่ได้ ($1) แต่ Cursor เปิดได้"
   },
   "waitingStorage": {
     "message": "กำลังรอที่เก็บข้อมูลของบอร์ด"
@@ -636,7 +630,7 @@
     "message": "การ์ดชนิด $1"
   },
   "sInvalid": {
-    "message": "ไฟล์นี้ไม่ใช่ JSON Canvas ($1) แก้ไขใน Cursor ระหว่างนี้จะไม่บันทึกอะไรที่นี่"
+    "message": "ไฟล์นี้ไม่ใช่ JSON Canvas ($1) แก้ไขในโปรแกรมแก้ไขอื่น ระหว่างนี้จะไม่บันทึกอะไรที่นี่"
   },
   "sInvalidNow": {
     "message": "มีการเปลี่ยนแปลงบนดิสก์และตอนนี้ไม่ใช่ JSON Canvas ($1) จะไม่บันทึกอะไรที่นี่จนกว่าจะถูกต้องอีกครั้ง"
@@ -696,7 +690,10 @@
     "message": "วาดแคนวาสนี้ไม่ได้ ($1)"
   },
   "cvDrawFail2": {
-    "message": "ไม่มีอะไรเปลี่ยนบนดิสก์ เปิดใน Cursor หรือเลือกแคนวาสอื่น"
+    "message": "ไม่มีอะไรเปลี่ยนบนดิสก์ เปิดในโปรแกรมแก้ไขอื่นหรือเลือกแคนวาสอื่น"
+  },
+  "cvDiagramFailed": {
+    "message": "วาดแผนภาพนี้ไม่ได้ ($1)"
   },
   "statusDeleted": {
     "message": "ถูกลบบนดิสก์"
@@ -715,5 +712,225 @@
   },
   "megaTabs_other": {
     "message": "$1 Mega Tab"
+  },
+  "spaceColor": {
+    "message": "สีของสเปซนี้"
+  },
+  "colorBlue": {
+    "message": "น้ำเงิน"
+  },
+  "colorGreen": {
+    "message": "เขียว"
+  },
+  "colorAmber": {
+    "message": "เหลืองอำพัน"
+  },
+  "colorRose": {
+    "message": "ชมพู"
+  },
+  "colorViolet": {
+    "message": "ม่วง"
+  },
+  "colorNone": {
+    "message": "ไม่มีสี"
+  },
+  "moodWork": {
+    "message": "งาน"
+  },
+  "moodLearn": {
+    "message": "เรียนรู้"
+  },
+  "moodRest": {
+    "message": "พักผ่อน"
+  },
+  "moodLabel": {
+    "message": "ป้ายกำกับ เช่น งาน เรียนรู้ หรือพักผ่อน"
+  },
+  "pickMega": {
+    "message": "เลือก Mega Tab เพื่อเปิด หรือเริ่มอันใหม่"
+  },
+  "modeTabs": {
+    "message": "แท็บ"
+  },
+  "viewLabel": {
+    "message": "มุมมองแผง"
+  },
+  "notesHereTitle": {
+    "message": "แสดงโน้ตของ $1 ที่นี่ในแผง"
+  },
+  "howToggle": {
+    "message": "แสดงบรรทัด “วิธีการทำงาน” ใต้ Mega Tab ปัจจุบัน"
+  },
+  "panelHeading": {
+    "message": "แผง"
+  },
+  "edgeSize": {
+    "message": "ขนาดแถบ"
+  },
+  "edgeSizeS": {
+    "message": "เล็ก"
+  },
+  "edgeSizeM": {
+    "message": "กลาง"
+  },
+  "edgeSizeL": {
+    "message": "ใหญ่"
+  },
+  "edgeSizeHidden": {
+    "message": "ซ่อนไว้จนกว่าฉันจะวางตัวชี้นิ่ง ๆ ที่ขอบ"
+  },
+  "edgeSizeDrawer": {
+    "message": "ทั้งแผง เมื่อฉันพักตัวชี้ไว้ที่ขอบ"
+  },
+  "keepOpen": {
+    "message": "เปิดค้างไว้"
+  },
+  "edgeBack": {
+    "message": "ย้อนกลับ"
+  },
+  "backBtn": {
+    "message": "ย้อนกลับ"
+  },
+  "backTitle": {
+    "message": "กลับไปที่ $1"
+  },
+  "closedHead": {
+    "message": "ปิดล่าสุด"
+  },
+  "closedReopen": {
+    "message": "เปิด $1 อีกครั้งใน $2"
+  },
+  "closedMore": {
+    "message": "แสดงทั้งหมด ($1)"
+  },
+  "closedFewer": {
+    "message": "แสดงน้อยลง"
+  },
+  "closedFold": {
+    "message": "ปิดแล้ว: $1"
+  },
+  "roomButton": {
+    "message": "ห้อง"
+  },
+  "compassOpen": {
+    "message": "เปิดห้องของเมกะแท็บนี้แบบ 3 มิติ"
+  },
+  "bubbleFilesOff": {
+    "message": "อ่านโน้ตของคุณไม่ได้: ยังไม่ได้ตั้งค่าตัวช่วยของ Board"
+  },
+  "roomBack": {
+    "message": "กลับไปห้องก่อนหน้า"
+  },
+  "roomWhere": {
+    "message": "คุณอยู่ตรงไหนใน 3 มิติ"
+  },
+  "roomsInside": {
+    "message": "ห้องข้างใน"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "ห้องนี้เก็บไว้ในเบราว์เซอร์นี้เท่านั้น AI จะมองไม่เห็นจนกว่าจะอัปเดตตัวช่วยของ Board",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "ภาพวาดในห้องนี้ใกล้เต็มแล้ว เส้นที่เก่าที่สุดจะย้ายไปที่คลังของห้อง",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "ย้ายเส้นที่เก่าที่สุด $COUNT$ เส้นไปที่คลังของห้องนี้เพื่อให้มีที่ว่าง",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "แผน"
+  },
+  "planFree": {
+    "message": "แผนฟรี"
+  },
+  "planPro": {
+    "message": "แผน Pro"
+  },
+  "planOwner": {
+    "message": "สำเนานี้เปิดทุกฟีเจอร์ไว้"
+  },
+  "planTestMode": {
+    "message": "โหมดทดสอบ: ไม่มีการชำระเงินจริง"
+  },
+  "planUpgrade": {
+    "message": "อัปเกรดเป็น Pro"
+  },
+  "planManage": {
+    "message": "จัดการแผน"
+  },
+  "planLogin": {
+    "message": "ชำระเงินแล้ว? เข้าสู่ระบบ"
+  },
+  "planPay": {
+    "message": "ชำระด้วยบัตรทดสอบ"
+  },
+  "planPaidDone": {
+    "message": "ชำระเงินแล้ว ปิดแท็บนี้ได้เลย"
+  },
+  "asksCount": {
+    "message": "คำขอถึงคุณ: $1"
+  },
+  "asksPaste": {
+    "message": "วางคำตอบของคุณ"
+  },
+  "asksSend": {
+    "message": "ส่งคำตอบ"
+  },
+  "asksLoose": {
+    "message": "Mega Tab ไม่มีชื่อ"
+  },
+  "megaUnloadHeading": {
+    "message": "หน่วยความจำ"
+  },
+  "megaUnloadLabel": {
+    "message": "ยกเลิกการโหลด Mega Tab ที่ฉันไม่ได้อยู่ หลังจาก"
+  },
+  "unloadNever": {
+    "message": "ไม่เลย"
+  },
+  "unloadMinutes": {
+    "message": "$1 นาที"
+  },
+  "unloadHour": {
+    "message": "1 ชั่วโมง"
+  },
+  "keptHint": {
+    "message": "แท็บอื่นของคุณยังอยู่ ‹ ย้อนกลับ จะพากลับไปที่แท็บเหล่านั้น"
+  },
+  "welcomeTitle": {
+    "message": "ติดตั้ง Mega Tabs แล้ว"
+  },
+  "welcomePin": {
+    "message": "เพื่อให้เรียกใช้ง่าย ให้คลิกไอคอนจิ๊กซอว์ที่มุมขวาบนของ Chrome แล้วคลิกหมุดข้าง Mega Tabs"
+  },
+  "welcomeOpen": {
+    "message": "คลิกไอคอน Mega Tabs เพื่อเปิดแผง"
+  },
+  "welcomeOpenKey": {
+    "message": "คลิกไอคอน Mega Tabs หรือกด $1 เพื่อเปิดแผง"
+  },
+  "welcomeWhat": {
+    "message": "Mega Tab คือชุดแท็บที่คุณสลับไปทั้งชุดพร้อมกัน สร้างได้ในแผงด้วย + Mega Tab ใหม่"
+  },
+  "notesNeedFolder": {
+    "message": "หากต้องการเก็บโน้ต ให้เลือกโฟลเดอร์ ตัวช่วยที่อยู่หลัง ตั้งค่า เป็นทางเลือก ตอนนี้สำหรับนักพัฒนา"
   }
 }

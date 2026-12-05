@@ -3,10 +3,10 @@
     "message": "nl"
   },
   "extName": {
-    "message": "Mega Tabs: ruimtes, notities en canvas"
+    "message": "Mega Tabs: tabbladen herstellen en spaces"
   },
   "extDescription": {
-    "message": "Wissel per project van tabbladenset zonder te herladen. Met notities en een canvas dat ook je AI kan bewerken. Privé en gratis."
+    "message": "Herstel gesloten tabbladen, per space. Wissel van set zonder te herladen. Geen account, geen limiet op spaces. Gratis."
   },
   "cmdOpen": {
     "message": "Lijst met werkruimtes openen"
@@ -161,9 +161,6 @@
   "allSpaces": {
     "message": "Alle ruimtes"
   },
-  "switchSpace": {
-    "message": "Van ruimte wisselen"
-  },
   "board": {
     "message": "Bord"
   },
@@ -249,10 +246,10 @@
     "message": "Verschijnen bij de rand"
   },
   "edgeToggle": {
-    "message": "Toon een minischakelaar als de aanwijzer bij de schermrand blijft staan"
+    "message": "Een balk met gekleurde vierkantjes aan de schermrand tonen, één per space"
   },
   "edgeHelp": {
-    "message": "Houd de aanwijzer even stil bij de rand en je mega-tabs verschijnen over de pagina. Chrome vraagt één keer toestemming om op webpagina's te draaien. De schakelaar leest er niets van en stuurt nergens iets naartoe. Op de nieuwe-tabpagina en chrome://-pagina's verschijnt hij niet."
+    "message": "Een rustige balk met gekleurde vierkantjes, één per space, zit aan de rand van webpagina’s. Wijs erop om de namen te zien en klik op een vierkantje om de laatst gebruikte mega-tab van die space te tonen. Het eerste vierkantje gaat terug naar de vorige mega-tab. Chrome vraagt één keer toestemming om op webpagina’s te draaien. De balk leest er niets van en stuurt nergens iets heen. Hij verschijnt niet op de pagina Nieuw tabblad en niet op chrome://-pagina’s."
   },
   "side": {
     "message": "Kant"
@@ -413,11 +410,14 @@
   "typeInFile": {
     "message": "In dit bestand typen (E)"
   },
-  "openCursor": {
-    "message": "Openen in Cursor"
+  "openFile": {
+    "message": "Openen"
   },
-  "openCursorTitle": {
-    "message": "Dit bestand openen in Cursor"
+  "openFileTitle": {
+    "message": "Dit bestand openen in de standaardapp"
+  },
+  "openFailed": {
+    "message": "Het bestand kon niet worden geopend ($1)."
   },
   "typeHere": {
     "message": "Typ hier."
@@ -435,7 +435,7 @@
     "message": "Bewaard"
   },
   "mixedEol": {
-    "message": "Gemengde regeleinden: bewerk dit bestand in Cursor."
+    "message": "Gemengde regeleinden: bewerk dit bestand in een andere editor."
   },
   "notSavedWhy": {
     "message": "Niet bewaard ($1)"
@@ -482,14 +482,8 @@
   "cannotOpenNote": {
     "message": "Dit bestand kan hier niet worden geopend ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Dit bestand kan hier niet worden geopend ($1). Cursor kan het wel."
-  },
   "cannotOpenCanvas": {
     "message": "Dit canvas kan hier niet worden geopend ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Dit canvas kan hier niet worden geopend ($1). Cursor kan het wel."
   },
   "waitingStorage": {
     "message": "Wachten op de bordopslag."
@@ -642,7 +636,7 @@
     "message": "Kaart van type $1"
   },
   "sInvalid": {
-    "message": "Dit bestand is geen JSON Canvas ($1). Herstel het in Cursor; intussen wordt hier niets bewaard."
+    "message": "Dit bestand is geen JSON Canvas ($1). Herstel het in een andere editor; intussen wordt hier niets bewaard."
   },
   "sInvalidNow": {
     "message": "Gewijzigd op schijf en nu geen JSON Canvas meer ($1). Hier wordt niets bewaard tot het weer geldig is."
@@ -702,7 +696,10 @@
     "message": "Dit canvas kon niet worden getekend ($1)."
   },
   "cvDrawFail2": {
-    "message": "Er is niets gewijzigd op schijf. Open het in Cursor of kies een ander canvas."
+    "message": "Er is niets gewijzigd op schijf. Open het in een andere editor of kies een ander canvas."
+  },
+  "cvDiagramFailed": {
+    "message": "Dit diagram kon niet worden getekend ($1)."
   },
   "statusDeleted": {
     "message": "Verwijderd op schijf"
@@ -724,5 +721,225 @@
   },
   "megaTabs_other": {
     "message": "$1 mega-tabs"
+  },
+  "spaceColor": {
+    "message": "Kleur van deze ruimte"
+  },
+  "colorBlue": {
+    "message": "Blauw"
+  },
+  "colorGreen": {
+    "message": "Groen"
+  },
+  "colorAmber": {
+    "message": "Amber"
+  },
+  "colorRose": {
+    "message": "Roze"
+  },
+  "colorViolet": {
+    "message": "Paars"
+  },
+  "colorNone": {
+    "message": "Geen kleur"
+  },
+  "moodWork": {
+    "message": "Werk"
+  },
+  "moodLearn": {
+    "message": "Leren"
+  },
+  "moodRest": {
+    "message": "Rust"
+  },
+  "moodLabel": {
+    "message": "Label, bijvoorbeeld werk, leren of rust"
+  },
+  "pickMega": {
+    "message": "Kies een mega-tab om te openen, of begin een nieuwe."
+  },
+  "modeTabs": {
+    "message": "Tabs"
+  },
+  "viewLabel": {
+    "message": "Paneelweergave"
+  },
+  "notesHereTitle": {
+    "message": "Toon de notities van $1 hier in het paneel"
+  },
+  "howToggle": {
+    "message": "Toon de regel ‘hoe het werkt’ onder de huidige mega-tab"
+  },
+  "panelHeading": {
+    "message": "Paneel"
+  },
+  "edgeSize": {
+    "message": "Grootte van de balk"
+  },
+  "edgeSizeS": {
+    "message": "Klein"
+  },
+  "edgeSizeM": {
+    "message": "Gemiddeld"
+  },
+  "edgeSizeL": {
+    "message": "Groot"
+  },
+  "edgeSizeHidden": {
+    "message": "Verborgen tot ik de aanwijzer bij de rand laat staan"
+  },
+  "edgeSizeDrawer": {
+    "message": "Het hele paneel, als ik de aanwijzer aan de rand laat rusten"
+  },
+  "keepOpen": {
+    "message": "Open houden"
+  },
+  "edgeBack": {
+    "message": "Terug"
+  },
+  "backBtn": {
+    "message": "Terug"
+  },
+  "backTitle": {
+    "message": "Terug naar $1"
+  },
+  "closedHead": {
+    "message": "Onlangs gesloten"
+  },
+  "closedReopen": {
+    "message": "$1 opnieuw openen in $2"
+  },
+  "closedMore": {
+    "message": "Alles tonen ($1)"
+  },
+  "closedFewer": {
+    "message": "Minder tonen"
+  },
+  "closedFold": {
+    "message": "Gesloten: $1"
+  },
+  "roomButton": {
+    "message": "Kamer"
+  },
+  "compassOpen": {
+    "message": "De ruimte van dit megatabblad in 3D openen"
+  },
+  "bubbleFilesOff": {
+    "message": "Je notities konden niet worden gelezen: de Board-helper is niet ingesteld."
+  },
+  "roomBack": {
+    "message": "Terug naar de vorige ruimte"
+  },
+  "roomWhere": {
+    "message": "Waar je bent in 3D"
+  },
+  "roomsInside": {
+    "message": "Ruimtes erin"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Deze kamer staat alleen in deze browser; de AI kan hem pas zien als de Board-helper is bijgewerkt.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "De tekening in deze kamer is bijna vol; de oudste lijnen gaan naar het archief van de kamer.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ van de oudste lijnen zijn naar het archief van de kamer verplaatst om ruimte te maken.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Abonnement"
+  },
+  "planFree": {
+    "message": "Gratis abonnement"
+  },
+  "planPro": {
+    "message": "Pro-abonnement"
+  },
+  "planOwner": {
+    "message": "In deze kopie staan alle functies aan."
+  },
+  "planTestMode": {
+    "message": "Testmodus: geen echte betaling."
+  },
+  "planUpgrade": {
+    "message": "Upgraden naar Pro"
+  },
+  "planManage": {
+    "message": "Abonnement beheren"
+  },
+  "planLogin": {
+    "message": "Al betaald? Log in"
+  },
+  "planPay": {
+    "message": "Betalen met een testkaart"
+  },
+  "planPaidDone": {
+    "message": "Betaald. Je kunt dit tabblad sluiten."
+  },
+  "asksCount": {
+    "message": "Verzoeken voor jou: $1"
+  },
+  "asksPaste": {
+    "message": "Plak je antwoord"
+  },
+  "asksSend": {
+    "message": "Antwoord versturen"
+  },
+  "asksLoose": {
+    "message": "Mega-tab zonder naam"
+  },
+  "megaUnloadHeading": {
+    "message": "Geheugen"
+  },
+  "megaUnloadLabel": {
+    "message": "Mega-tabs waar ik niet in zit vrijgeven na"
+  },
+  "unloadNever": {
+    "message": "nooit"
+  },
+  "unloadMinutes": {
+    "message": "$1 minuten"
+  },
+  "unloadHour": {
+    "message": "1 uur"
+  },
+  "keptHint": {
+    "message": "Je andere tabbladen blijven bewaard. Met ‹ Terug ga je ernaar terug."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs is geïnstalleerd"
+  },
+  "welcomePin": {
+    "message": "Klik rechtsboven in Chrome op het puzzelstukje en daarna op de punaise naast Mega Tabs om het binnen handbereik te houden."
+  },
+  "welcomeOpen": {
+    "message": "Klik op het pictogram van Mega Tabs om het paneel te openen."
+  },
+  "welcomeOpenKey": {
+    "message": "Klik op het pictogram van Mega Tabs of druk op $1 om het paneel te openen."
+  },
+  "welcomeWhat": {
+    "message": "Een mega-tab is een set tabbladen waarnaar je in één keer wisselt. Maak er een in het paneel met + Nieuwe mega-tab."
+  },
+  "notesNeedFolder": {
+    "message": "Kies een map om notities te bewaren. Het hulpprogramma achter Instellen is optioneel, voorlopig voor ontwikkelaars."
   }
 }

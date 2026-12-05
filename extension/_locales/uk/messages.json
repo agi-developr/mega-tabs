@@ -3,10 +3,10 @@
     "message": "uk"
   },
   "extName": {
-    "message": "Mega Tabs: простори, нотатки й полотно"
+    "message": "Mega Tabs: відновлення вкладок і простори"
   },
   "extDescription": {
-    "message": "Перемикайте набори вкладок між проєктами без перезавантаження. Нотатки й полотно, яке редагує й ваш ШІ. Приватно, безкоштовно."
+    "message": "Відновлюйте закриті вкладки в кожному просторі. Перемикання без перезавантаження. Без акаунта й без ліміту просторів. Безкоштовно."
   },
   "cmdOpen": {
     "message": "Відкрити список робочих просторів"
@@ -155,9 +155,6 @@
   "allSpaces": {
     "message": "Усі простори"
   },
-  "switchSpace": {
-    "message": "Змінити простір"
-  },
   "board": {
     "message": "Дошка"
   },
@@ -243,10 +240,10 @@
     "message": "Показ біля краю"
   },
   "edgeToggle": {
-    "message": "Показувати маленький перемикач, коли вказівник затримується біля краю екрана"
+    "message": "Показувати біля краю екрана смугу кольорових квадратів, по одному на простір"
   },
   "edgeHelp": {
-    "message": "Затримайте вказівник біля краю, і ваші мега-вкладки з’являться поверх сторінки. Chrome один раз запитає дозвіл працювати на веб-сторінках. Перемикач нічого з них не читає й нікуди не надсилає. На сторінці нової вкладки та сторінках chrome:// його не буде."
+    "message": "Спокійна смуга кольорових квадратів, по одному на простір, стоїть біля краю вебсторінок. Наведіть на неї вказівник, щоб побачити назви, і натисніть квадрат, щоб показати останню мега-вкладку цього простору. Перший квадрат повертає до попередньої мега-вкладки. Chrome один раз запитає дозвіл працювати на вебсторінках. Смуга нічого з них не читає і нікуди нічого не надсилає. Вона не з’являється на сторінці нової вкладки та на сторінках chrome://."
   },
   "side": {
     "message": "Сторона"
@@ -407,11 +404,14 @@
   "typeInFile": {
     "message": "Друкувати в цьому файлі (E)"
   },
-  "openCursor": {
-    "message": "Відкрити в Cursor"
+  "openFile": {
+    "message": "Відкрити"
   },
-  "openCursorTitle": {
-    "message": "Відкрити цей файл у Cursor"
+  "openFileTitle": {
+    "message": "Відкрити цей файл у програмі за умовчанням"
+  },
+  "openFailed": {
+    "message": "Не вдалося відкрити файл ($1)."
   },
   "typeHere": {
     "message": "Пишіть тут."
@@ -429,7 +429,7 @@
     "message": "Збережено"
   },
   "mixedEol": {
-    "message": "Змішані кінці рядків: редагуйте цей файл у Cursor."
+    "message": "Змішані кінці рядків: редагуйте цей файл в іншому редакторі."
   },
   "notSavedWhy": {
     "message": "Не збережено ($1)"
@@ -476,14 +476,8 @@
   "cannotOpenNote": {
     "message": "Цей файл тут не відкрити ($1)."
   },
-  "cannotOpenNoteCursor": {
-    "message": "Цей файл тут не відкрити ($1). Cursor може."
-  },
   "cannotOpenCanvas": {
     "message": "Це полотно тут не відкрити ($1)."
-  },
-  "cannotOpenCanvasCursor": {
-    "message": "Це полотно тут не відкрити ($1). Cursor може."
   },
   "waitingStorage": {
     "message": "Очікування сховища дошки."
@@ -636,7 +630,7 @@
     "message": "Картка типу $1"
   },
   "sInvalid": {
-    "message": "Цей файл не є JSON Canvas ($1). Виправте його в Cursor; поки що тут нічого не зберігається."
+    "message": "Цей файл не є JSON Canvas ($1). Виправте його в іншому редакторі; поки що тут нічого не зберігається."
   },
   "sInvalidNow": {
     "message": "Змінено на диску й тепер це не JSON Canvas ($1). Тут нічого не зберігатиметься, доки він знову не стане коректним."
@@ -696,7 +690,10 @@
     "message": "Не вдалося намалювати це полотно ($1)."
   },
   "cvDrawFail2": {
-    "message": "На диску нічого не змінилося. Відкрийте в Cursor або виберіть інше полотно."
+    "message": "На диску нічого не змінилося. Відкрийте його в іншому редакторі або виберіть інше полотно."
+  },
+  "cvDiagramFailed": {
+    "message": "Не вдалося намалювати цю діаграму ($1)."
   },
   "statusDeleted": {
     "message": "Видалено на диску"
@@ -733,5 +730,225 @@
   },
   "megaTabs_few": {
     "message": "$1 мега-вкладки"
+  },
+  "spaceColor": {
+    "message": "Колір цього простору"
+  },
+  "colorBlue": {
+    "message": "Синій"
+  },
+  "colorGreen": {
+    "message": "Зелений"
+  },
+  "colorAmber": {
+    "message": "Бурштиновий"
+  },
+  "colorRose": {
+    "message": "Рожевий"
+  },
+  "colorViolet": {
+    "message": "Фіолетовий"
+  },
+  "colorNone": {
+    "message": "Без кольору"
+  },
+  "moodWork": {
+    "message": "Робота"
+  },
+  "moodLearn": {
+    "message": "Навчання"
+  },
+  "moodRest": {
+    "message": "Відпочинок"
+  },
+  "moodLabel": {
+    "message": "Мітка, наприклад робота, навчання чи відпочинок"
+  },
+  "pickMega": {
+    "message": "Виберіть мега-вкладку, щоб відкрити її, або створіть нову."
+  },
+  "modeTabs": {
+    "message": "Вкладки"
+  },
+  "viewLabel": {
+    "message": "Вигляд панелі"
+  },
+  "notesHereTitle": {
+    "message": "Показати нотатки $1 тут, у панелі"
+  },
+  "howToggle": {
+    "message": "Показувати рядок «як це працює» під поточною мега-вкладкою"
+  },
+  "panelHeading": {
+    "message": "Панель"
+  },
+  "edgeSize": {
+    "message": "Розмір смуги"
+  },
+  "edgeSizeS": {
+    "message": "Малий"
+  },
+  "edgeSizeM": {
+    "message": "Середній"
+  },
+  "edgeSizeL": {
+    "message": "Великий"
+  },
+  "edgeSizeHidden": {
+    "message": "Прихована, поки я не затримаю вказівник біля краю"
+  },
+  "edgeSizeDrawer": {
+    "message": "Уся панель, коли я затримую вказівник біля краю"
+  },
+  "keepOpen": {
+    "message": "Залишити відкритою"
+  },
+  "edgeBack": {
+    "message": "Назад"
+  },
+  "backBtn": {
+    "message": "Назад"
+  },
+  "backTitle": {
+    "message": "Назад до $1"
+  },
+  "closedHead": {
+    "message": "Нещодавно закриті"
+  },
+  "closedReopen": {
+    "message": "Знову відкрити $1 у $2"
+  },
+  "closedMore": {
+    "message": "Показати всі ($1)"
+  },
+  "closedFewer": {
+    "message": "Показати менше"
+  },
+  "closedFold": {
+    "message": "Закрито: $1"
+  },
+  "roomButton": {
+    "message": "Кімната"
+  },
+  "compassOpen": {
+    "message": "Відкрити кімнату цієї мега-вкладки в 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "Не вдалося прочитати нотатки: помічник Board не налаштовано."
+  },
+  "roomBack": {
+    "message": "Назад до попередньої кімнати"
+  },
+  "roomWhere": {
+    "message": "Де ви в 3D"
+  },
+  "roomsInside": {
+    "message": "Кімнати всередині"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Ця кімната зберігається лише в цьому браузері; ШІ не бачитиме її, доки помічника Board не оновлено.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "Малюнок у цій кімнаті майже заповнений; найстаріші лінії перейдуть до її архіву.",
+    "description": "One quiet line on the 3D room page when the lines he drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ найстаріших ліній перенесено до архіву кімнати, щоб звільнити місце.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Тариф"
+  },
+  "planFree": {
+    "message": "Безкоштовний тариф"
+  },
+  "planPro": {
+    "message": "Тариф Pro"
+  },
+  "planOwner": {
+    "message": "У цій копії ввімкнено всі функції."
+  },
+  "planTestMode": {
+    "message": "Тестовий режим: без справжньої оплати."
+  },
+  "planUpgrade": {
+    "message": "Перейти на Pro"
+  },
+  "planManage": {
+    "message": "Керувати тарифом"
+  },
+  "planLogin": {
+    "message": "Уже оплатили? Увійти"
+  },
+  "planPay": {
+    "message": "Оплатити тестовою карткою"
+  },
+  "planPaidDone": {
+    "message": "Оплачено. Цю вкладку можна закрити."
+  },
+  "asksCount": {
+    "message": "Запити для вас: $1"
+  },
+  "asksPaste": {
+    "message": "Вставте свою відповідь"
+  },
+  "asksSend": {
+    "message": "Надіслати відповідь"
+  },
+  "asksLoose": {
+    "message": "Мега-вкладка без назви"
+  },
+  "megaUnloadHeading": {
+    "message": "Пам’ять"
+  },
+  "megaUnloadLabel": {
+    "message": "Вивантажувати мега-вкладки, у яких мене немає, через"
+  },
+  "unloadNever": {
+    "message": "ніколи"
+  },
+  "unloadMinutes": {
+    "message": "$1 хв"
+  },
+  "unloadHour": {
+    "message": "1 година"
+  },
+  "keptHint": {
+    "message": "Інші ваші вкладки збережено. ‹ Назад повертає до них."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs встановлено"
+  },
+  "welcomePin": {
+    "message": "Щоб мати його під рукою, клацніть значок пазла у правому верхньому куті Chrome, а потім шпильку біля Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Клацніть значок Mega Tabs, щоб відкрити його панель."
+  },
+  "welcomeOpenKey": {
+    "message": "Клацніть значок Mega Tabs або натисніть $1, щоб відкрити його панель."
+  },
+  "welcomeWhat": {
+    "message": "Мега-вкладка — це набір вкладок, на який ви перемикаєтесь одразу. Створіть її на панелі кнопкою + Нова мега-вкладка."
+  },
+  "notesNeedFolder": {
+    "message": "Щоб зберігати нотатки, виберіть теку. Помічник за кнопкою Налаштувати необов’язковий, поки що для розробників."
   }
 }

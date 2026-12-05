@@ -96,9 +96,12 @@ test('theme: the 3D view reads the Board palette (hex colors from the CSS variab
 
 test('build: canvas/build.js refuses a package outside the permissive list, bans network and eval in both bundles, and swaps the two three.js loaders that use fetch for ones that read no URL', () => {
   const build = fs.readFileSync(path.join(ROOT, 'canvas', 'build.js'), 'utf8');
-  assert.match(build, /ALLOWED = new Set\(\['MIT', 'ISC', 'BSD-3-Clause', 'BSD-2-Clause', 'Apache-2\.0', '0BSD'\]\)/);
+  assert.match(build, /ALLOWED = new Set\(\['MIT', 'ISC', 'BSD-3-Clause', 'BSD-2-Clause', 'Apache-2\.0', '0BSD', 'Unlicense'\]\)/);
   const banned = build.match(/BANNED = \[([^\]]*)\]/)[1];
-  for (const word of ['fetch(', 'eval(', 'new Function', 'XMLHttpRequest', 'WebSocket', 'import.meta', 'sendBeacon', 'importScripts']) assert.ok(banned.includes(`'${word}'`), `${word} is banned`);
+  for (const word of ['eval(', 'new Function', 'XMLHttpRequest', 'WebSocket', 'import.meta', 'sendBeacon', 'importScripts']) assert.ok(banned.includes(`'${word}'`), `${word} is banned`);
+  // fetch is banned as a call with an argument (a request); KaTeX's own `parser.fetch()` method is not one
+  assert.ok(build.includes('const BANNED_RE = [/(?<![\\w$.])fetch\\([^)]/, /\\b(?:window|self|globalThis)\\.fetch\\b/];'), 'a global fetch( call and window.fetch are banned');
+  assert.match(build, /check\(`\$\{name\}\.js`\)/, 'the formula and diagram bundles are checked too');
   assert.match(build, /check\('canvas\.js'\)/);
   assert.match(build, /check\('canvas3d\.js'\)/);
   const file = fs.readFileSync(path.join(ROOT, 'canvas', 'src', 'three-stubs', 'FileLoader.js'), 'utf8').replace(/\/\/.*$/gm, '');
