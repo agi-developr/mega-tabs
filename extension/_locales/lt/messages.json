@@ -950,5 +950,8 @@
   },
   "notesNeedFolder": {
     "message": "Norėdami saugoti užrašus, pasirinkite aplanką. Pagalbininkas už Nustatyti neprivalomas, kol kas skirtas kūrėjams."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 su papildomomis sąlygomis"
   }
 }

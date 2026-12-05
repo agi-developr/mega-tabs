@@ -941,5 +941,8 @@
   },
   "notesNeedFolder": {
     "message": "A jegyzetek megtartásához válasszon egy mappát. A Beállítás mögötti segítő opcionális, egyelőre fejlesztőknek."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 további feltételekkel"
   }
 }

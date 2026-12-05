@@ -1007,5 +1007,8 @@
   },
   "notesNeedFolder": {
     "message": "Per tenere le note, scegli una cartella. Il programma di supporto dietro Configura è facoltativo, per ora per gli sviluppatori."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 con termini aggiuntivi"
   }
 }

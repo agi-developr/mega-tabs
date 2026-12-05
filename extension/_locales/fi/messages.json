@@ -941,5 +941,8 @@
   },
   "notesNeedFolder": {
     "message": "Jos haluat tallentaa muistiinpanoja, valitse kansio. Asetukset-kohdan takana oleva apuohjelma on valinnainen, toistaiseksi kehittäjille."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 lisäehdoilla"
   }
 }

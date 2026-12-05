@@ -66,6 +66,8 @@ Mega Tabs is built on [Helium Workspaces](https://github.com/Jerry0205dotde/heli
 
 The bundled libraries (marked, DOMPurify, OverType, React Flow and React) keep their own licences in `extension/vendor/LICENSE-*`.
 
+The source of the 3D room bundle is in [room-src/](./room-src/README.md).
+
 ## License
 
-[GPL-3.0-or-later](./LICENSE). You may use, change and share Mega Tabs as long as anything you pass on based on it is also under the GPL and comes with its source code.
+[GPL-3.0-or-later](./LICENSE) with [additional terms](./ADDITIONAL-TERMS.md) under section 7 for the Mega Tabs authors' own material (notice and attribution, no misrepresentation, no publicity use of the authors' names, no trademark grant); the name and logo are covered by [TRADEMARK.md](./TRADEMARK.md). You may use, change and share Mega Tabs as long as anything you pass on based on it is also under the GPL and comes with its source code.

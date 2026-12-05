@@ -950,5 +950,8 @@
   },
   "notesNeedFolder": {
     "message": "Aby zachować notatki, wybierz folder. Pomocnik w opcji Skonfiguruj jest opcjonalny, na razie dla programistów."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 z dodatkowymi warunkami"
   }
 }

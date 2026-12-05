@@ -959,5 +959,8 @@
   },
   "notesNeedFolder": {
     "message": "Za shranjevanje zapiskov izberite mapo. Pomočnik za Nastavi je neobvezen, zaenkrat za razvijalce."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 z dodatnimi pogoji"
   }
 }

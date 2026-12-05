@@ -941,5 +941,8 @@
   },
   "notesNeedFolder": {
     "message": "Välj en mapp för att spara anteckningar. Hjälparen bakom Konfigurera är valfri, än så länge för utvecklare."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 med ytterligare villkor"
   }
 }

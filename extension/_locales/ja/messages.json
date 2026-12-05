@@ -998,5 +998,8 @@
   },
   "notesNeedFolder": {
     "message": "メモを残すには、フォルダを選択してください。「設定する」の裏のヘルパーは任意で、今のところ開発者向けです。"
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 追加条項付き"
   }
 }

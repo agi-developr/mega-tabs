@@ -941,5 +941,8 @@
   },
   "notesNeedFolder": {
     "message": "Kies een map om notities te bewaren. Het hulpprogramma achter Instellen is optioneel, voorlopig voor ontwikkelaars."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 met aanvullende voorwaarden"
   }
 }

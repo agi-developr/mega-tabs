@@ -950,5 +950,8 @@
   },
   "notesNeedFolder": {
     "message": "Chcete-li uchovávat poznámky, vyberte složku. Pomocník za tlačítkem Nastavit je volitelný, zatím pro vývojáře."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 s dodatečnými podmínkami"
   }
 }

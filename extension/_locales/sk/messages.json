@@ -950,5 +950,8 @@
   },
   "notesNeedFolder": {
     "message": "Na ukladanie poznámok vyberte priečinok. Pomocník za tlačidlom Nastaviť je voliteľný, zatiaľ pre vývojárov."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 s dodatočnými podmienkami"
   }
 }

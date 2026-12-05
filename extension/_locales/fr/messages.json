@@ -1007,5 +1007,8 @@
   },
   "notesNeedFolder": {
     "message": "Pour garder des notes, choisissez un dossier. L’assistant derrière Configurer est facultatif, pour les développeurs aujourd’hui."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 avec conditions supplémentaires"
   }
 }

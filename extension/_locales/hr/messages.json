@@ -950,5 +950,8 @@
   },
   "notesNeedFolder": {
     "message": "Za spremanje bilješki odaberite mapu. Pomoćnik iza Postavi neobavezan je, za sada za programere."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 s dodatnim uvjetima"
   }
 }

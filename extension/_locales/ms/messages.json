@@ -932,5 +932,8 @@
   },
   "notesNeedFolder": {
     "message": "Untuk menyimpan nota, pilih folder. Pembantu di sebalik Sediakan adalah pilihan, untuk pembangun buat masa ini."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 dengan syarat tambahan"
   }
 }

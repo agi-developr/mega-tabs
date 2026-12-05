@@ -998,5 +998,8 @@
   },
   "notesNeedFolder": {
     "message": "메모를 보관하려면 폴더를 선택하세요. 설정하기 뒤의 도우미는 선택 사항이며 현재는 개발자용입니다."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 추가 조건 포함"
   }
 }

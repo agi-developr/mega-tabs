@@ -950,5 +950,8 @@
   },
   "notesNeedFolder": {
     "message": "Ca să păstrezi notițe, alege un dosar. Ajutorul din Configurează este opțional, deocamdată pentru dezvoltatori."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 cu termeni suplimentari"
   }
 }

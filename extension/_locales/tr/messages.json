@@ -941,5 +941,8 @@
   },
   "notesNeedFolder": {
     "message": "Not tutmak için bir klasör seçin. Kur'un arkasındaki yardımcı isteğe bağlıdır, şimdilik geliştiriciler için."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 ek şartlarla"
   }
 }

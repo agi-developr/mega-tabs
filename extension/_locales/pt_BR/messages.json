@@ -1007,5 +1007,8 @@
   },
   "notesNeedFolder": {
     "message": "Para guardar notas, escolha uma pasta. O auxiliar de Configurar é opcional, por enquanto para desenvolvedores."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 com termos adicionais"
   }
 }

@@ -941,5 +941,8 @@
   },
   "notesNeedFolder": {
     "message": "Per desar notes, tria una carpeta. L'ajudant de Configura és opcional, de moment per a desenvolupadors."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 amb condicions addicionals"
   }
 }

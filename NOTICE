@@ -12,6 +12,10 @@ page; a native helper for plain files; and changes to the tests and the manifest
 This work as a whole is licensed under the same terms; see LICENSE. You may redistribute it
 and modify it under the GPL-3.0-or-later. There is NO WARRANTY, to the extent permitted by law.
 
+Additional terms under GPL-3.0 section 7 apply to the Mega Tabs authors' own material (not to the upstream files named
+above, nor to third-party code): see ADDITIONAL-TERMS.md. Based on Mega Tabs: derived works keep this notice and the
+attribution to the Mega Tabs authors. The name and logo are not licensed: see TRADEMARK.md.
+
 Third-party code bundled in extension/vendor/ keeps its own licences, in the LICENSE-* files
 next to it: marked (MIT), DOMPurify (Apache-2.0 or MPL-2.0), OverType (MIT), and a bundle of
 React, React Flow and their dependencies (see LICENSE-canvas-bundle).

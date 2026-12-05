@@ -941,5 +941,8 @@
   },
   "notesNeedFolder": {
     "message": "Para mag-ipon ng mga tala, pumili ng folder. Opsyonal ang katulong sa likod ng I-set up, para sa mga developer sa ngayon."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 na may karagdagang mga tuntunin"
   }
 }

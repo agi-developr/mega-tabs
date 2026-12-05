@@ -1,0 +1,750 @@
+// OWNED BY MT-InRoom since 2026-12-03 10:0x (briefs/MT-InRoom.md N1-N6; before: MT-BubbleThings B3 B4 B5). Mounted by src/bubble.tsx inside its Canvas.
+// What is in the bubble: the room file's things, each a tight paper tile of its own kind (src/inroomtiles.ts), his drawing, and lines between things.
+// B4 press on a thing and drag: it slides over the floor; release saves it (by:him, pinned) through the door's /move.
+// B5 the Draw button or P: a drag draws a line in 3D; Z removes the last line; Esc leaves drawing. Saved through /strokes.
+// N1 N (or the Note button) starts a note at the spot in front of him: he types, Enter keeps it as a tile, Esc drops it. Saved through /his.
+// N2 a click on his own note while it is in focus edits it; X removes the focused thing he made (archived by the door), U puts it back.
+// N3 kinds: note/file/text, picture (image), sound (voice: plays on a click in focus, stops on Back), diagram (drawing), model (pedestal).
+// N4 G in focus on a note that has a room drawing stands that drawing beside it; G again takes it away (saved: x3d.drawing).
+// Room file: aidoor/rooms/<Space>/Bubble.room.json (gitignored). Door: aidoor/serve-door.ts on 127.0.0.1:5183 (?door= overrides).
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import * as THREE from "three";
+import { Line } from "@react-three/drei";
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { ringSlot, type Ring } from "../aidoor/rings";
+import { placeInView, MODEL_PTS, type Thing as PlaceThing } from "../aidoor/bubblegeom";
+import { tableOf, bigTable, tableFace, noteFace, gateFace, pictureFace, soundFace, drawingFace, drawnTitle, specFor, TILE_W, INK, PAPER, type Face } from "./inroomtiles";
+import { drawForm, headingOf, paintCanvas, W as FW, H as FH, type Spec } from "./formdraw";
+import { keep } from "./wake";
+
+const DOOR = new URLSearchParams(location.search).get("door") || "http://127.0.0.1:5183";
+/** A tile's height from how far it stands from the seat: nearer is lower, further is higher (2.6 at 7, 3.2 at 9, 4.0 at 11.5, 5.1 at 15).
+ *  Things brought or written near him sit in the free band under the seeded tiles (MT-InRoom 10:2x; was clamped at 3.5). */
+export const cardY = (a: [number, number]) => 4.0 + Math.min(Math.max((Math.hypot(a[0], a[1]) - 11.5) * 0.32, -1.45), 1.6);
+/** A tile near him is drawn smaller, so on screen it is at most ~1.3× a seeded inner tile (manager 10:21); 1 from 8.85 out. */
+export const tileScale = (a: [number, number]) => Math.min(1, Math.max(0.55, Math.hypot(a[0], a[1]) / 8.85));
+/** MT-Narrow2 L1 (manager 16:55: titles tilted ~10° at the wide-angle edge): a tile faces his view direction, not his eye point, so its baseline
+ *  lies along the view's right axis and reads level on screen at any width, pitch and distance; it stays upright. One rule for the tile, the draft,
+ *  the free-spot boxes and the probe boxes. yaw: the tile group's rotation.y; x: the tile's own right axis on the floor [x, z]. */
+/** MT-Narrow3 L4 (manager 18:41, root fix for the side gate cards narrowing toward the bottom, the parallelogram frame and the pitched landings):
+ *  a tile stands parallel to his screen. It copies the view's pitch as well as its yaw (YXZ, no roll), turned about its own centre (cardY), so its
+ *  face lies in a plane parallel to the image plane and projects as an exact rectangle with level words anywhere in view. up: the tile's up axis in
+ *  the world (the camera's up); every corner the free-spot boxes, the seat boosts and the probe build comes from facePt, the same rule as the drawn tile. */
+const FACE_DIR = new THREE.Vector3(), FACE_E = new THREE.Euler(0, 0, 0, "YXZ");
+export const faceOf = (cam: THREE.Camera) => { cam.getWorldDirection(FACE_DIR); let dx = FACE_DIR.x, dz = FACE_DIR.z; const l = Math.hypot(dx, dz);
+  const pitch = Math.asin(THREE.MathUtils.clamp(FACE_DIR.y, -1, 1));
+  if (l < 1e-6) { dx = 0; dz = -1; } else { dx /= l; dz /= l; } const yaw = Math.atan2(-dx, -dz), q = new THREE.Quaternion().setFromEuler(FACE_E.set(pitch, yaw, 0, "YXZ"));
+  return { yaw, pitch, q, x: [-dz, dx] as [number, number], up: new THREE.Vector3(0, 1, 0).applyQuaternion(q) }; };
+/** A point on a tile's face: the tile at a on the floor, centre height cy; dx along its right axis, dy along its up axis (both world units). */
+export const facePt = (f: ReturnType<typeof faceOf>, a: [number, number], cy: number, dx: number, dy: number, out = new THREE.Vector3()) =>
+  out.set(a[0] + f.x[0] * dx + f.up.x * dy, cy + f.up.y * dy, a[1] + f.x[1] * dx + f.up.z * dy);
+/** L1 (manager 18:10, no lag): every tile face is turned in scene.onBeforeRender, after every useFrame (the walk, the focus glide), from the very camera
+ *  of that render; never in a frame of its own. FACES holds the face groups; the scene hook is set once by BubbleThings. */
+const FACES = new Set<THREE.Object3D>();
+const FACE_BY_ID = new Map<string, THREE.Object3D>();   // probe only: the drawn face group of a tile, to measure its title on screen
+const useFace3 = (ref: RefObject<THREE.Object3D | null>, id?: string) => useEffect(() => { const g = ref.current; if (!g) return; FACES.add(g); if (id) FACE_BY_ID.set(id, g);
+  return () => { FACES.delete(g); if (id && FACE_BY_ID.get(id) === g) FACE_BY_ID.delete(id); }; });
+// L4: the face group sits at its thing's floor point; it turns about (0, pivot, 0), the tile's centre, so the tile's centre (and the lines drawn to it) never move
+const PIV = new THREE.Vector3();
+const turnFaces = (cam: THREE.Camera) => { const f = faceOf(cam);
+  for (const g of FACES) { if (g.rotation.y === f.yaw && g.rotation.x === f.pitch) continue; const cy = (g.userData.pivot as number) ?? 0;
+    g.rotation.set(f.pitch, f.yaw, 0, "YXZ"); PIV.set(0, cy, 0).applyQuaternion(f.q); g.position.set(-PIV.x, cy - PIV.y, -PIV.z); g.updateMatrixWorld(true); } };
+/** R6 (MT-Room): one place for a tile's scale by node. A distance-grown gate scale was tried 10:52-11:00 and taken back (see below). */
+// 11:00: taken back on MT-Market3's --stops evidence (every gate reads ≥ 27 px from its own stop; growing far gates cut X1 into the seat view)
+// 11:04 MT-Market3: a gate never shrinks below 1 (G2 dead ahead at 8.5 read 21.5 px), never grows either
+const scaleOf = (n: { id?: string; x3d?: { face?: string } }, a: [number, number]) => (n.x3d?.face === "gate" ? 1 : tileScale(a) * ((n.id && SEAT_BOOST.get(n.id)) || 1));
+/** MT-Narrow2 C (manager 18:16, a rule, not a width switch): at the seat a note's words read at least 16 px tall on screen at every room width;
+ *  where they would not, that tile draws larger until they do; nothing changes where they already read 16 or more. Measured from the seat pose
+ *  (eye 5 up, pitch -0.12, the room's yaw) with the live fov and window, by the smallest font on the face as drawn up the tile at its middle. */
+const SEAT_BOOST = new Map<string, number>(), WORD_MIN = 16.2, BOOST_MAX = 1.6;
+const seatBoosts = (things: { id: string; x3d?: { kind?: string; face?: string } }[], atOf: (n: any) => [number, number], fov: number, W: number, H: number) => {
+  const cam = new THREE.PerspectiveCamera(fov, W / Math.max(H, 1), 0.1, 400); cam.position.set(0, 5, 0);
+  cam.rotation.set(-0.12, (Number(new URLSearchParams(location.search).get("yaw") ?? 0) * Math.PI) / 180, 0, "YXZ"); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+  const q = faceOf(cam).q, out = new Map<string, number>();   // L4: the seat tile as drawn, leaning with the seat's pitch
+  const px = (p: THREE.Vector3) => { const v = p.clone().project(cam); return v.z < 1 && Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 ? [((v.x + 1) / 2) * W, ((1 - v.y) / 2) * H] : null; };
+  for (const n of things) { if (n.x3d?.kind === "model" || n.x3d?.face === "gate") continue;   /* every tile with words he reads; gates keep their own size (W5) */ const min = FACE_MIN.get(n.id); if (!min) continue;
+    const a = atOf(n), fw = (min / 1024) * CARD_W * tileScale(a), y = cardY(a), c = new THREE.Vector3(a[0], y, a[1]);
+    const p0 = px(c), p1 = px(c.clone().add(new THREE.Vector3(0, fw, 0).applyQuaternion(q))); if (!p0 || !p1) continue;   // only what he sees from the seat
+    const h = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]); if (h > 0 && h < WORD_MIN) out.set(n.id, Math.min(BOOST_MAX, Math.round((WORD_MIN / h) * 1000) / 1000)); }
+  return out; };
+const KEEP_IN = 31, MAX_Y = 14, CARD_W = TILE_W, CARD_H = 3, CARD_Y = 4.3, MODEL_H = 4.6, BESIDE = CARD_W + 0.4;
+
+type X3D = { kind: string; at?: [number, number]; ring?: Ring; slot?: number; src?: string; title?: string; sub?: string; preview?: string; strokes?: number[][]; by?: string; pinned?: boolean; act?: number; body?: string; spec?: Spec; drawing?: boolean; labelAt?: "under" | "beside"; label?: string; face?: string; gate?: string; gateName?: string; state?: string; made?: { rung: string; source: string; licence: string; author: string; cost_usd: number } }; // made: MT-Make, a thing he asked for
+type BNode = { id: string; type: string; file?: string; text?: string; label?: string; x3d?: X3D };
+type BEdge = { id: string; fromNode: string; toNode: string; label?: string; x3d?: { by?: string; path?: number[][] } };
+type BDoc = { nodes: BNode[]; edges?: BEdge[]; "x-aidoor": { rev: number } };
+type Props = { room: string; seat: [number, number, number]; radius: number; navLock: (locked: boolean) => void; onOpen: (path: string) => void };
+type Writer = { id?: string; at: [number, number]; text: string; save?: [number, number]; side?: "left" | "right" };
+const W_ = window as unknown as Record<string, unknown>;
+/** R4 (MT-Room, manager 10:58): a click on a drawing already in focus shows it fitted to the whole window (no scrolling; its 26 px floor is about
+ *  22 px at 1440×757); a click on it zooms to 1:1 (26 px, scrolls), again fits. Esc or a click closes it; nothing else moves,
+ *  his view stays exactly where it was (keys are swallowed while it is open). */
+function openDrawingFull(spec: Spec, title?: string) {
+  if (document.querySelector(".drawing-full")) return;
+  const wrap = document.createElement("div"); wrap.className = "drawing-full"; wrap.setAttribute("role", "dialog"); wrap.setAttribute("aria-label", (spec.title ?? "Drawing") + ". Esc closes.");
+  Object.assign(wrap.style, { position: "fixed", inset: "0", zIndex: "30", background: "#fbf9f4", overflow: "hidden", display: "grid", placeItems: "center", cursor: "zoom-out" });
+  const fit = Math.min((innerWidth - 16) / FW, (innerHeight - 16) / FH), k = fit, dpr = Math.min(devicePixelRatio || 1, 2), cv = document.createElement("canvas");
+  cv.width = Math.round(FW * k * dpr); cv.height = Math.round(FH * k * dpr); Object.assign(cv.style, { width: FW * k + "px", height: FH * k + "px", margin: "8px", background: PAPER });
+  const c = cv.getContext("2d")!; c.scale(k * dpr, k * dpr); paintCanvas(c, drawForm(spec, drawnTitle(spec, title ?? "")).ops); wrap.appendChild(cv); (wrap as unknown as { scale: number }).scale = k;
+  const close = () => { wrap.remove(); removeEventListener("keydown", key, true); };
+  const key = (e: KeyboardEvent) => { e.stopImmediatePropagation(); e.preventDefault(); if (e.key === "Escape") close(); };
+  // a click on the drawing zooms it to 1:1 (26 px text, scrolls); again fits it; a click beside it closes (manager 10:58: fit first, 1:1 if cheap)
+  cv.style.cursor = "zoom-in"; cv.addEventListener("click", (e) => { e.stopPropagation(); const one = (wrap as unknown as { scale: number }).scale !== 1, z = one ? 1 : fit;
+    (wrap as unknown as { scale: number }).scale = z; cv.style.width = FW * z + "px"; cv.style.height = FH * z + "px"; wrap.style.overflow = one ? "auto" : "hidden"; wrap.style.placeItems = one ? "start center" : "center"; cv.style.cursor = one ? "zoom-out" : "zoom-in"; });
+  const bk = document.createElement("button"); bk.className = "homebtn"; bk.textContent = "‹ Back"; bk.title = "Back to the room (Esc)"; bk.style.opacity = "1"; bk.style.zIndex = "31"; wrap.appendChild(bk);   // the way back is on screen (outside look 11:48); its click closes through the wrap
+  wrap.addEventListener("click", close); wrap.addEventListener("wheel", (e) => e.stopPropagation(), { passive: true }); wrap.addEventListener("pointerdown", (e) => e.stopPropagation());
+  addEventListener("keydown", key, true); document.body.appendChild(wrap);
+}
+const TILE_H = new Map<string, number>(); // each tile face's world height, for the probe's screen boxes
+/** MT-Narrow W2 (ISA C90): where a note he writes may stand, tried in this order at each turn from straight ahead (the smallest turn wins).
+ *  7-12 as before; then nearer 6 and 5.5 and further 14-20 before any place out of view. Nearest 5.5: below about 4.9 a tile stops shrinking
+ *  with nearness (tileScale floor 0.55) and grows on screen; from 5.5 to 8.85 it draws the same size as at 7, only lower. Every place must still
+ *  be whole in view and overlap no box on screen (so it never stands in front of a thing he sees) and keep 4.2 on the floor from every thing. */
+const WRITE_AT = [7, 8.5, 10, 12, 6, 14, 5.5, 16, 18, 20];
+const focusId = () => ((W_.__bubbleFocus as (() => string | null) | undefined)?.() ?? null);   // MT-Rest: read every frame, so no allocation
+
+/** "Thinking/Brain" → "Thinking/Bubble": the bubble keeps its own room file, apart from the old filled room. */
+const bubbleKey = (room: string) => room.replace(/\/[^/]+$/, "") + "/Bubble";
+const base = (p?: string) => (p ?? "").split("/").pop() ?? "";
+const isAI = (n: BNode) => n.x3d?.by === "ai" && typeof n.x3d?.act === "number" && (!n.x3d?.made || n.x3d.made.rung === "AI picture"); // MT-Make: a found photo or a library drawing he asked for is not AI-made, so it carries no "AI" mark
+const placeOf = (n: BNode): [number, number] | null => {
+  if (n.x3d?.at) return n.x3d.at;
+  if (n.x3d?.ring && Number.isInteger(n.x3d.slot)) { const s = ringSlot(n.x3d.ring, n.x3d.slot!); return [Math.round(s.x * 100) / 100, Math.round(s.z * 100) / 100]; }
+  return null;
+};
+
+// ---------------------------------------------------------------- the door
+function useDoor(key: string, from: string) {
+  const [doc, setDoc] = useState<BDoc | null>(null);
+  const [down, setDown] = useState(false);
+  const docRef = useRef<BDoc | null>(null), hold = useRef(false), last = useRef("");
+  // force: a write's own read after it lands, taken even while the next write holds (else that write would send a stale rev)
+  const pull = async (force = false) => {
+    try {
+      const r = await fetch(`${DOOR}/doc?room=${encodeURIComponent(key)}&from=${encodeURIComponent(from)}&t=${Date.now()}`, { cache: "no-store" });
+      if (!r.ok) throw new Error(String(r.status));
+      const t = await r.text(); setDown(false);
+      if (t !== last.current && (force || !hold.current)) { last.current = t; docRef.current = JSON.parse(t); setDoc(docRef.current); }
+    } catch { setDown(true); }
+  };
+  useEffect(() => {
+    last.current = ""; void pull(); const h = setInterval(() => { if (!hold.current) void pull(); }, 5000);   // MT-Rest: a fallback only; the AI part's door tick pulls at once when the rev moves (was 1.5 s)
+    const now = () => { if (!hold.current) void pull(); }; addEventListener("megatabs:bubble-pull", now); // MT-AIBubble fires this when the rev moves
+    return () => { clearInterval(h); removeEventListener("megatabs:bubble-pull", now); };
+  }, [key]);
+  /** One rev-checked write; body may be a function of the current doc, so a retry after a stale rev rebuilds it from what is on disk now. */
+  // Writes go one at a time: two notes kept quickly in a row both sent the same rev, the door refused the second (409) and its retry raced
+  // the next one, so from the 3rd note on his notes were lost (probe-notes12, fast typing: 2 of 12 saved). Each write now waits for the last one
+  // and its read, so it always sends the rev on disk.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const writeNow = async (path: string, body: Record<string, unknown> | ((d: BDoc | null) => Record<string, unknown>), onFail?: () => void) => {
+    for (let i = 0; i < 3; i++) {
+      const rev = docRef.current?.["x-aidoor"].rev ?? 0, b = typeof body === "function" ? body(docRef.current) : body;
+      const r = await fetch(DOOR + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ room: key, rev, ...b }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok) { hold.current = false; await pull(true); return j; }
+      if (r.status !== 409) { console.warn("[bubblethings] door refused", path, j); break; }
+      hold.current = false; await pull(true);
+    }
+    onFail?.(); hold.current = false; await pull(true); return null;
+  };
+  const write = (path: string, body: Record<string, unknown> | ((d: BDoc | null) => Record<string, unknown>), onFail?: () => void) => {
+    const run = queue.current.then(() => writeNow(path, body, onFail));
+    queue.current = run.catch(() => {});
+    return run;
+  };
+  return { doc, down, write, hold };
+}
+
+// ---------------------------------------------------------------- what a thing looks like
+const gltf = new Map<string, Promise<THREE.Object3D>>();
+// MT-Make2 F8 (outside read N2): which srcs loaded and which failed, so the make line never says a thing landed when it shows nothing
+const LOADS = ((window as unknown as { __bubbleLoads?: { ok: Set<string>; bad: Set<string> } }).__bubbleLoads ??= { ok: new Set(), bad: new Set() });
+/** MT-Narrow5 row 14 P1 (manager ruling on MT-Check10): a model as drawn, as outline points [x, y, z, …] from its group origin (its pedestal ring and the
+ *  outermost points of its meshes in 82 directions), by src. Every box, whole, free and place rule reads a model by these (bubblegeom pts). */
+const MODEL_OUTLINE = new Map<string, number[]>();
+const DIRS = [[0, 1, 0], [0, -1, 0], ...[-60, -30, 0, 30, 60].flatMap((el) => Array.from({ length: 16 }, (_, i) => { const a = (i * Math.PI) / 8, e = (el * Math.PI) / 180; return [Math.cos(e) * Math.cos(a), Math.sin(e), Math.cos(e) * Math.sin(a)]; }))];
+function outlineOf(o: THREE.Object3D): number[] {
+  o.updateMatrixWorld(true); const best = DIRS.map(() => ({ d: -Infinity, p: [0, 0, 0] })), v = new THREE.Vector3();
+  o.traverse((m) => { const mesh = m as THREE.Mesh, pos = mesh.isMesh ? (mesh.geometry.getAttribute("position") as THREE.BufferAttribute | undefined) : undefined; if (!pos) return;
+    const step = Math.max(1, Math.floor(pos.count / 60000));
+    for (let i = 0; i < pos.count; i += step) { v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+      for (let k = 0; k < DIRS.length; k++) { const d = v.x * DIRS[k][0] + v.y * DIRS[k][1] + v.z * DIRS[k][2]; if (d > best[k].d) best[k] = { d, p: [v.x, v.y, v.z] }; } } });
+  const ring = Array.from({ length: 24 }, (_, i) => [Math.cos((i * Math.PI) / 12) * 2.45, Math.sin((i * Math.PI) / 12) * 2.45]).flatMap(([x, z]) => [x, 0, z, x, 0.24, z]);   // the pedestal as drawn
+  return [...ring, ...best.filter((b) => b.d > -Infinity).flatMap((b) => b.p)];
+}
+/** A model thing as drawn: its outline once loaded; the pedestal cylinder (bubblegeom MODEL_PTS) before. */
+export const modelPts = (n: BNode) => MODEL_OUTLINE.get(n.x3d?.src ?? "") ?? MODEL_PTS;
+function useModel(src?: string) {
+  const [obj, setObj] = useState<THREE.Object3D | null>(null);
+  useEffect(() => {
+    if (!src) return; let live = true;
+    if (!gltf.has(src)) gltf.set(src, new Promise((res, rej) => new GLTFLoader().load(src, (g) => res(g.scene), undefined, rej)));
+    gltf.get(src)!.then((s) => {
+      if (!live) return; const o = s.clone(true);
+      const box = new THREE.Box3().setFromObject(o), size = box.getSize(new THREE.Vector3()); o.scale.setScalar(MODEL_H / Math.max(size.y, 1e-6));
+      const b2 = new THREE.Box3().setFromObject(o), ctr = b2.getCenter(new THREE.Vector3()); o.position.set(-ctr.x, -b2.min.y + 0.25, -ctr.z);
+      MODEL_OUTLINE.set(src, outlineOf(o));
+      o.traverse((m) => { const mesh = m as THREE.Mesh; if (mesh.isMesh) { mesh.castShadow = true; if (!Array.isArray(mesh.material)) { const mm = (mesh.material as THREE.MeshStandardMaterial).clone(); mm.transparent = false; mm.opacity = 1; mm.depthWrite = true; mm.alphaTest = 0; mesh.material = mm; /* solid regions: see-through ones sorted wrong against the fog (a white band, manager 08:28) */ } } });
+      setObj(o); LOADS.ok.add(src);
+    }, (e) => { LOADS.bad.add(src); console.warn("[bubblethings] model failed", src, e); });
+    return () => { live = false; };
+  }, [src]);
+  return obj;
+}
+/** The face of a tile for any kind but the model; a picture is null until it has loaded. */
+/** TITLE: the words of every note tile at rest, 112 px on the 1024 px face (≈ 20 px on screen for the seeded tiles at the seat; manager 10:16: ≥ 20 near, ≥ 16 further). */
+const TITLE = 112, HIS = 112;
+const FACE_FOOT = new Map<string, string>(), FACE_CUT = new Map<string, string>(), FACE_MIN = new Map<string, number>(), FACE_HEAD = new Map<string, [number, number]>();   // R1 (MT-Room): each tile's smallest text in canvas px, for the probe's screen-px read
+function useFace(n: BNode, playing: boolean, focused: boolean, at: [number, number], quiet = false): Face | null {
+  const k = n.x3d?.kind ?? "text", ai = isAI(n), src = n.x3d?.src ?? "";
+  const sync = useMemo(() => {
+    if (k === "image" || k === "model") return null;
+    if (k === "voice") return soundFace(n.x3d?.title || base(src), playing, ai, focused);
+    if (k === "drawing" && n.x3d?.spec) return drawingFace(n.x3d.spec, n.x3d.title || n.x3d.spec.title || "a drawing", ai, focused);
+    const tg = n.x3d?.tag ? { tag: String(n.x3d.tag).slice(0, 24) } : {};   // row 19: its category, quiet on the tile (note faces)
+    if (k === "note" && n.x3d?.by === "him") return noteFace(n.text ?? "", "", { lines: 4, size: HIS, ...tg });
+    if (n.x3d?.face === "gate") return gateFace(n.x3d.gate ?? "", n.x3d.gateName ?? "", n.x3d.title ?? n.text ?? "", n.x3d.state ?? "unknown", ai, quiet); // MT-Market's gate tiles (line 4: quiet = name and status edge only)
+    const words = n.x3d?.title ?? (n.file ? base(n.file) : n.text ?? n.label ?? "");
+    const tb = n.x3d?.body ? tableOf(n.x3d.body) : null; if (bigTable(tb)) { TABLE_DIMS.set(n.id, [tb.length - 1, Math.max(...tb.map((r) => r.length))]); return tableFace(words, tb); }   // TF-16: the miniature
+    TABLE_DIMS.delete(n.id);
+    // the footer (folder · date) only while the tile is in focus: at rest the header already says where he is (manager 10:16, less to process)
+    // S6 (MT-Room2): the size that still reads 20 px from the seat at 1280×720 (px ≈ 1.755·F·scale/d), so a title that fits 3 lines there is whole
+    const a = at, d = Math.hypot(a[0], cardY(a) - 5, a[1]), min = Math.min(TITLE, Math.ceil((20 * d) / (1.755 * scaleOf(n, a))));
+    return noteFace(words, focused ? n.x3d?.sub ?? "" : "", { ai, dot: ai && !n.file, size: TITLE, min, ...tg, ...(focused && n.x3d?.preview ? { lines: 4 } : {}), ...(focused && n.x3d?.preview ? { preview: n.x3d.preview } : {}) });
+  }, [n.x3d?.tag, focused, at[0], at[1], k, n.text, n.label, n.x3d?.title, n.x3d?.sub, src, playing, ai, n.x3d?.spec, n.x3d?.face, n.x3d?.gate, n.x3d?.gateName, n.x3d?.state, quiet, n.x3d?.preview]);
+  const [pic, setPic] = useState<Face | null>(null);
+  useEffect(() => { if (k !== "image" || !src) return; let live = true; pictureFace(src, focused ? n.x3d?.title || base(src) : "", ai).then((f) => { LOADS.ok.add(src); if (live) setPic(f); }, (e) => { LOADS.bad.add(src); console.warn("[bubblethings] picture failed", src, e); }); return () => { live = false; }; }, [k, src, ai, focused]);
+  return k === "image" ? pic : sync;
+}
+/** S7 (MT-Room2): a standing card casts almost nothing into the top-down contact shadow, so each tile gets one faint soft blob on the floor
+ *  under it, the width of the tile. OFF by default (11:3x shots: the tile floats ~4 above the floor, so the blob reads as a loose grey dash
+ *  apart from it, one more thing to process; his 09:46 rule); ?tileshadow=1 draws them for the manager's call. One texture for all tiles. */
+const TILE_SHADOW = new URLSearchParams(location.search).get("tileshadow") === "1";
+let BLOB: THREE.Texture | null = null;
+const blob = () => { if (BLOB) return BLOB; const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d")!, g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "rgba(77,68,54,1)"); g.addColorStop(0.45, "rgba(77,68,54,.45)"); g.addColorStop(1, "rgba(77,68,54,0)"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); BLOB = new THREE.CanvasTexture(cv); return BLOB; };
+function TileShadow({ s }: { s: number }) {
+  return <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} scale={s} renderOrder={1}><planeGeometry args={[CARD_W * 1.15, 1.1]} /><meshBasicMaterial map={blob()} transparent opacity={0.13} depthWrite={false} toneMapped={false} /></mesh>;
+}
+// OB-10 (his 11-25 19:12: "sometimes overlay text is maybe need to be outside of the box"; overnight row 8): a thing whose room file says
+// x3d.labelAt "under" or "beside" carries its name (x3d.label, else its title) as a small label outside its box, under it or beside it on the right,
+// turning with the tile. The label never stands over another thing or a button: after his input ends (and when the room or the window changes) the
+// page measures it on screen and keeps the asked side, else the other side, else hides it. With no labelAt nothing changes (the default).
+const TABLE_DIMS = new Map<string, [number, number]>();   // TF-16: rows and columns of a thing drawn as a table miniature (for the probe)
+const LABEL_SIDE = new Map<string, "under" | "beside" | "none">(), LABEL_GAP = 0.16, LABEL_PX = 64, LABEL_CH = 112;
+const LABELS = new Map<string, { t: THREE.CanvasTexture; w: number; h: number }>();
+const labelOf = (text: string) => { let l = LABELS.get(text); if (l) return l;
+  const c = document.createElement("canvas"), g = c.getContext("2d")!, font = `600 ${LABEL_PX}px "Avenir Next", Avenir, -apple-system, Helvetica, sans-serif`; g.font = font;
+  c.width = Math.min(Math.ceil(g.measureText(text).width) + 48, 2400); c.height = LABEL_CH;
+  g.font = font; g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.roundRect(0, 0, c.width, c.height, 28); g.fill(); g.fillStyle = INK; g.textBaseline = "middle"; g.fillText(text, 24, LABEL_CH / 2 + 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; l = { t, w: (TILE_W * c.width) / 1024, h: (TILE_W * LABEL_CH) / 1024 }; LABELS.set(text, l); return l; };
+const labelText = (n: BNode) => (n.x3d?.labelAt ? (n.x3d.label ?? n.x3d.title ?? n.label ?? (n.file ? base(n.file) : "")).trim().slice(0, 60) : "");
+/** The label's centre in the tile's face frame for a side: under = centred below the box; beside = right of the box, tops level. */
+const labelPos = (side: "under" | "beside", tileH: number, y: number, s: number, l: { w: number; h: number }): [number, number] =>
+  side === "under" ? [0, y - (s * tileH) / 2 - s * LABEL_GAP - (s * l.h) / 2] : [(s * CARD_W) / 2 + s * LABEL_GAP + (s * l.w) / 2, y + (s * tileH) / 2 - (s * l.h) / 2];
+function Label({ n, tileH, y, s }: { n: BNode; tileH: number; y: number; s: number }) {
+  const text = labelText(n); if (!text) return null; const l = labelOf(text), side = LABEL_SIDE.get(n.id) ?? n.x3d!.labelAt!;
+  const [x, ly] = labelPos(side === "none" ? n.x3d!.labelAt! : side, tileH, y, s, l);
+  return <mesh position={[x, ly, 0.01]} scale={s} visible={side !== "none"} userData={{ label: n.id }}><planeGeometry args={[l.w, l.h]} /><meshBasicMaterial map={l.t} transparent depthWrite={false} toneMapped={false} /></mesh>;
+}
+/** Look lane line 6 (no card cut at the screen edge): for each tile, how much of its face is on screen (0 to 1) and the strength it should be drawn at.
+ *  A card whole on screen is 1; one cut by the edge eases down as more of it is lost, and under about half it is gone, so no sliver of words is left at the edge
+ *  ("more this way" is the cloud's job). Read from the drawn face itself, so any width, pose and tile scale gives the same rule. */
+const EDGE_V = new THREE.Vector3();
+export function edgeStrengths(cam: THREE.Camera, W = 1440, H = 757): Map<string, number> {
+  // the corner areas of the window where Home, Back and the hint live (px): a card standing in them eases out as it covers them
+  const zones: [number, number, number, number][] = [[0, H * 0.72, W * 0.34, H], [W * 0.3, H * 0.86, W * 0.7, H]];   // a near card low in the corner, far bigger than its neighbours, is not a place for a card to stand
+  const out = new Map<string, number>();
+  for (const [id, g] of FACE_BY_ID) { let face: THREE.Mesh | null = null; g.traverse((o) => { if (!face && o.userData.slabFace) face = o as THREE.Mesh; }); if (!face) continue;
+    const m = face as THREE.Mesh, p = (m.geometry as THREE.PlaneGeometry).parameters; m.updateWorldMatrix(true, false);
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9, behind = false;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { EDGE_V.set(sx * p.width / 2, sy * p.height / 2, 0).applyMatrix4(m.matrixWorld).project(cam); if (EDGE_V.z > 1) behind = true; x0 = Math.min(x0, EDGE_V.x); x1 = Math.max(x1, EDGE_V.x); y0 = Math.min(y0, EDGE_V.y); y1 = Math.max(y1, EDGE_V.y); }
+    if (behind) { out.set(id, 1); continue; }
+    const area = (x1 - x0) * (y1 - y0), vis = Math.max(0, Math.min(x1, 1) - Math.max(x0, -1)) * Math.max(0, Math.min(y1, 1) - Math.max(y0, -1));
+    const frac = area > 1e-9 ? vis / area : 1, t = THREE.MathUtils.clamp((frac - 0.5) / 0.45, 0, 1);
+    let k = vis <= 0 ? 1 : t * t * (3 - 2 * t);
+    if (vis > 0) { const px0 = (x0 + 1) / 2 * W, px1 = (x1 + 1) / 2 * W, py0 = (1 - y1) / 2 * H, py1 = (1 - y0) / 2 * H, pa = Math.max(1, (px1 - px0) * (py1 - py0));
+      for (const [a0, b0, a1, b1] of zones) { const ov = Math.max(0, Math.min(px1, a1) - Math.max(px0, a0)) * Math.max(0, Math.min(py1, b1) - Math.max(py0, b0)) / pa, u = THREE.MathUtils.clamp(ov / 0.25, 0, 1); k *= 1 - u * u * (3 - 2 * u); } }
+    out.set(id, k); }
+  return out;
+}
+/** One face as a thin-edged square floating at its height (no post, no frame); its soft shadow falls on the floor. */
+/** Look lane line 2 (C87 "their soft shadows"): every card carries one soft shadow just behind and below it (a blurred rounded rectangle), so a
+ *  card reads as a thing hanging in the cloud and not a flat sticker. Built once; part of the card's own group, so it turns and moves with it. */
+let CARD_SHADOW: THREE.Texture | null = null;
+const cardShadow = () => { if (CARD_SHADOW) return CARD_SHADOW; const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d")!;
+  c.filter = "blur(9px)"; c.fillStyle = "rgba(70,60,45,1)"; c.beginPath(); c.roundRect(30, 30, 68, 68, 8); c.fill();
+  CARD_SHADOW = new THREE.CanvasTexture(cv); CARD_SHADOW.colorSpace = THREE.SRGBColorSpace; return CARD_SHADOW; };
+function Slab({ face, x = 0, y, tag, s = 1 }: { face: Face; x?: number; y: number; tag?: string; s?: number }) {
+  return (
+    <group position={[x, y, 0]} scale={s} userData={tag ? { companion: tag } : undefined}>
+      <mesh position={[0.04, -0.14, -0.06]} renderOrder={-1}><planeGeometry args={[CARD_W * 1.9, face.h * 1.9 + CARD_W * 0.0]} /><meshBasicMaterial map={cardShadow()} transparent opacity={0.34} depthWrite={false} toneMapped={false} /></mesh>
+      <mesh position={[0, 0, -0.02]} castShadow><boxGeometry args={[CARD_W, face.h, 0.03]} /><meshBasicMaterial color={PAPER} /></mesh>
+      <mesh userData={{ slabFace: true }}><planeGeometry args={[CARD_W, face.h]} /><meshBasicMaterial map={face.t} toneMapped={false} /></mesh>
+    </group>
+  );
+}
+
+/** T2 (MT-Room3): after the "N new" chip lands him, a thin warm frame around the new thing says which one is new; it fades out by
+ *  itself and is gone 1.8 s after the landing, so nothing is left on screen to process (his 09:46 words). */
+const MARK_S = 1.8, MARK_C = "#c08a3e";
+function Mark({ h, y, s, t0, done }: { h: number; y: number; s: number; t0: number; done: () => void }) {
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: MARK_C, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), []);
+  useFrame(() => { const a = (performance.now() - t0) / 1000; mat.opacity = a < 0.15 ? a / 0.15 : a < 0.8 ? 1 : Math.max(0, 1 - (a - 0.8) / (MARK_S - 0.8)); if (a >= MARK_S) done(); else keep(); });   // MT-Rest: the mark fades to its end on its own frames
+  const w = CARD_W + 0.28, hh = h + 0.28, t = 0.07;   // R10 (MT-Narrow3): the bars lie wholly outside the tile, so they stand in its plane (a step behind it shifted the frame 1-1.5 px off centre on close landings)
+  return (
+    <group position={[0, y, 0]} scale={s} renderOrder={2} userData={{ mark: [w, hh] }}>
+      {([[0, hh / 2, w, t], [0, -hh / 2, w, t], [-w / 2, 0, t, hh], [w / 2, 0, t, hh]] as const).map(([x, yy, ww, h2], i) => <mesh key={i} position={[x, yy, 0]} material={mat}><planeGeometry args={[ww, h2]} /></mesh>)}
+    </group>
+  );
+}
+
+function Thing({ n, at, onGrab, playing, hidden, focused, mark, unmark, quiet = false }: { quiet?: boolean; n: BNode; at: [number, number]; onGrab: (e: ThreeEvent<PointerEvent>, n: BNode) => void; playing: boolean; hidden: boolean; focused: boolean; mark?: number; unmark?: () => void }) {
+  const face = useRef<THREE.Group>(null);
+  const isModel = n.x3d?.kind === "model";
+  const model = useModel(isModel ? n.x3d?.src : undefined);
+  const f = useFace(n, playing, focused, at, quiet); FACE_MIN.set(n.id, f?.min ?? 0); if (f?.cut) FACE_CUT.set(n.id, f.cut); else FACE_CUT.delete(n.id); if (f?.foot) FACE_FOOT.set(n.id, f.foot); else FACE_FOOT.delete(n.id); if (f?.head) FACE_HEAD.set(n.id, [f.head, f.state ?? 0]);
+  const spec = n.x3d?.drawing ? specFor(n.file) : null;
+  if (f) TILE_H.set(n.id, f.h);
+  const side = useMemo(() => (spec ? drawingFace(spec, `from ${base(n.file)}`, false, focused) : null), [spec, focused]); if (side) { TILE_H.set(n.id + ":drawing", side.h); FACE_MIN.set(n.id + ":drawing", side.min ?? 0); }
+  useFace3(face, n.id);
+  const over = (e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); document.body.style.cursor = "grab"; };
+  const out = () => { document.body.style.cursor = ""; };
+  return (
+    <group position={[at[0], 0, at[1]]} visible={!hidden} userData={{ thing: n.id, kind: n.x3d?.kind, body: !!n.x3d?.body, name: isModel ? n.x3d?.title : undefined, made: n.x3d?.made }} onPointerDown={(e) => onGrab(e, n)} onPointerOver={over} onPointerOut={out}>
+      {isModel ? (
+        <>
+          <mesh position={[0, 0.12, 0]} receiveShadow castShadow><cylinderGeometry args={[2.3, 2.45, 0.24, 64]} /><meshStandardMaterial color="#efe9dd" roughness={0.85} /></mesh>
+          {model ? <primitive object={model} /> : <mesh position={[0, MODEL_H / 2, 0]}><sphereGeometry args={[1.6, 32, 16]} /><meshStandardMaterial color="#e9e2d6" /></mesh>}
+        </>
+      ) : (
+        <group ref={face} userData={{ pivot: cardY(at) }}>
+          {f && TILE_SHADOW && <TileShadow s={scaleOf(n, at)} />}
+          {f && <Slab face={f} y={cardY(at)} s={scaleOf(n, at)} />}
+          {f && mark !== undefined && unmark && <Mark h={f.h} y={cardY(at)} s={scaleOf(n, at)} t0={mark} done={unmark} />}
+          {side && <Slab face={side} x={BESIDE * scaleOf(n, at)} y={cardY(at)} s={scaleOf(n, at)} tag={n.id + ":drawing"} />}
+          {f && !side && <Label n={n} tileH={f.h} y={cardY(at)} s={scaleOf(n, at)} />}
+        </group>
+      )}
+    </group>
+  );
+}
+
+// ---------------------------------------------------------------- the bubble's things
+/** MT-Narrow5 row 7: the wall's soft edges (made once, on first use; no hook, so it sits safely after early returns). */
+let WALL_FADE: THREE.CanvasTexture | null = null;
+const wallFade = () => WALL_FADE ?? (WALL_FADE = (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 64; const g = c.getContext("2d")!;
+    const h = g.createLinearGradient(0, 0, 256, 0); h.addColorStop(0, "#000"); h.addColorStop(0.18, "#fff"); h.addColorStop(0.82, "#fff"); h.addColorStop(1, "#000"); g.fillStyle = h; g.fillRect(0, 0, 256, 64);
+    g.globalCompositeOperation = "multiply"; const v = g.createLinearGradient(0, 0, 0, 64); v.addColorStop(0, "#000"); v.addColorStop(0.35, "#fff"); v.addColorStop(1, "#fff"); g.fillStyle = v; g.fillRect(0, 0, 256, 64);
+    return new THREE.CanvasTexture(c); })());
+export function BubbleThings({ room, radius, navLock, onOpen }: Props): JSX.Element | null {
+  const key = new URLSearchParams(location.search).get("bubbleroom") || bubbleKey(room); // probes use their own room (Test/…/Bubble)
+  const { doc, down, write, hold } = useDoor(key, room);
+  const { camera, gl, scene } = useThree();
+  useEffect(() => { const prev = scene.onBeforeRender; scene.onBeforeRender = function (r, sc, cam, rt) { prev.call(this, r, sc, cam, rt); if (cam === camera) turnFaces(cam); }; return () => { scene.onBeforeRender = prev; }; }, [scene, camera]);
+  const [spots, setSpots] = useState<Record<string, [number, number]>>({});
+  const [draft, setDraft] = useState<number[] | null>(null);
+  const [drawOn, setDrawOn] = useState(false);
+  const [writer, setWriter] = useState<Writer | null>(null);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const [focus, setFocus] = useState<string | null>(null);   // which thing the shell has gone in on (its footer shows)
+  const [mark, setMark] = useState<{ id: string; t0: number } | null>(null);   // T2 (MT-Room3): the thing the chip just landed him on, framed for 1.8 s
+  const markRef = useRef(mark); markRef.current = mark;
+  useEffect(() => { const h = (e: Event) => { const id = (e as CustomEvent<{ id: string }>).detail?.id; if (id) setMark({ id, t0: performance.now() }); }; addEventListener("megatabs:landed", h); return () => removeEventListener("megatabs:landed", h); }, []);
+  useFrame(() => { const f = focusId(); if (f !== focus) setFocus(f); });
+  const drawRef = useRef(false); drawRef.current = drawOn;
+  const writerRef = useRef<Writer | null>(null); writerRef.current = writer;
+  const things = (doc?.nodes ?? []).filter((n) => n.x3d && n.x3d.kind !== "sketch" && placeOf(n));
+  const ink = doc?.nodes.find((n) => n.x3d?.kind === "sketch");
+  const strokes = ink?.x3d?.strokes ?? [];
+  // MT-Narrow3 H: the room says how many things it holds, so the at-rest hint offers only what works (no "Click a thing" in an empty room)
+  useEffect(() => { if (doc) dispatchEvent(new CustomEvent("megatabs:room-things", { detail: { room: key, count: things.length } })); }, [doc, things.length, key]);
+  // D7 c (manager ruling on MT-Check10): his written notes live in the room file, not as .md files; the drawer counts and lists them too (id + words)
+  // row 19 (OB-14): the things that carry a category tag, for the drawer's tag list (id, the words its tile shows, the tag)
+  const tagSig = things.filter((n) => n.x3d?.tag).map((n) => `${n.id}\0${n.x3d!.tag}\0${n.x3d!.title ?? n.text ?? ""}`).join("\n");
+  useEffect(() => { if (doc) dispatchEvent(new CustomEvent("megatabs:room-tags", { detail: { room: key, things: things.filter((n) => n.x3d?.tag).map((n) => ({ id: n.id, tag: String(n.x3d!.tag), text: String(n.x3d!.title ?? (n.file ? base(n.file) : n.text ?? n.label ?? n.id)) })) } })); }, [doc, key, tagSig]);
+  useEffect(() => { if (doc) dispatchEvent(new CustomEvent("megatabs:his-notes", { detail: { room: key, notes: things.filter((n) => n.x3d?.by === "him" && n.x3d?.kind === "note").map((n) => ({ id: n.id, text: n.text ?? "" })) } })); }, [doc, key]);
+  const keepIn = Math.min(KEEP_IN, radius - 5);
+  useEffect(() => { if (!hold.current) setSpots({}); }, [doc]);
+  // MT-Narrow5 row 9 (night front 5; map 3D-43, AI-18): what the AI gathered beside the thing he went into stands there for a while. Places are laid
+  // beside it across his view (the camera's right), alternating sides, one card width and a gap apart; nothing in the room file moves (doc and spots
+  // untouched). They return when he leaves the thing (the door is told) or when the AI puts them back.
+  const [gathered, setGathered] = useState<{ focus: string; at: Record<string, [number, number]> } | null>(null);
+  const gatherRef = useRef(gathered); gatherRef.current = gathered;
+  const atOf = (n: BNode) => gathered?.at[n.id] ?? spots[n.id] ?? placeOf(n)!;
+  // Look lane line 4: of the gate cards, only the one nearest the middle of his view shows in full (headline, state); the rest are name + status edge.
+  // The nearest within 24 degrees of his view direction, held until another is 4 degrees nearer; going into a thing makes it the centred one.
+  const [centre, setCentre] = useState<string | null>(null); const centreRef = useRef<{ id: string | null; ang: number }>({ id: null, ang: 99 });
+  const gatesRef = useRef<{ id: string; p: THREE.Vector3 }[]>([]);
+  gatesRef.current = (doc?.nodes ?? []).filter((n) => n.x3d?.face === "gate" && placeOf(n)).map((n) => { const a = atOf(n); return { id: n.id, p: new THREE.Vector3(a[0], cardY(a), a[1]) }; });
+  useFrame(() => { const gs = gatesRef.current; if (!gs.length) return; const f = focusId(); let next: string | null = null;
+    if (f && gs.some((g) => g.id === f)) next = f;
+    else { const dir = camera.getWorldDirection(new THREE.Vector3()), v = new THREE.Vector3(); let best = 99, cur = 99;
+      for (const g of gs) { v.copy(g.p).sub(camera.position).normalize(); const ang = Math.acos(THREE.MathUtils.clamp(dir.dot(v), -1, 1)) * 180 / Math.PI; if (g.id === centreRef.current.id) cur = ang; if (ang < best) { best = ang; next = g.id; } }
+      const keepCur = centreRef.current.id && cur < 24 && cur - best < 4; if (keepCur) next = centreRef.current.id; else if (best >= 24) next = null; }
+    if (next !== centreRef.current.id) { centreRef.current = { id: next, ang: 0 }; setCentre(next); } });
+  const latest = useRef({ things: [] as BNode[], base: atOf });
+  latest.current = { things: (doc?.nodes ?? []).filter((n) => n.x3d && n.x3d.kind !== "sketch" && placeOf(n)), base: (n: BNode) => spots[n.id] ?? placeOf(n)! };
+  useEffect(() => {
+    const h = (e: Event) => {
+      const g = (e as CustomEvent<{ focus: string; ids: string[] } | null>).detail;
+      if (!g || focusId() !== g.focus) { if (gatherRef.current) setGathered(null); return; }
+      const { things: ts, base } = latest.current, f = ts.find((n) => n.id === g.focus); if (!f) return;
+      const a = base(f), sc = scaleOf(f, a), fwd = new THREE.Vector2(a[0] - camera.position.x, a[1] - camera.position.z).normalize(), right = new THREE.Vector2(-fwd.y, fwd.x);
+      const gap = CARD_W * sc * 1.15, at: Record<string, [number, number]> = {};
+      g.ids.filter((id) => id !== g.focus && ts.some((n) => n.id === id)).forEach((id, i) => { const side = i % 2 ? -1 : 1, k = 1 + Math.floor(i / 2); at[id] = [a[0] + right.x * side * k * gap, a[1] + right.y * side * k * gap]; });
+      setGathered({ focus: g.focus, at });
+    };
+    addEventListener("megatabs:gather", h); return () => removeEventListener("megatabs:gather", h);
+  }, [camera]);
+  useEffect(() => { if (gathered && focus !== gathered.focus) { setGathered(null); void write("/gather-done", {}); } }, [focus]);   // he left the thing: all return
+  useEffect(() => { const t = setTimeout(() => dispatchEvent(new CustomEvent("bubble:gathered", { detail: { ids: Object.keys(gathered?.at ?? {}) } })), 60); return () => clearTimeout(t); }, [gathered]);
+  (W_ as unknown as { __bubbleGathered: () => object }).__bubbleGathered = () => ({ focus: gathered?.focus ?? null, ids: Object.keys(gathered?.at ?? {}) });
+  // C: the seat word rule, recomputed only when the window, the fov, the things or their faces change (after FovFit, priority -2); a change re-renders
+  const [, setBoostRev] = useState(0); const boostKey = useRef("");
+  useFrame(({ camera: c, size: sz }) => {
+    const fov = (c as THREE.PerspectiveCamera).fov, key = `${sz.width}x${sz.height}:${fov.toFixed(3)}:${things.map((n) => `${n.id}@${atOf(n).join(",")}#${FACE_MIN.get(n.id) ?? 0}`).join(";")}`;
+    if (key === boostKey.current) return; boostKey.current = key;
+    const next = seatBoosts(things, atOf, fov, sz.width, sz.height), same = next.size === SEAT_BOOST.size && [...next].every(([k, v]) => Math.abs((SEAT_BOOST.get(k) ?? 0) - v) < 0.005);
+    if (!same) { SEAT_BOOST.clear(); for (const [k, v] of next) SEAT_BOOST.set(k, v); setBoostRev((r) => r + 1); keep(); }
+  });
+  const thingsRef = useRef(things); thingsRef.current = things;
+  const byId = (id: string | null) => thingsRef.current.find((n) => n.id === id);
+
+  // ---- pointer → world
+  const rc = useMemo(() => new THREE.Raycaster(), []), ndc = useMemo(() => new THREE.Vector2(), []);
+  const rayAt = (cx: number, cy: number) => { const r = gl.domElement.getBoundingClientRect(); ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); rc.setFromCamera(ndc, camera); return rc.ray; };
+  const hit = new THREE.Vector3();
+  const clampXZ = (x: number, z: number): [number, number] => { const h = Math.hypot(x, z); return h > keepIn ? [(x * keepIn) / h, (z * keepIn) / h] : [x, z]; };
+
+  // ---- B4: press, drag over the floor, release saves; a click with no drag goes in, or acts on the thing already in focus
+  const grab = useRef<{ id: string; from: [number, number]; k: number; yaw: number; sx: number; sy: number; moved: boolean; n: BNode; wasFocused: boolean; at: [number, number] } | null>(null);
+  const onGrab = (e: ThreeEvent<PointerEvent>, n: BNode) => {
+    if (drawRef.current || writerRef.current || e.button !== 0) return;
+    e.stopPropagation(); navLock(true); hold.current = true; document.body.style.cursor = "grabbing";
+    // screen-scaled move: a pixel is as many world units as it covers at the thing's distance, so a short drag is a short move wherever it stands
+    const at = atOf(n), dist = Math.max(3, Math.hypot(at[0] - camera.position.x, at[1] - camera.position.z));
+    const fov = (camera as THREE.PerspectiveCamera).fov ?? 62, k = (2 * dist * Math.tan((fov * Math.PI) / 360)) / gl.domElement.clientHeight;
+    const dir = camera.getWorldDirection(new THREE.Vector3());
+    grab.current = { id: n.id, from: at, k, yaw: Math.atan2(dir.x, dir.z), sx: e.clientX, sy: e.clientY, moved: false, n, wasFocused: focusId() === n.id, at };
+  };
+  useEffect(() => {
+    const move = (e: PointerEvent) => {
+      const g = grab.current; if (!g) return;
+      if (!g.moved && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 5) return;
+      g.moved = true;
+      const dx = (e.clientX - g.sx) * g.k, dy = (e.clientY - g.sy) * g.k * 1.5;
+      const fx = Math.sin(g.yaw), fz = Math.cos(g.yaw), rx = -fz, rz = fx;
+      let at = clampXZ(g.from[0] + rx * dx - fx * dy, g.from[1] + rz * dx - fz * dy);
+      const cx = at[0] - camera.position.x, cz = at[1] - camera.position.z, d = Math.hypot(cx, cz);
+      if (d < 4) at = clampXZ(camera.position.x + (cx / (d || 1)) * 4, camera.position.z + (cz / (d || 1)) * 4); /* never put down in his face */
+      g.at = at;
+      setSpots((s) => ({ ...s, [g.id]: g.at }));
+    };
+    const up = () => {
+      const g = grab.current; if (!g) return; grab.current = null; navLock(false); document.body.style.cursor = "";
+      if (!g.moved) {
+        hold.current = false; const k = g.n.x3d?.kind;
+        if (g.wasFocused && k === "voice") { setPlaying((p) => (p === g.id ? null : g.id)); return; }
+        if (g.wasFocused && k === "drawing" && g.n.x3d?.spec) { openDrawingFull(g.n.x3d.spec, g.n.x3d.title || g.n.text); return; }   // R4: the drawing full window at its own scale          // N3: a sound plays on a click in focus
+        if (g.wasFocused && k === "note" && g.n.x3d?.by === "him") { openWriter({ id: g.id, at: atOf(g.n), text: g.n.text ?? "" }); return; } // N2: edit his note
+        if (g.wasFocused && g.n.x3d?.body && TABLE_DIMS.has(g.id)) {   /* MT-Narrow5 row 25: like every thing, the first click goes in, the second opens it */ (W_.__openText as ((title: string, md: string, wide?: boolean) => void) | undefined)?.(g.n.x3d.title ?? g.n.text ?? "", g.n.x3d.body, true); return; }   // TF-16: one click from the room opens the big table full size
+        if (g.wasFocused && g.n.x3d?.body) { (W_.__openText as ((title: string, md: string) => void) | undefined)?.(g.n.x3d.title ?? g.n.text ?? "", g.n.x3d.body); return; } // MT-Market: a text tile reads its own markdown one step in
+        if (g.n.file && k !== "model" && k !== "image") onOpen(g.n.file);   // the shell goes in on the first click and reads on the second
+        return;
+      }
+      void write("/move", { id: g.id, at: g.at.map((v) => Math.round(v * 100) / 100) }, () => setSpots({}));
+    };
+    addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+    return () => { removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
+  }, [camera, gl, onOpen, navLock, keepIn, doc, spots]);
+
+  // ---- B5: draw in 3D
+  const pen = useRef<{ plane: THREE.Plane; pts: number[] } | null>(null);
+  useEffect(() => {
+    const el = gl.domElement;
+    const down = (e: PointerEvent) => {
+      if (!drawRef.current || e.button !== 0) return;
+      e.stopPropagation(); navLock(true); hold.current = true;
+      const dir = camera.getWorldDirection(new THREE.Vector3());
+      let plane: THREE.Plane;
+      if (dir.y < -0.42) plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.03); // looking down: draw on the floor
+      else { const f = new THREE.Vector3(dir.x, 0, dir.z).normalize(); plane = new THREE.Plane().setFromNormalAndCoplanarPoint(f.clone().negate(), camera.position.clone().addScaledVector(f, 8)); }
+      pen.current = { plane, pts: [] }; add(e);
+    };
+    const add = (e: PointerEvent) => {
+      const p = pen.current; if (!p) return;
+      const q = rayAt(e.clientX, e.clientY).intersectPlane(p.plane, hit); if (!q) return;
+      const [x, z] = clampXZ(q.x, q.z), y = THREE.MathUtils.clamp(q.y, 0.03, MAX_Y), n = p.pts.length;
+      if (n >= 3 && Math.hypot(x - p.pts[n - 3], y - p.pts[n - 2], z - p.pts[n - 1]) < 0.05) return;
+      if (n >= 3 * 1300) return;
+      p.pts.push(x, y, z); setDraft([...p.pts]);
+    };
+    const up = () => {
+      const p = pen.current; if (!p) return; pen.current = null; navLock(false); setDraft(null);
+      if (p.pts.length < 6 || !ink) { hold.current = false; return; }
+      const pts = p.pts; void write("/strokes", (d) => ({ id: ink.id, strokes: [...inkOf(d), pts] }));
+    };
+    el.addEventListener("pointerdown", down, { capture: true }); addEventListener("pointermove", add); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+    return () => { el.removeEventListener("pointerdown", down, { capture: true }); removeEventListener("pointermove", add); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); };
+  }, [camera, gl, ink?.id, strokes.length, navLock, keepIn]);
+
+  // ---- N1 N2: writing a note. A plain <input> takes the keys (the shell ignores keys aimed at an INPUT, so W A S D type letters and never move him);
+  // the words show live on the tile at its spot in the room, large. Enter keeps, Esc drops; a click elsewhere keeps what is written.
+  const box = useRef<HTMLInputElement | null>(null);
+  // C93: the input takes the keys at once, not a frame later: on a slow machine a letter typed in between walked him (and the key stuck down) or was lost
+  // The writer is open from this call on (writerRef now, not at the next render), so an Enter typed before React draws still keeps the note;
+  // the second take (next frame) acts only while this same writer is open: after a quick Enter it would bring back a closed, empty writer
+  // that keeps the focus and swallows his next N and words (the stuck writer, "nhome room 8").
+  const writerGen = useRef(0);
+  const openWriter = (w: Writer) => { writerRef.current = w; const gen = ++writerGen.current; setWriter(w); document.body.classList.add("writing"); const take = () => { const b = box.current; if (b && writerRef.current && writerGen.current === gen && document.activeElement !== b) { b.value = w.text; b.style.display = "block"; b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }; take(); requestAnimationFrame(take); };
+  const startNote = () => { if (drawRef.current || writerRef.current || document.querySelector(".reader")) return; const p = freeSpot(WRITE_AT, 0.8, 1);
+    // no free place in view: he still types in front of him; the note is kept at the free place out of view and the edge chip points to it
+    openWriter(p.out ? { at: freeAhead(), text: "", save: p.at, side: p.side } : { at: p.at, text: "" }); };
+  const freeAhead = (): [number, number] => { const d = camera.getWorldDirection(new THREE.Vector3()), g = new THREE.Vector2(d.x, d.z); if (g.lengthSq() < 1e-6) g.set(0, -1); g.normalize(); return clampXZ(camera.position.x + g.x * 7, camera.position.z + g.y * 7); };
+  const chip = (id: string, side: "left" | "right", at: [number, number], text?: string) => dispatchEvent(new CustomEvent("megatabs:new-out-of-view", { detail: { id, side, at, text } })); // text: his note (MT-Narrow W2: the bottom line names it) // MT-AIBubble's edge chip
+  const startRef = useRef(startNote); startRef.current = startNote;
+  // MT-Narrow5 row 21 (checker H1: 12 notes typed fast all landed on one spot): a note he kept is a taken place from the moment he keeps it, not from
+  // when its write comes back and the room doc is pulled; until a thing of the doc stands there, placeThings counts it (at its full tile size)
+  const pendingRef = useRef<{ at: [number, number]; t: number }[]>([]);
+  const finish = (keep: boolean) => {
+    const w = writerRef.current, b = box.current; if (!w) return;
+    const text = (b?.value ?? w.text).replace(/\s+/g, " ").trim();
+    writerRef.current = null; setWriter(null); if (b) { b.blur(); b.style.display = "none"; b.value = ""; }
+    if (!keep || !text || (w.id && text === byId(w.id)?.text)) return;
+    if (!w.id) pendingRef.current.push({ at: w.save ?? w.at, t: performance.now() });
+    hold.current = true; void write("/his", w.id ? { op: "edit", id: w.id, text } : { op: "add", text, at: w.save ?? w.at }).then((j) => { if (j?.id && w.save) chip(j.id, w.side ?? "right", w.save, text); });
+  };
+  const finishRef = useRef(finish); finishRef.current = finish;
+  useEffect(() => {
+    const b = document.createElement("input");
+    b.className = "bubble-writer"; b.maxLength = 280; b.setAttribute("aria-label", "Write a note. Enter keeps it, Esc drops it.");
+    Object.assign(b.style, { position: "fixed", left: "50%", bottom: "-60px", width: "1px", height: "1px", opacity: "0", display: "none", zIndex: "1" });
+    b.oninput = () => { const w = writerRef.current; if (w) setWriter({ ...w, text: b.value }); };
+    b.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); finishRef.current(true); } else if (e.key === "Escape") { e.preventDefault(); finishRef.current(false); } };
+    b.onblur = () => { if (writerRef.current) finishRef.current(true); };
+    document.body.appendChild(b); box.current = b;
+    const hint = document.createElement("div"); hint.className = "bubble-writer-hint caption"; hint.textContent = "Enter keeps the note · Esc drops it";
+    Object.assign(hint.style, { display: "none", zIndex: "20", pointerEvents: "none" });   // same place and size as every other hint (outside look 11:48: 13 px at the top, far from the note)
+    document.body.appendChild(hint);
+    return () => { b.remove(); hint.remove(); box.current = null; };
+  }, []);
+  useEffect(() => { const h = document.querySelector<HTMLDivElement>(".bubble-writer-hint"); if (h) h.style.display = writer ? "" : "none"; document.body.classList.toggle("writing", !!writer); navLock(!!writer); }, [!!writer]);
+  const draftFace = useMemo(() => (writer ? noteFace(writer.text, "", { lines: 4, caret: true, size: HIS }) : null), [writer?.text, !!writer]);
+  useEffect(() => () => { draftFace?.t.dispose(); }, [draftFace]);
+  const draftFaceGroup = useRef<THREE.Group>(null);
+  useFace3(draftFaceGroup);
+
+  // ---- N3: a sound plays on a click in focus and stops on Back (any way the focus leaves it)
+  const audio = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => {
+    audio.current?.pause(); audio.current = null; if (!playing) return;
+    const n = byId(playing), src = n?.x3d?.src; if (!src) { setPlaying(null); return; }
+    const a = new Audio(src); a.onended = () => setPlaying(null); audio.current = a; void a.play().catch((e) => { console.warn("[bubblethings] sound did not play", e); });
+    const h = setInterval(() => { if (focusId() !== playing) setPlaying(null); }, 200);
+    return () => { clearInterval(h); a.pause(); };
+  }, [playing]);
+
+  // ---- keys + the Draw and Note buttons (plain DOM; this component lives inside the Canvas)
+  useEffect(() => {
+    const mk = (cls: string, title: string, right: string, onClick: () => void) => {
+      const b = document.createElement("button"); b.className = cls; b.title = title;
+      Object.assign(b.style, { position: "fixed", top: "14px", right, zIndex: "20", padding: "8px 16px", borderRadius: "18px", border: "1px solid #ddd5c6", background: "#fffdf9", color: INK, font: "500 15px \"Avenir Next\", Avenir, -apple-system, sans-serif", cursor: "pointer" });
+      b.onclick = onClick; document.body.appendChild(b); return b;
+    };
+    const d = mk("bubble-draw", "Draw a line in the room (P). Z removes the last line. Esc stops drawing.", "14px", () => setDrawOn((v) => !v));
+    const n = mk("bubble-note", "Write a note where you stand (N). Enter keeps it, Esc drops it.", "100px", () => startRef.current());
+    n.textContent = "Note";
+    const near = (e: PointerEvent) => n.classList.toggle("near", e.clientY < 70 && e.clientX > innerWidth - 260); addEventListener("pointermove", near); // at rest the Note button is not drawn (his 09:46 words)
+    // never over the reader's close corner: CSS, not a 150 ms poll (MT-Rest)
+    const css = document.createElement("style"); css.textContent = ".bubble-note{opacity:0;transition:opacity .3s}.bubble-note.near{opacity:.38}.bubble-note:hover{opacity:1}body:has(.reader) .bubble-draw,body:has(.reader) .bubble-note{display:none!important}"; document.head.appendChild(css);
+    return () => { removeEventListener("pointermove", near); d.remove(); n.remove(); css.remove(); };
+  }, []);
+  useEffect(() => {
+    const b = document.querySelector<HTMLButtonElement>(".bubble-draw");
+    if (b) { b.textContent = drawOn ? "Drawing: on" : "Draw"; b.style.background = drawOn ? INK : "#fffdf9"; b.style.color = drawOn ? "#fff" : INK; }
+    gl.domElement.style.cursor = drawOn ? "crosshair" : "";
+  }, [drawOn]);
+  const lastRemoved = useRef(0);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (document.querySelector(".reader") || tag === "INPUT" || tag === "TEXTAREA" || writerRef.current || e.metaKey || e.ctrlKey || e.altKey) return;
+      const c = e.key.toLowerCase(), f = byId(focusId());
+      if (c === "p") setDrawOn((v) => !v);
+      else if (c === "n" && !drawRef.current) { e.preventDefault(); startNote(); }
+      else if (e.key === "Escape" && drawRef.current) setDrawOn(false);
+      else if (c === "z" && strokes.length && ink && !pen.current) { hold.current = true; void write("/strokes", (d) => ({ id: ink.id, strokes: inkOf(d).slice(0, -1) })); }
+      else if ((c === "x" || e.key === "Delete") && f && f.x3d?.by === "him" && (f.x3d?.kind !== "model" || f.x3d?.made)) {   // N2: remove the thing he made (or a made thing he moved, models too: MT-Make2 F10) that is in focus
+        hold.current = true; lastRemoved.current = Date.now();
+        void write("/his", { op: "remove", id: f.id }).then((ok) => { if (ok) dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); }); // back to where he was
+      }
+      else if (c === "u") { hold.current = true; void write("/his", { op: "restore" }); }   // N2: put back the last thing he removed
+      else if (c === "g" && f && specFor(f.file)) { hold.current = true; void write("/his", { op: "drawing", id: f.id, on: !f.x3d?.drawing }).then((ok) => { if (ok) setTimeout(() => dispatchEvent(new Event("bubble:reframe")), 120); }); } // N4: the view takes in both
+    };
+    addEventListener("keydown", k); return () => removeEventListener("keydown", k);
+  }, [strokes.length, ink?.id, doc]);
+
+  /** N6 + MT-Narrow3 P: a place he can see, in front of him first, then wider and further, at the given distances, else the nearest free place
+   *  out of view on the `prefer` side. The rule itself is placeInView in aidoor/bubblegeom.ts (one rule for the page and every maker); here
+   *  the page hands it his pose as drawn and every thing as drawn (scale, height, a drawing beside its note as its own row). */
+  const freeSpot = (radii: number[], half = 0.9, prefer: -1 | 1 = 1): { at: [number, number]; out: boolean; side: "left" | "right" } => {
+    const W = gl.domElement.clientWidth, H = gl.domElement.clientHeight, fc = faceOf(camera);
+    const v = { pos: camera.position.toArray() as [number, number, number], yaw: fc.yaw, pitch: fc.pitch, fov: (camera as THREE.PerspectiveCamera).fov, aspect: W / Math.max(H, 1) };
+    return placeInView(v, placeThings(), { W, H, radii, half, prefer, ink: strokes, keepIn, words: HIS, wordsMin: 16 });
+  };
+  W_.__placeThings = () => placeThings();   // MT-Make6: the door places made things by placeInView with the things as drawn (seat boosts, drawn heights)
+  /** Every thing in the room as drawn, in placeInView's terms (a model upright; a tile at its scale and drawn height; a note's drawing beside it). */
+  const placeThings = (): PlaceThing[] => [...pendingThings(), ...thingsRef.current.flatMap((n) => { const a = atOf(n);
+    if (n.x3d?.kind === "model") return [{ id: n.id, kind: "model", at: a, pts: modelPts(n) }];
+    const s = scaleOf(n, a), out: PlaceThing[] = [{ id: n.id, kind: n.x3d?.kind ?? "note", at: a, scale: s, h: (TILE_H.get(n.id) ?? CARD_H) * s }];
+    if (n.x3d?.drawing) out.push({ id: n.id + ":drawing", kind: "drawing-of", at: a, scale: s, h: 2.6 * s, shift: -BESIDE * s }); return out; })];
+  // row 21: kept notes not in the doc yet; one goes once a thing of the doc stands at its spot (or after 20 s, a write that never landed)
+  const pendingThings = (): PlaceThing[] => { const now = performance.now(), docAts = thingsRef.current.map((n) => atOf(n));
+    pendingRef.current = pendingRef.current.filter((p) => now - p.t < 20_000 && !docAts.some((a) => Math.abs(a[0] - p.at[0]) < 0.02 && Math.abs(a[1] - p.at[1]) < 0.02));
+    return pendingRef.current.map((p, i) => { const s = tileScale(p.at); return { id: "pending-" + i, kind: "note", at: p.at, scale: s, h: CARD_H * s }; }); };
+  // ---- B3 + N6: a note from the drawer comes in at a free place in front of him that hides nothing on screen
+  useEffect(() => {
+    const bring = (e: Event) => {
+      const d = (e as CustomEvent<{ room: string; path: string }>).detail; if (!d?.path) return;
+      const p = freeSpot([9, 10.5, 12, 13.5, 15, 7], 0.9, -1);   // nearer first (≥ 16 px at the seat); out of view on the drawer's side (left) when the view is full   // nearer first: a brought note reaches ≥ 16 px at the seat (manager 10:16)
+      void write("/bring", { path: d.path, at: p.at }).then((j) => { if (j?.id && p.out && !j.already) chip(j.id, p.side, p.at); });
+    };
+    addEventListener("megatabs:bubble-add", bring); return () => removeEventListener("megatabs:bubble-add", bring);
+  }, [doc, spots, camera]);
+
+  // ---- OB-10: each label's side, measured on screen after his input ends (and on a room read, a resize, a landing, the loop stopping)
+  const [, setLabelRev] = useState(0);
+  useEffect(() => {
+    let t = 0;
+    const place = () => { if (!LABEL_SIDE.size && !thingsRef.current.some((n) => n.x3d?.labelAt)) return;   // no label asked in this room: no measuring
+      const P = (W_.__bubbleThingsProbe as (() => { things: { id: string; owner?: string; box?: number[]; seen?: boolean }[] }) | undefined)?.(); if (!P) return;
+      const r = gl.domElement.getBoundingClientRect(); camera.updateMatrixWorld(); let changed = false;
+      const lids = [...document.querySelectorAll<HTMLElement>(".homebtn, .bubble-draw, .crumbs b, .caption, .make-line, .made-line, .bubble-ai-say")].filter((e) => { const cs = getComputedStyle(e); return cs.display !== "none" && !!e.textContent && Number(cs.opacity) > 0.05; })
+        .map((e) => { const q = e.getBoundingClientRect(); return [q.left, q.top, q.right, q.bottom]; }).filter((b) => b[2] > b[0] && b[3] > b[1]);
+      for (const n of thingsRef.current) { const text = labelText(n), fg = FACE_BY_ID.get(n.id); if (!text || !fg || n.x3d?.drawing) { if (LABEL_SIDE.delete(n.id)) changed = true; continue; }
+        const a = atOf(n), sc = scaleOf(n, a), th = TILE_H.get(n.id) ?? CARD_H, l = labelOf(text), want = n.x3d!.labelAt!;
+        const others = P.things.filter((x) => x.seen && x.box && x.id !== n.id && x.owner !== n.id).map((x) => x.box!);
+        const fits = (side: "under" | "beside") => { const [x, y] = labelPos(side, th, cardY(a), sc, l), ps = [-1, 1].flatMap((sx) => [-1, 1].map((sy) => {
+            const v = fg.localToWorld(new THREE.Vector3(x + (sx * sc * l.w) / 2, y + (sy * sc * l.h) / 2, 0)).project(camera); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height, v.z < 1 ? 1 : 0]; }));
+          if (!ps.every((p) => p[2])) return false; const b = [Math.min(...ps.map((p) => p[0])), Math.min(...ps.map((p) => p[1])), Math.max(...ps.map((p) => p[0])), Math.max(...ps.map((p) => p[1]))];
+          if (b[2] < r.left || b[0] > r.right || b[3] < r.top || b[1] > r.bottom) return true;   // off screen: nothing to cover
+          return ![...others, ...lids].some((o) => o[0] < b[2] && o[2] > b[0] && o[1] < b[3] && o[3] > b[1]); };
+        const side = fits(want) ? want : fits(want === "under" ? "beside" : "under") ? (want === "under" ? "beside" : "under") : "none";
+        if (LABEL_SIDE.get(n.id) !== side) { LABEL_SIDE.set(n.id, side); changed = true; } }
+      if (changed) setLabelRev((v) => v + 1); };
+    const later = () => { clearTimeout(t); t = window.setTimeout(place, 350); };
+    const evs = ["pointerup", "wheel", "keyup", "resize", "bubble:moved", "bubble:home-landed", "megatabs:landed", "bubble:ui"]; for (const e of evs) addEventListener(e, later, { passive: true }); later();
+    return () => { clearTimeout(t); for (const e of evs) removeEventListener(e, later); }; }, [doc, camera, gl]);
+  // ---- probe surface (read only): what is here, where it sits on screen
+  useEffect(() => {
+    // MT-BubbleShell keeps the camera out of each sphere {pos, r}; current after every move (spots) and every save
+    W_.__bubbleThings = () => things.map((n) => { const a = atOf(n), m = n.x3d!.kind === "model";
+      return { id: n.id, pos: [a[0], m ? MODEL_H / 2 : cardY(a), a[1]], r: m ? 3 : (Math.hypot(CARD_W, CARD_H) / 2 + 0.6 + (n.x3d?.drawing ? BESIDE / 2 : 0)) * scaleOf(n, a) }; });
+    // probe truth (row 14 P1): a thing as drawn, every vertex of every mesh in its group projected (points behind him dropped); px
+    W_.__bubbleDrawn = (id: string) => { const g = scene.getObjectByName("thing:" + id) ?? (() => { let x: THREE.Object3D | undefined; scene.traverse((o) => { if (!x && o.userData?.thing === id) x = o; }); return x; })(); if (!g) return null;
+      const r = gl.domElement.getBoundingClientRect(), v = new THREE.Vector3(); g.updateMatrixWorld(true); let n = 0, back = 0; const b = [Infinity, Infinity, -Infinity, -Infinity];
+      g.traverse((m) => { const mesh = m as THREE.Mesh, pos = mesh.isMesh && mesh.visible ? (mesh.geometry.getAttribute("position") as THREE.BufferAttribute | undefined) : undefined; if (!pos) return;
+        for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld).project(camera); if (v.z >= 1) { back++; continue; } n++;
+          const x = r.left + ((v.x + 1) / 2) * r.width, y = r.top + ((1 - v.y) / 2) * r.height; b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); } });
+      return { box: b.map(Math.round), points: n, behind: back }; };
+    W_.__bubbleThingsProbe = () => {
+      const r = gl.domElement.getBoundingClientRect();
+      const scr = (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(camera); return [Math.round(r.left + ((v.x + 1) / 2) * r.width), Math.round(r.top + ((1 - v.y) / 2) * r.height), v.z < 1 ? 1 : 0]; };
+      const tileH = (n: BNode) => TILE_H.get(n.id) ?? CARD_H;
+      // a thing on screen as a box (a tile faces him; the model as its pedestal width and height): whole = every corner in front and inside the window
+      const boxOf = (a: [number, number], hw: number, y0: number, y1: number, shift = 0, upright = false) => {
+        const fc = faceOf(camera), [lx, lz] = fc.x, rx = -lx, rz = -lz, cy = (y0 + y1) / 2, pv = new THREE.Vector3();   // L1: the tile's right axis (negated: callers pass the beside shift as -BESIDE)
+        // L4: a tile's corners as drawn (facePt about its centre); a model stands upright
+        const ps = [-1, 1].flatMap((sx) => [y0, y1].map((y) => upright ? scr(a[0] + rx * (shift + hw * sx), y, a[1] + rz * (shift + hw * sx)) : scr(...(facePt(fc, a, cy, -(shift + hw * sx), y - cy, pv).toArray() as [number, number, number]))));
+        const box = [Math.min(...ps.map((p) => p[0])), Math.min(...ps.map((p) => p[1])), Math.max(...ps.map((p) => p[0])), Math.max(...ps.map((p) => p[1]))];
+        const inside = (p: number[]) => p[2] && p[0] >= r.left && p[0] <= r.right && p[1] >= r.top && p[1] <= r.bottom;
+        // seen: some of it is on screen in front of him (a box with a corner behind him is not a screen box; it is judged by its corners in front)
+        return { box, whole: ps.every(inside), seen: ps.some(inside) || (ps.every((p) => p[2]) && box[2] > r.left && box[0] < r.right && box[3] > r.top && box[1] < r.bottom) };
+      };
+      // P1: a model on screen is its outline as drawn (pedestal and meshes), every point projected; whole = every point in front and inside the window
+      const modelBox = (n: BNode, a: [number, number]) => { const q = modelPts(n), ps: number[][] = []; for (let i = 0; i + 2 < q.length; i += 3) ps.push(scr(a[0] + q[i], q[i + 1], a[1] + q[i + 2]));
+        const box = [Math.min(...ps.map((p) => p[0])), Math.min(...ps.map((p) => p[1])), Math.max(...ps.map((p) => p[0])), Math.max(...ps.map((p) => p[1]))];
+        const inside = (p: number[]) => p[2] && p[0] >= r.left && p[0] <= r.right && p[1] >= r.top && p[1] <= r.bottom;
+        return { box, whole: ps.every(inside), seen: ps.some(inside) || (ps.every((p) => p[2]) && box[2] > r.left && box[0] < r.right && box[3] > r.top && box[1] < r.bottom), pts: MODEL_OUTLINE.has(n.x3d?.src ?? "") ? q : undefined }; };
+      const rows: object[] = [];
+      for (const n of things) {
+        const a = atOf(n), m = n.x3d!.kind === "model", sc = m ? 1 : scaleOf(n, a), h = tileH(n) * sc;
+        // L1: the title baseline as drawn (the face group's own matrix, 0.35 under the tile's top), its angle on screen in degrees
+        const fg = m ? null : FACE_BY_ID.get(n.id), tb = fg && [-1, 1].map((sx) => scr(...(fg.localToWorld(new THREE.Vector3(sx * (CARD_W / 2) * sc, cardY(a) + h / 2 - 0.35 * sc, 0)).toArray() as [number, number, number])));
+        const tilt = tb && tb.every((p) => p[2]) ? Math.round((Math.atan2(tb[1][1] - tb[0][1], tb[1][0] - tb[0][0]) * 180) / Math.PI * 100) / 100 : null;
+        // manager 18:16: a word's size is its height on screen (the smallest font on the face, as drawn, measured up the tile at its middle), not box width
+        const fw = ((FACE_MIN.get(n.id) ?? 0) / 1024) * CARD_W * sc, yt = cardY(a), wv = fg && fw ? [yt, yt + fw].map((y) => scr(...(fg.localToWorld(new THREE.Vector3(0, y, 0)).toArray() as [number, number, number]))) : null;
+        const wordH = wv && wv.every((p) => p[2]) ? Math.round(Math.hypot(wv[1][0] - wv[0][0], wv[1][1] - wv[0][1]) * 10) / 10 : null;
+        // manager 18:28: the tile as drawn is a true rectangle on screen (uprights vertical, top and bottom level): the largest corner mismatch, px (unrounded)
+        const sf = (x: number, y: number, z: number) => { const v = new THREE.Vector3(x, y, z).project(camera); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height, v.z < 1 ? 1 : 0]; };
+        const rc = fg ? [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([sx, sy]) => sf(...(fg.localToWorld(new THREE.Vector3(sx * (CARD_W / 2) * sc, cardY(a) + (sy * h) / 2, 0)).toArray() as [number, number, number]))) : null;
+        const rect = rc && rc.every((p) => p[2]) ? Math.round(Math.max(Math.abs(rc[0][0] - rc[2][0]), Math.abs(rc[1][0] - rc[3][0]), Math.abs(rc[0][1] - rc[1][1]), Math.abs(rc[2][1] - rc[3][1])) * 100) / 100 : null;
+        // manager 18:24: the tan mark around a tile, as drawn (its own group's matrix), against the tile's corners: the gap on each side at both ends (px)
+        let mk: THREE.Object3D | undefined; fg?.traverse((o) => { if (o.userData?.mark) mk = o; });
+        const frame = (() => { if (!mk || !fg) return null; const [fw2, fh2] = mk.userData.mark as [number, number], P = (o: THREE.Object3D, x: number, y: number) => scr(...(o.localToWorld(new THREE.Vector3(x, y, 0)).toArray() as [number, number, number]));
+          const yc = cardY(a), T = [P(fg, -(CARD_W / 2) * sc, yc + h / 2), P(fg, (CARD_W / 2) * sc, yc + h / 2), P(fg, -(CARD_W / 2) * sc, yc - h / 2), P(fg, (CARD_W / 2) * sc, yc - h / 2)];
+          const F = [P(mk, -fw2 / 2, fh2 / 2), P(mk, fw2 / 2, fh2 / 2), P(mk, -fw2 / 2, -fh2 / 2), P(mk, fw2 / 2, -fh2 / 2)];
+          const gap = { leftTop: T[0][0] - F[0][0], leftBottom: T[2][0] - F[2][0], rightTop: F[1][0] - T[1][0], rightBottom: F[3][0] - T[3][0], topLeft: T[0][1] - F[0][1], topRight: T[1][1] - F[1][1], bottomLeft: F[2][1] - T[2][1], bottomRight: F[3][1] - T[3][1] };
+          const lean = { tileLeft: T[2][0] - T[0][0], frameLeft: F[2][0] - F[0][0], tileRight: T[3][0] - T[1][0], frameRight: F[3][0] - F[1][0] };
+          // concentric: the two centres on screen; level: top and bottom edges of frame and tile at the same angle (perspective may still converge the uprights)
+          const ctr = (Q: number[][]) => [(Q[0][0] + Q[1][0] + Q[2][0] + Q[3][0]) / 4, (Q[0][1] + Q[1][1] + Q[2][1] + Q[3][1]) / 4], ang = (p: number[], q: number[]) => (Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI;
+          const cT = ctr(T), cF = ctr(F), centre = Math.round(Math.hypot(cT[0] - cF[0], cT[1] - cF[1]) * 10) / 10, level = Math.round(Math.max(Math.abs(ang(T[0], T[1]) - ang(F[0], F[1])), Math.abs(ang(T[2], T[3]) - ang(F[2], F[3]))) * 100) / 100;
+          return { centre, level, gap, lean, skew: Math.max(Math.abs(gap.leftTop - gap.leftBottom), Math.abs(gap.rightTop - gap.rightBottom), Math.abs(gap.topLeft - gap.topRight), Math.abs(gap.bottomLeft - gap.bottomRight)) }; })();
+        let lm: THREE.Object3D | undefined; fg?.traverse((o) => { if (o.userData?.label) lm = o; });   // OB-10: the label as drawn
+        const label = (() => { if (!lm || !n.x3d?.labelAt) return undefined; const g = (lm as THREE.Mesh).geometry as THREE.PlaneGeometry, { width: lw, height: lh } = g.parameters;
+          const ps = [-1, 1].flatMap((sx) => [-1, 1].map((sy) => scr(...(lm!.localToWorld(new THREE.Vector3((sx * lw) / 2, (sy * lh) / 2, 0)).toArray() as [number, number, number]))));
+          return { want: n.x3d.labelAt, side: LABEL_SIDE.get(n.id) ?? n.x3d.labelAt, shown: lm.visible, text: labelText(n), box: [Math.min(...ps.map((p) => p[0])), Math.min(...ps.map((p) => p[1])), Math.max(...ps.map((p) => p[0])), Math.max(...ps.map((p) => p[1]))] }; })();
+        rows.push({ id: n.id, kind: n.x3d!.kind, at: a, by: n.x3d!.by ?? "ai", label, ...(n.x3d?.tag ? { tag: n.x3d.tag } : {}), foot: FACE_FOOT.get(n.id) ?? "", table: TABLE_DIMS.get(n.id), text: n.x3d!.by === "him" && n.x3d!.kind === "note" ? n.text : undefined, screen: scr(a[0], m ? 2.2 : cardY(a), a[1]),   /* W5: the click point on the card itself (it was the fixed CARD_Y: below a card that stands higher) */
+          scale: Math.round(sc * 100) / 100, h: m ? undefined : Math.round(h * 100) / 100, cutTitle: FACE_CUT.get(n.id), minFace: m ? 0 : FACE_MIN.get(n.id) ?? 0, face: n.x3d?.face, heading: n.x3d?.kind === "drawing" && n.x3d.spec ? headingOf(n.x3d.spec, drawnTitle(n.x3d.spec, n.x3d.title || n.x3d.spec.title || "a drawing")) : undefined, head: FACE_HEAD.get(n.id), tilt, wordH, frame, rect, ...(m ? modelBox(n, a) : boxOf(a, (CARD_W / 2) * sc, cardY(a) - h / 2, cardY(a) + h / 2)) });
+        if (!m && n.x3d?.drawing && specFor(n.file)) { const dh = (TILE_H.get(n.id + ":drawing") ?? 2.6) * sc;   // T4 (MT-Room3): its drawn height, and scale/h/shift for the chip landing check
+          rows.push({ id: n.id + ":drawing", kind: "drawing-of", owner: n.id, at: a, by: "him", scale: Math.round(sc * 100) / 100, h: Math.round(dh * 100) / 100, shift: -BESIDE * sc, minFace: FACE_MIN.get(n.id + ":drawing") ?? 0, ...boxOf(a, (CARD_W / 2) * sc, cardY(a) - dh / 2, cardY(a) + dh / 2, -BESIDE * sc) }); }
+      }
+      // MT-Narrow5 row 3 (manager 23:03 on MT-Check9, C95): whole in the free view: whole, and its box meets neither the Home or Back button nor a
+      // standing line (the count or make line, the AI's line). Home's count and the quiet after Home read this; "whole" keeps its old meaning.
+      const lid = [...document.querySelectorAll<HTMLElement>(".homebtn, .make-line, .bubble-ai-say")].filter((e) => getComputedStyle(e).display !== "none" && (!e.matches(".make-line, .bubble-ai-say") || (e.style.opacity !== "0" && !!e.textContent)))
+        .map((e) => e.getBoundingClientRect()).filter((b) => b.width && b.height);
+      for (const row of rows as { whole?: boolean; box?: number[]; free?: boolean }[]) { const b = row.box; row.free = !!row.whole && !!b && !lid.some((o) => b[0] < o.right && b[2] > o.left && b[1] < o.bottom && b[3] > o.top); }
+      const last = strokes[strokes.length - 1] ?? [], lastOnScreen = toPts(last).filter(([x, y, z]) => { const p = scr(x, y, z); return p[2] && p[0] >= r.left && p[0] <= r.right && p[1] >= r.top && p[1] <= r.bottom; }).length;
+      return { room: key, mark: markRef.current?.id ?? null, rev: doc?.["x-aidoor"].rev ?? null, lastStrokePoints: last.length / 3, lastStrokeOnScreen: lastOnScreen, door: down ? "down" : "up", count: rows.length, strokes: strokes.length, draw: drawRef.current,
+        writer: writer ? { id: writer.id ?? null, at: writer.at, text: writer.text } : null, sound: { id: playing, playing: !!audio.current && !audio.current.paused, t: audio.current ? Math.round(audio.current.currentTime * 100) / 100 : 0 },
+        edges: (doc?.edges ?? []).length, things: rows };
+    };
+  });
+
+  // lines between things (MT-AIBubble's edges): a thin ink line between the two tiles' centres
+  const lines = useMemo(() => (doc?.edges ?? []).map((e) => {
+    const a = things.find((n) => n.id === e.fromNode), b = things.find((n) => n.id === e.toNode); if (!a || !b) return null;
+    const pa = atOf(a), pb = atOf(b), ya = a.x3d?.kind === "model" ? MODEL_H * 0.6 : cardY(pa), yb = b.x3d?.kind === "model" ? MODEL_H * 0.6 : cardY(pb);
+    // the door's route (x3d.path, lifted over whatever is in the way) as a smooth line; else straight. A tile he moved since: straight again.
+    const path = e.x3d?.path, moved = !!(spots[a.id] || spots[b.id]);
+    if (!moved && Array.isArray(path) && path.length >= 2 && path.every((p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))) {
+      const curve = new THREE.CatmullRomCurve3(path.map((p) => new THREE.Vector3(p[0], p[1], p[2])), false, "centripetal");
+      return { id: e.id, ai: e.x3d?.by === "ai", pts: curve.getPoints(Math.max(16, path.length * 8)).map((v) => [v.x, v.y, v.z]) as [number, number, number][] };
+    }
+    return { id: e.id, ai: e.x3d?.by === "ai", pts: [[pa[0], ya, pa[1]], [pb[0], yb, pb[1]]] as [number, number, number][] };
+  }).filter(Boolean) as { id: string; ai: boolean; pts: [number, number, number][] }[], [doc, spots]);
+
+  if (!doc) return null;
+  // MT-Narrow5 row 7 (ISA C85, his 07:08 "Wall might be relatable to this thing but maybe in a different room, there is no wall"): a room's layout is
+  // its own, read from its own room file: top-level "x-layout": {"wall": true} stands one soft wall across the far side ahead of the seat, its edges
+  // fading into the cloud; a room file without it has none (the default, as before).
+  const wall = !!(doc as unknown as { "x-layout"?: { wall?: boolean } } | null)?.["x-layout"]?.wall;
+  W_.__bubbleLayout = () => ({ room: key, wall });
+  return (
+    <group>
+      {wall && <mesh position={[0, 6, -radius * 0.72]} renderOrder={-1}><planeGeometry args={[radius * 1.3, 12]} /><meshBasicMaterial color="#ece6dc" alphaMap={wallFade()} transparent opacity={0.85} depthWrite={false} /></mesh>}
+      {things.map((n) => <Thing key={n.id} n={n} at={atOf(n)} onGrab={onGrab} playing={playing === n.id} hidden={writer?.id === n.id} focused={focus === n.id} quiet={n.x3d?.face === "gate" && focus !== n.id && centre !== n.id} mark={mark?.id === n.id ? mark.t0 : undefined} unmark={mark?.id === n.id ? () => setMark(null) : undefined} />)}
+      {writer && draftFace && (
+        <group position={[writer.at[0], 0, writer.at[1]]}><group ref={draftFaceGroup} userData={{ pivot: cardY(writer.at) }}><Slab face={draftFace} y={cardY(writer.at)} s={tileScale(writer.at)} /></group></group>
+      )}
+      {lines.map((l) => <Line key={l.id} points={l.pts} color={INK} lineWidth={1.2} transparent opacity={l.ai ? 0.45 : 0.7} />)}
+      {strokes.map((s, i) => s.length >= 6 && <Line key={i} points={toPts(s)} color={INK} lineWidth={3} />)}
+      {draft && draft.length >= 6 && <Line points={toPts(draft)} color={INK} lineWidth={3} />}
+    </group>
+  );
+}
+const inkOf = (d: BDoc | null) => d?.nodes.find((n) => n.x3d?.kind === "sketch")?.x3d?.strokes ?? [];
+const toPts = (s: number[]) => { const out: [number, number, number][] = []; for (let i = 0; i + 2 < s.length; i += 3) out.push([s[i], s[i + 1], s[i + 2]]); return out; };

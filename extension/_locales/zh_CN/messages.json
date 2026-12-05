@@ -998,5 +998,8 @@
   },
   "notesNeedFolder": {
     "message": "要保存笔记，请选择一个文件夹。“设置”背后的小助手是可选的，目前面向开发者。"
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 附加条款"
   }
 }

@@ -941,5 +941,8 @@
   },
   "notesNeedFolder": {
     "message": "Velg en mappe for å lagre notater. Hjelperen bak Oppsett er valgfri, foreløpig for utviklere."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 med tilleggsvilkår"
   }
 }

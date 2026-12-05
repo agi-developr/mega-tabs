@@ -1577,5 +1577,8 @@
   },
   "notesNeedFolder": {
     "message": "Um Notizen zu behalten, wähl einen Ordner. Der Helfer hinter Einrichten ist optional, vorerst für Entwickler."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 mit zusätzlichen Bedingungen"
   }
 }

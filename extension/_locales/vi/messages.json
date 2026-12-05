@@ -941,5 +941,8 @@
   },
   "notesNeedFolder": {
     "message": "Để lưu ghi chú, hãy chọn một thư mục. Trình hỗ trợ đằng sau Thiết lập là tùy chọn, hiện dành cho nhà phát triển."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 kèm điều khoản bổ sung"
   }
 }

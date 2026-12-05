@@ -932,5 +932,8 @@
   },
   "notesNeedFolder": {
     "message": "要保存筆記，請選擇一個資料夾。「設定」背後的小幫手是選用的，目前為開發者提供。"
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 附加條款"
   }
 }

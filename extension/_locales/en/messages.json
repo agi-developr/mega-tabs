@@ -1843,5 +1843,8 @@
   "notesNeedFolder": {
     "message": "To keep notes, choose a folder. The helper behind Set up is optional, for developers today.",
     "description": "Shown in Notes when no storage is connected; replaces a line with a shell command."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 with additional terms"
   }
 }

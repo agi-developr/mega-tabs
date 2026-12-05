@@ -1,0 +1,36 @@
+[
+  {
+    "id": "brain-ai-thinking",
+    "room": "_archived",
+    "kind": "image",
+    "file": "../archive/files/brain-ai-thinking.jpg",
+    "title": "Ideas forming (AI-made)",
+    "source": "OpenRouter google/gemini-3.1-flash-lite-image, prompt: \"A calm minimalist ink and watercolour illustration on warm off-white paper: a side view of a human head outline whose inside is a loose network of small connected dots, a few glowing warmly. Soft, clear, lots of white space, no text.\"",
+    "licence": "AI-made; provider terms apply (no third-party author)",
+    "author": "google/gemini-3.1-flash-lite-image",
+    "cost_usd": 0.033612,
+    "how": "ai",
+    "note": "archived 06:57 (not tied to his files); kept here so the $0.50 AI cap counts it"
+  },
+  {
+    "id": "motel-ai-missed-calls",
+    "room": "Example/0 Company clarity",
+    "kind": "image",
+    "file": "motel-ai-missed-calls.jpg",
+    "title": "First 10 missed calls, answered",
+    "source": "OpenRouter google/gemini-3.1-flash-lite-image, prompt: \"A calm minimalist ink and watercolour illustration on warm off-white paper: a small motel front desk at night, an old desk phone ringing with soft sound lines, a warm lamp glowing, no people, lots of white space, no text.\"",
+    "licence": "AI-made; provider terms apply (no third-party author)",
+    "author": "google/gemini-3.1-flash-lite-image",
+    "cost_usd": 0.033612,
+    "how": "ai",
+    "from": "~/Spaces/Example/0 Company clarity/OFFER-10CALLS-CHANGEMAP-20261129.md"
+  },
+  {
+    "id": "make-8cd5116a",
+    "room": "_mt-make",
+    "kind": "image",
+    "author": "google/gemini-3.1-flash-lite-image",
+    "cost_usd": 0.033601,
+    "how": "ai"
+  }
+]
