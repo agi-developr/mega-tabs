@@ -1,0 +1,1014 @@
+{
+  "lang": {
+    "message": "es"
+  },
+  "extName": {
+    "message": "Mega Tabs: restaurar pestañas y espacios"
+  },
+  "extDescription": {
+    "message": "Restaura pestañas cerradas, por espacio. Cambia de grupo sin recargar. Sin cuenta ni límite de espacios. Gratis."
+  },
+  "cmdOpen": {
+    "message": "Abrir la lista de espacios de trabajo"
+  },
+  "cmdTogglePanel": {
+    "message": "Abrir o cerrar el panel de Mega Tabs"
+  },
+  "cmdNext": {
+    "message": "Siguiente espacio de trabajo"
+  },
+  "cmdPrev": {
+    "message": "Espacio de trabajo anterior"
+  },
+  "cmdLast": {
+    "message": "Último espacio de trabajo usado"
+  },
+  "cmdSwitch": {
+    "message": "Cambiar al espacio de trabajo"
+  },
+  "tabs_one": {
+    "message": "$1 pestaña"
+  },
+  "tabs_other": {
+    "message": "$1 pestañas"
+  },
+  "tabsNotRestored_one": {
+    "message": "$1 pestaña no restaurada"
+  },
+  "tabsNotRestored_other": {
+    "message": "$1 pestañas no restauradas"
+  },
+  "edit": {
+    "message": "Editar"
+  },
+  "name": {
+    "message": "Nombre"
+  },
+  "delete": {
+    "message": "Eliminar"
+  },
+  "undo": {
+    "message": "Deshacer"
+  },
+  "stashHeading": {
+    "message": "Almacén de espacio de trabajo"
+  },
+  "stashText": {
+    "message": "Esta ventana oculta pertenece a la extensión Mega Tabs. Guarda las pestañas de un espacio de trabajo que no se muestra ahora. No la cierres: usa el panel para cambiar."
+  },
+  "defaultWorkspace": {
+    "message": "Predeterminado"
+  },
+  "recoveredWorkspace": {
+    "message": "Recuperado"
+  },
+  "iconTitle": {
+    "message": "Espacio de trabajo: $1"
+  },
+  "iconTitleMissing": {
+    "message": "Espacio de trabajo: $1 – $2"
+  },
+  "iconTitleStorageFull": {
+    "message": "Almacenamiento de la extensión casi lleno; pronto no se guardarán más pestañas"
+  },
+  "menuLink": {
+    "message": "Abrir enlace en espacio de trabajo"
+  },
+  "menuMove": {
+    "message": "Mover pestaña a espacio de trabajo"
+  },
+  "menuMoveMarked": {
+    "message": "Mover $1 pestañas seleccionadas a espacio de trabajo"
+  },
+  "menuGroup": {
+    "message": "Mover grupo a espacio de trabajo"
+  },
+  "exNotJson": {
+    "message": "El archivo no es un JSON válido."
+  },
+  "exNotText": {
+    "message": "«$1» falta o no es texto."
+  },
+  "exTooLong": {
+    "message": "«$1» es demasiado largo."
+  },
+  "exNotList": {
+    "message": "«$1» falta o no es una lista."
+  },
+  "exBadUrl": {
+    "message": "«$1» no es una dirección válida."
+  },
+  "exJavascript": {
+    "message": "Las direcciones javascript: no se importan."
+  },
+  "exOwnPage": {
+    "message": "Las páginas de la propia extensión no van en el archivo."
+  },
+  "exNotExport": {
+    "message": "Este no es un archivo de exportación de Helium Workspaces."
+  },
+  "exBadVersion": {
+    "message": "Falta el número de versión del formato o no es válido."
+  },
+  "exNewerVersion": {
+    "message": "El archivo tiene la versión de formato $1; esta extensión solo conoce la $2."
+  },
+  "exNotObject": {
+    "message": "La entrada no es un objeto."
+  },
+  "exNoWorkspaces": {
+    "message": "El archivo no contiene espacios de trabajo."
+  },
+  "exTooManyWorkspaces": {
+    "message": "El archivo contiene demasiados espacios de trabajo."
+  },
+  "exTooManyTabs": {
+    "message": "El archivo contiene demasiadas pestañas."
+  },
+  "exBadColor": {
+    "message": "«$1» no es un color con la forma #rrggbb."
+  },
+  "exBadId": {
+    "message": "«id» solo puede contener letras y dígitos."
+  },
+  "exDupId": {
+    "message": "El ID «$1» aparece más de una vez."
+  },
+  "exEmptyId": {
+    "message": "«id» está vacío."
+  },
+  "exDupGroupId": {
+    "message": "El ID de grupo «$1» aparece más de una vez."
+  },
+  "exBadGroupColor": {
+    "message": "«$1» no es un color de grupo ($2)."
+  },
+  "exBadCollapsed": {
+    "message": "«collapsed» debe ser true o false."
+  },
+  "exUnknownGroup": {
+    "message": "El grupo «$1» no figura en «groups»."
+  },
+  "exWherePinned": {
+    "message": "Pestaña fijada $1"
+  },
+  "exWhereWs": {
+    "message": "Espacio de trabajo $1"
+  },
+  "exWhereWsNamed": {
+    "message": "Espacio de trabajo $1 («$2»)"
+  },
+  "exWhereGroup": {
+    "message": "$1, grupo $2"
+  },
+  "exWhereTab": {
+    "message": "$1, pestaña $2"
+  },
+  "workspaceName": {
+    "message": "Espacio de trabajo"
+  },
+  "workspaceN": {
+    "message": "Espacio de trabajo $1"
+  },
+  "autoBackupInterrupted": {
+    "message": "Descarga interrumpida ($1)"
+  },
+  "appName": {
+    "message": "Mega Tabs"
+  },
+  "noAnswer": {
+    "message": "La extensión no respondió"
+  },
+  "generalSpace": {
+    "message": "General"
+  },
+  "spaces": {
+    "message": "Espacios"
+  },
+  "setUp": {
+    "message": "Configurar"
+  },
+  "filesOffLead": {
+    "message": "Los archivos están desactivados:"
+  },
+  "retryBtn": {
+    "message": "Reintentar"
+  },
+  "switchToMega": {
+    "message": "Cambiar a $1"
+  },
+  "closeMegaAsk": {
+    "message": "Haz clic de nuevo para cerrar este mega tab y sus pestañas"
+  },
+  "closeMegaAskLabel": {
+    "message": "Cerrar $1 y sus pestañas: haz clic de nuevo"
+  },
+  "closeMega": {
+    "message": "Cerrar mega tab"
+  },
+  "closeMegaLabel": {
+    "message": "Cerrar mega tab $1"
+  },
+  "closeQuestion": {
+    "message": "¿cerrar?"
+  },
+  "spaceName": {
+    "message": "Nombre del espacio"
+  },
+  "showSpace": {
+    "message": "Mostrar $1 (doble clic para renombrar)"
+  },
+  "newSpaceName": {
+    "message": "Nombre del nuevo espacio"
+  },
+  "newSpaceItem": {
+    "message": "Nuevo espacio…"
+  },
+  "allSpaces": {
+    "message": "Todos los espacios"
+  },
+  "board": {
+    "message": "Tablero"
+  },
+  "boardOpen": {
+    "message": "Abrir el tablero: los archivos .md de $1"
+  },
+  "settingsPage": {
+    "message": "Ajustes"
+  },
+  "settingsOpen": {
+    "message": "Ajustes: aparición en el borde, copia de seguridad, exportar"
+  },
+  "newMegaName": {
+    "message": "Nombre del nuevo mega tab"
+  },
+  "noMegas": {
+    "message": "Aún no hay mega tabs."
+  },
+  "newMega": {
+    "message": "+ Nuevo mega tab"
+  },
+  "noSpaces": {
+    "message": "Aún no hay espacios."
+  },
+  "newSpace": {
+    "message": "+ Nuevo espacio"
+  },
+  "openWindows": {
+    "message": "Ventanas abiertas"
+  },
+  "emptyWindow": {
+    "message": "Ventana vacía"
+  },
+  "undoClose": {
+    "message": "Deshacer cierre"
+  },
+  "intro": {
+    "message": "Un mega tab es un conjunto de pestañas al que cambias de golpe. Haz clic en uno para empezar."
+  },
+  "homeSetupTitle": {
+    "message": "Activar los archivos"
+  },
+  "homeSetupText": {
+    "message": "Los espacios guardan sus notas como archivos normales en $1. Chrome necesita un pequeño ayudante para leerlos y escribirlos. En la carpeta de Mega Tabs, ejecuta $2 y pulsa Reintentar."
+  },
+  "retryChecking": {
+    "message": "Comprobando…"
+  },
+  "retryOn": {
+    "message": "Los archivos están activados."
+  },
+  "retryOff": {
+    "message": "Siguen desactivados. Ejecuta el comando y vuelve a pulsar Reintentar."
+  },
+  "tileLabel": {
+    "message": "$1, $2"
+  },
+  "tileOpen": {
+    "message": "Abrir $1 (doble clic para renombrar, suelta una imagen como portada)"
+  },
+  "tileTypeName": {
+    "message": "escribe un nombre y pulsa Intro"
+  },
+  "newSpaceAria": {
+    "message": "Nuevo espacio"
+  },
+  "tileNewTitle": {
+    "message": "Escribe un nombre para crear un espacio"
+  },
+  "tileNewHint": {
+    "message": "escribe un nombre"
+  },
+  "coverType": {
+    "message": "Usa una imagen png, jpg o webp."
+  },
+  "coverBig": {
+    "message": "Esa imagen pesa más de 700 KB. Usa una más pequeña."
+  },
+  "coverNotSaved": {
+    "message": "Los archivos están desactivados: la portada no se guardó."
+  },
+  "edgeHeading": {
+    "message": "Aparición en el borde"
+  },
+  "edgeToggle": {
+    "message": "Mostrar una barra de cuadrados de colores en el borde de la pantalla, uno por espacio"
+  },
+  "edgeHelp": {
+    "message": "Una barra discreta de cuadrados de colores, uno por espacio, queda en el borde de las páginas web. Apunta a ella para ver los nombres y haz clic en un cuadrado para mostrar la última mega tab de ese espacio. El primer cuadrado vuelve a la mega tab anterior. Chrome pide una vez permiso para ejecutarse en páginas web. La barra no lee nada de ellas y no envía nada a ninguna parte. No aparece en la página de nueva pestaña ni en páginas chrome://."
+  },
+  "side": {
+    "message": "Lado"
+  },
+  "sideLeft": {
+    "message": "Izquierda"
+  },
+  "sideRight": {
+    "message": "Derecha"
+  },
+  "edgeOnLeft": {
+    "message": "Activado. Deja el puntero en el borde izquierdo de una página web."
+  },
+  "edgeOnRight": {
+    "message": "Activado. Deja el puntero en el borde derecho de una página web."
+  },
+  "edgeDenied": {
+    "message": "La aparición en el borde necesita ese permiso para ejecutarse en páginas web. Sigue desactivada."
+  },
+  "backupHeading": {
+    "message": "Copia de seguridad"
+  },
+  "backupLabel": {
+    "message": "Guardar un archivo de copia"
+  },
+  "backupNever": {
+    "message": "Nunca"
+  },
+  "backupDaily": {
+    "message": "Cada día"
+  },
+  "backupWeekly": {
+    "message": "Cada semana"
+  },
+  "backupLast": {
+    "message": "Último guardado: $1."
+  },
+  "backupSaving": {
+    "message": "Guardando…"
+  },
+  "dataHeading": {
+    "message": "Tus mega tabs"
+  },
+  "dataHelp": {
+    "message": "Un archivo con todos los espacios, mega tabs y sus pestañas. Al importarlo se añade lo que falta y no se cierra nada."
+  },
+  "exportBtn": {
+    "message": "Exportar mega tabs"
+  },
+  "importBtn": {
+    "message": "Importar mega tabs…"
+  },
+  "chooseFile": {
+    "message": "Elegir un archivo exportado"
+  },
+  "exportSaved": {
+    "message": "Guardado $1: $2, $3."
+  },
+  "exportFail": {
+    "message": "No se pudo exportar: $1"
+  },
+  "importAdded": {
+    "message": "Añadidos $1 y $2 de $3."
+  },
+  "importNothing": {
+    "message": "Nada que añadir: todo lo de $1 ya está aquí."
+  },
+  "importFail": {
+    "message": "No se pudo importar: $1"
+  },
+  "boardTitle": {
+    "message": "Tablero · $1"
+  },
+  "folderLabel": {
+    "message": "Carpeta: $1"
+  },
+  "change": {
+    "message": "Cambiar"
+  },
+  "chooseFolder": {
+    "message": "Elegir una carpeta"
+  },
+  "allowFolder": {
+    "message": "Permitir acceso a «$1»"
+  },
+  "hostMissing": {
+    "message": "El host del tablero no está instalado. Ejecuta $1 en la carpeta de Mega Tabs y recarga esta página."
+  },
+  "hostForbidden": {
+    "message": "Chrome no deja que esta extensión use el host del tablero. Ejecuta $1 de nuevo y recarga esta página."
+  },
+  "hostStopped": {
+    "message": "El host del tablero se detuvo. Reintentando."
+  },
+  "hostUnreachable": {
+    "message": "El tablero no puede conectar con su host ($1)."
+  },
+  "cannotOpenMeta": {
+    "message": "no se puede abrir aquí ($1)"
+  },
+  "howItWorks": {
+    "message": "Cómo funciona"
+  },
+  "rename": {
+    "message": "Renombrar"
+  },
+  "renameLabel": {
+    "message": "Renombrar $1"
+  },
+  "renameTitle": {
+    "message": "Renombrar (o doble clic en el nombre)"
+  },
+  "deleteLabel": {
+    "message": "Eliminar $1"
+  },
+  "deleteTitle": {
+    "message": "Eliminar (a la papelera, con Deshacer)"
+  },
+  "noMatches": {
+    "message": "Sin resultados."
+  },
+  "newNote": {
+    "message": "Nueva nota"
+  },
+  "newCanvas": {
+    "message": "Nuevo lienzo"
+  },
+  "newNoteTitle": {
+    "message": "Empezar una nota nueva en este espacio"
+  },
+  "newCanvasTitle": {
+    "message": "Empezar un lienzo nuevo en este espacio"
+  },
+  "emptyNotesFolder": {
+    "message": "Aún no hay notas en este espacio. Pulsa Nueva nota para empezar una."
+  },
+  "emptyNotesDir": {
+    "message": "Aún no hay archivos .md en ~/Spaces/$1/. Pulsa Nueva nota para empezar una."
+  },
+  "noFolderNotes": {
+    "message": "Aún no hay carpeta para «$1». Crea ~/Spaces/$1/ y pon archivos .md dentro."
+  },
+  "emptyCanvasFolder": {
+    "message": "Aún no hay lienzos en este espacio. Pulsa Nuevo lienzo para empezar uno."
+  },
+  "emptyCanvasDir": {
+    "message": "Aún no hay archivos .canvas en ~/Spaces/$1/. Pulsa Nuevo lienzo para empezar uno."
+  },
+  "noFolderCanvas": {
+    "message": "Aún no hay carpeta para «$1». Crea ~/Spaces/$1/ y pon archivos .canvas dentro."
+  },
+  "done": {
+    "message": "Hecho"
+  },
+  "backToReading": {
+    "message": "Volver a leer (Esc)"
+  },
+  "typeInFile": {
+    "message": "Escribir en este archivo (E)"
+  },
+  "openFile": {
+    "message": "Abrir"
+  },
+  "openFileTitle": {
+    "message": "Abrir este archivo con la aplicación predeterminada"
+  },
+  "openFailed": {
+    "message": "No se pudo abrir el archivo ($1)."
+  },
+  "typeHere": {
+    "message": "Escribe aquí."
+  },
+  "textOf": {
+    "message": "Texto de $1"
+  },
+  "statusUnsaved": {
+    "message": "Sin guardar"
+  },
+  "statusSaving": {
+    "message": "Guardando"
+  },
+  "statusSaved": {
+    "message": "Guardado"
+  },
+  "mixedEol": {
+    "message": "Finales de línea mezclados: edita este archivo en otro editor."
+  },
+  "notSavedWhy": {
+    "message": "No guardado ($1)"
+  },
+  "hostNotConnected": {
+    "message": "host no conectado"
+  },
+  "notSaved": {
+    "message": "No guardado: $1"
+  },
+  "notSavedTooLarge": {
+    "message": "No guardado: esta nota supera los $1 KB que admiten los archivos. Acórtala o divídela en dos."
+  },
+  "changedOnDisk": {
+    "message": "Cambiado en el disco"
+  },
+  "conflictGone": {
+    "message": "Eliminado en el disco:"
+  },
+  "conflictTooLarge": {
+    "message": "Cambiado en el disco y ahora demasiado grande para mostrarlo aquí:"
+  },
+  "conflictNotText": {
+    "message": "Cambiado en el disco y ya no es texto:"
+  },
+  "conflictChanged": {
+    "message": "Cambiado en el disco:"
+  },
+  "loadTheirs": {
+    "message": "Cargar el suyo"
+  },
+  "keepMine": {
+    "message": "Conservar el mío"
+  },
+  "dropIt": {
+    "message": "Descartar"
+  },
+  "seeTheirs": {
+    "message": "Ver el suyo"
+  },
+  "removedFromFolder": {
+    "message": "$1 se quitó de la carpeta."
+  },
+  "cannotOpenNote": {
+    "message": "Este archivo no se puede abrir aquí ($1)."
+  },
+  "cannotOpenCanvas": {
+    "message": "Este lienzo no se puede abrir aquí ($1)."
+  },
+  "waitingStorage": {
+    "message": "Esperando al almacenamiento del tablero."
+  },
+  "couldNotRead": {
+    "message": "No se pudo leer $1 ($2)."
+  },
+  "couldNotOpen": {
+    "message": "No se pudo abrir $1 ($2)."
+  },
+  "noteName": {
+    "message": "Nombre de la nota"
+  },
+  "canvasName": {
+    "message": "Nombre del lienzo"
+  },
+  "nameTaken": {
+    "message": "Ese nombre ya existe."
+  },
+  "nameBad": {
+    "message": "Ese nombre no se puede usar."
+  },
+  "notCreated": {
+    "message": "No creado ($1)."
+  },
+  "renameNewName": {
+    "message": "Nuevo nombre para $1"
+  },
+  "resolveFirst": {
+    "message": "Resuelve primero el cambio en el disco."
+  },
+  "notSavedYetRename": {
+    "message": "Aún sin guardar; vuelve a intentarlo en un momento."
+  },
+  "fileGone": {
+    "message": "Ese archivo ya no existe."
+  },
+  "notRenamed": {
+    "message": "No renombrado ($1)."
+  },
+  "deletedToast": {
+    "message": "Eliminado «$1»"
+  },
+  "resolveFirstDelete": {
+    "message": "Resuelve primero el cambio en el disco y luego elimina."
+  },
+  "notSavedYetDelete": {
+    "message": "Aún sin guardar, así que no se eliminó. Vuelve a intentarlo en un momento."
+  },
+  "notDeleted": {
+    "message": "No eliminado: $1"
+  },
+  "notRestored": {
+    "message": "No restaurado: $1"
+  },
+  "cvThreeFailed": {
+    "message": "El 3D no pudo iniciarse aquí ($1)."
+  },
+  "cvDidNotLoad": {
+    "message": "no se cargó"
+  },
+  "cvSelect": {
+    "message": "Seleccionar y mover (V)"
+  },
+  "cvCard": {
+    "message": "Añadir una tarjeta de texto (T)"
+  },
+  "cvPen": {
+    "message": "Lápiz (P)"
+  },
+  "cvEraser": {
+    "message": "Borrador (E)"
+  },
+  "cvTools": {
+    "message": "Herramientas del lienzo"
+  },
+  "cvUndo": {
+    "message": "Deshacer (Cmd+Z)"
+  },
+  "cvRedo": {
+    "message": "Rehacer (Mayús+Cmd+Z)"
+  },
+  "cvRedoLabel": {
+    "message": "Rehacer"
+  },
+  "cvDelete": {
+    "message": "Eliminar la selección (Retroceso)"
+  },
+  "cvDeleteLabel": {
+    "message": "Eliminar la selección"
+  },
+  "cvView": {
+    "message": "Vista"
+  },
+  "cv2d": {
+    "message": "El lienzo, plano"
+  },
+  "cv3d": {
+    "message": "El mismo lienzo en 3D (solo lectura)"
+  },
+  "cvDeleted": {
+    "message": "Eliminado en el disco. Este lienzo ya no está en la carpeta."
+  },
+  "cvEmptyCard": {
+    "message": "Tarjeta vacía"
+  },
+  "cvWriteHere": {
+    "message": "Escribe aquí"
+  },
+  "cvCardText": {
+    "message": "Texto de la tarjeta"
+  },
+  "cvOpenNotes": {
+    "message": "Abrir en Notas"
+  },
+  "cvOpenCanvas": {
+    "message": "Abrir este lienzo"
+  },
+  "cvModelGone": {
+    "message": "Este modelo no está en la carpeta."
+  },
+  "cvModelBig": {
+    "message": "Este modelo supera los 24 MB."
+  },
+  "cvModelFail": {
+    "message": "No se puede mostrar este modelo ($1)."
+  },
+  "cvUnknownError": {
+    "message": "error desconocido"
+  },
+  "cvLoadingModel": {
+    "message": "Cargando modelo"
+  },
+  "cvLink": {
+    "message": "Enlace"
+  },
+  "cvGroup": {
+    "message": "Grupo"
+  },
+  "cvNodeNote": {
+    "message": "Nota $1"
+  },
+  "cvNodeLink": {
+    "message": "Enlace $1"
+  },
+  "cvNodeGroup": {
+    "message": "Grupo $1"
+  },
+  "cvNodeType": {
+    "message": "Tarjeta de tipo $1"
+  },
+  "sInvalid": {
+    "message": "Este archivo no es un JSON Canvas ($1). Arréglalo en otro editor; mientras tanto aquí no se guarda nada."
+  },
+  "sInvalidNow": {
+    "message": "Cambiado en el disco y ahora no es un JSON Canvas ($1). Aquí no se guarda nada hasta que vuelva a ser válido."
+  },
+  "sTooBig": {
+    "message": "No guardado (este lienzo pesa $1; los archivos admiten como máximo $2. Borra algunos trazos o tarjetas)"
+  },
+  "sBlockedBig": {
+    "message": "No guardado (el archivo en el disco cambió y supera el límite de tamaño: Conservar el mío o dejarlo)"
+  },
+  "sBlockedText": {
+    "message": "No guardado (el archivo en el disco cambió y no es texto: Conservar el mío o dejarlo)"
+  },
+  "sKeepsChanging": {
+    "message": "No guardado (el archivo sigue cambiando)"
+  },
+  "edgeOpenPanel": {
+    "message": "Abrir panel"
+  },
+  "errNameEmpty": {
+    "message": "Escribe un nombre."
+  },
+  "errNameLong": {
+    "message": "Ese nombre es demasiado largo."
+  },
+  "errHost": {
+    "message": "El host no respondió."
+  },
+  "backupKept": {
+    "message": "Guardadas en Descargas/$2. Archivos conservados: $1."
+  },
+  "filesLabel": {
+    "message": "Archivos"
+  },
+  "roomLabel": {
+    "message": "Sala"
+  },
+  "roomNotes": {
+    "message": "Notas"
+  },
+  "roomCanvas": {
+    "message": "Lienzo"
+  },
+  "search": {
+    "message": "Buscar"
+  },
+  "searchLabel": {
+    "message": "Buscar en este espacio"
+  },
+  "noteLabel": {
+    "message": "Nota"
+  },
+  "cvNotShown": {
+    "message": "$1 (no se muestra aquí)"
+  },
+  "cvDrawFail": {
+    "message": "No se pudo dibujar este lienzo ($1)."
+  },
+  "cvDrawFail2": {
+    "message": "No se cambió nada en el disco. Ábrelo en otro editor o elige otro lienzo."
+  },
+  "cvDiagramFailed": {
+    "message": "No se pudo dibujar este diagrama ($1)."
+  },
+  "statusDeleted": {
+    "message": "Eliminado en el disco"
+  },
+  "cv3dScene": {
+    "message": "Vista 3D de este lienzo. Arrastra para orbitar, desplaza para ampliar, haz clic en una tarjeta para abrirla."
+  },
+  "cvModelScene": {
+    "message": "Modelo 3D. Arrastra para girarlo; las flechas también sirven."
+  },
+  "cvModelCompressed": {
+    "message": "usa geometría o texturas comprimidas (Draco, KTX2 o Meshopt) que esta vista no puede leer"
+  },
+  "cvNoWebgl": {
+    "message": "WebGL no está disponible en este navegador"
+  },
+  "megaTabs_one": {
+    "message": "$1 mega tab"
+  },
+  "megaTabs_other": {
+    "message": "$1 mega tabs"
+  },
+  "spaceColor": {
+    "message": "Color de este espacio"
+  },
+  "colorBlue": {
+    "message": "Azul"
+  },
+  "colorGreen": {
+    "message": "Verde"
+  },
+  "colorAmber": {
+    "message": "Ámbar"
+  },
+  "colorRose": {
+    "message": "Rosa"
+  },
+  "colorViolet": {
+    "message": "Violeta"
+  },
+  "colorNone": {
+    "message": "Sin color"
+  },
+  "moodWork": {
+    "message": "Trabajo"
+  },
+  "moodLearn": {
+    "message": "Aprender"
+  },
+  "moodRest": {
+    "message": "Descanso"
+  },
+  "moodLabel": {
+    "message": "Etiqueta, como trabajo, aprender o descanso"
+  },
+  "pickMega": {
+    "message": "Elige un mega tab para abrirlo o empieza uno nuevo."
+  },
+  "modeTabs": {
+    "message": "Pestañas"
+  },
+  "viewLabel": {
+    "message": "Vista del panel"
+  },
+  "notesHereTitle": {
+    "message": "Mostrar aquí, en el panel, las notas de $1"
+  },
+  "howToggle": {
+    "message": "Mostrar la línea «cómo funciona» bajo el mega tab actual"
+  },
+  "panelHeading": {
+    "message": "Panel"
+  },
+  "edgeSize": {
+    "message": "Tamaño de la barra"
+  },
+  "edgeSizeS": {
+    "message": "Pequeña"
+  },
+  "edgeSizeM": {
+    "message": "Mediana"
+  },
+  "edgeSizeL": {
+    "message": "Grande"
+  },
+  "edgeSizeHidden": {
+    "message": "Oculta hasta que deje el puntero en el borde"
+  },
+  "edgeSizeDrawer": {
+    "message": "El panel entero, cuando dejo el puntero en el borde"
+  },
+  "keepOpen": {
+    "message": "Mantener abierto"
+  },
+  "edgeBack": {
+    "message": "Atrás"
+  },
+  "backBtn": {
+    "message": "Atrás"
+  },
+  "backTitle": {
+    "message": "Volver a $1"
+  },
+  "closedHead": {
+    "message": "Cerradas recientemente"
+  },
+  "closedReopen": {
+    "message": "Reabrir $1 en $2"
+  },
+  "closedMore": {
+    "message": "Mostrar todo ($1)"
+  },
+  "closedFewer": {
+    "message": "Mostrar menos"
+  },
+  "closedFold": {
+    "message": "Cerradas: $1"
+  },
+  "roomButton": {
+    "message": "Sala"
+  },
+  "compassOpen": {
+    "message": "Abrir la sala de esta megapestaña en 3D"
+  },
+  "bubbleFilesOff": {
+    "message": "No se pudieron leer tus notas: el ayudante del Board no está configurado."
+  },
+  "roomBack": {
+    "message": "Volver a la sala anterior"
+  },
+  "roomWhere": {
+    "message": "Dónde estás en 3D"
+  },
+  "roomsInside": {
+    "message": "Salas dentro"
+  },
+  "bubbleRoomsInBrowser": {
+    "message": "Esta sala solo se guarda en este navegador; la IA no puede verla hasta que se actualice el asistente del Board.",
+    "description": "One quiet line on the 3D room page when the native helper is too old to keep rooms on disk, where the AI can work in them."
+  },
+  "bubbleInkNearlyFull": {
+    "message": "El dibujo de esta sala está casi lleno; las líneas más antiguas pasarán a su archivo.",
+    "description": "One quiet line on the 3D room page when the lines the user drew use 90% of the room's budget."
+  },
+  "bubbleInkMoved": {
+    "message": "$COUNT$ de las líneas más antiguas se movieron al archivo de la sala para hacer sitio.",
+    "description": "One quiet line on the 3D room page after the oldest drawn lines were moved (kept, not deleted) to the room's archive.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "3"
+      }
+    }
+  },
+  "roomsMore": {
+    "message": "+$COUNT$",
+    "description": "Panel in room mode: a quiet button after the first 12 room squares that shows the rest of the rooms inside.",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "5"
+      }
+    }
+  },
+  "planHeading": {
+    "message": "Plan"
+  },
+  "planFree": {
+    "message": "Plan gratuito"
+  },
+  "planPro": {
+    "message": "Plan Pro"
+  },
+  "planOwner": {
+    "message": "Todas las funciones están activas en esta copia."
+  },
+  "planTestMode": {
+    "message": "Modo de prueba: sin pago real."
+  },
+  "planUpgrade": {
+    "message": "Pasar a Pro"
+  },
+  "planManage": {
+    "message": "Gestionar el plan"
+  },
+  "planLogin": {
+    "message": "¿Ya pagaste? Inicia sesión"
+  },
+  "planPay": {
+    "message": "Pagar con una tarjeta de prueba"
+  },
+  "planPaidDone": {
+    "message": "Pagado. Ya puedes cerrar esta pestaña."
+  },
+  "asksCount": {
+    "message": "Peticiones para ti: $1"
+  },
+  "asksPaste": {
+    "message": "Pega tu respuesta"
+  },
+  "asksSend": {
+    "message": "Enviar respuesta"
+  },
+  "asksLoose": {
+    "message": "Mega tab sin nombre"
+  },
+  "megaUnloadHeading": {
+    "message": "Memoria"
+  },
+  "megaUnloadLabel": {
+    "message": "Descargar los mega tabs en los que no estoy tras"
+  },
+  "unloadNever": {
+    "message": "nunca"
+  },
+  "unloadMinutes": {
+    "message": "$1 minutos"
+  },
+  "unloadHour": {
+    "message": "1 hora"
+  },
+  "keptHint": {
+    "message": "Tus otras pestañas se conservan. ‹ Atrás te devuelve a ellas."
+  },
+  "welcomeTitle": {
+    "message": "Mega Tabs está instalado"
+  },
+  "welcomePin": {
+    "message": "Para tenerlo a mano, haz clic en la pieza de puzle arriba a la derecha de Chrome y luego en la chincheta junto a Mega Tabs."
+  },
+  "welcomeOpen": {
+    "message": "Haz clic en el icono de Mega Tabs para abrir su panel."
+  },
+  "welcomeOpenKey": {
+    "message": "Haz clic en el icono de Mega Tabs, o pulsa $1, para abrir su panel."
+  },
+  "welcomeWhat": {
+    "message": "Un mega tab es un conjunto de pestañas al que cambias de golpe. Crea uno en el panel con + Nuevo mega tab."
+  },
+  "notesNeedFolder": {
+    "message": "Para guardar notas, elige una carpeta. El ayudante de Configurar es opcional, de momento para desarrolladores."
+  },
+  "settingsLegal": {
+    "message": "Mega Tabs · GPL-3.0 con términos adicionales"
+  }
+}
