@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Prostori shranjujejo zapiske kot navadne datoteke v $1. Chrome potrebuje majhnega pomočnika, da jih bere in piše. V mapi Mega Tabs zaženite $2 in pritisnite Poskusi znova."
   },
+  "setupDeveloper": {
+    "message": "Za razvijalce: pomožni program"
+  },
   "retryChecking": {
     "message": "Preverjanje …"
   },
@@ -1038,11 +1041,20 @@
   "welcomeOpenKey": {
     "message": "Kliknite ikono Mega Tabs ali pritisnite $1, da odprete njegovo podokno."
   },
+  "welcomeSpace": {
+    "message": "Prostor je en projekt: v njem so megazavihki in zapiski tega projekta."
+  },
   "welcomeWhat": {
-    "message": "Megazavihek je nabor zavihkov, na katerega preklopite naenkrat. Ustvarite ga v podoknu z + Nov megazavihek."
+    "message": "Megazavihek je nabor zavihkov, na katerega preklopite naenkrat. Začnite z „+ Nov prostor“ v podoknu: prostor ima že svoj prvi megazavihek."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs hrani naslove in imena vaših zavihkov v shrambi brskalnika Chrome v tem računalniku, da jih lahko povrne, in jih nikamor ne pošilja."
   },
   "notesNeedFolder": {
-    "message": "Za shranjevanje zapiskov izberite mapo. Pomočnik za Nastavi je neobvezen, zaenkrat za razvijalce."
+    "message": "Za shranjevanje zapiskov izberite mapo v tem računalniku. Najboljša je nova, prazna. Chrome nato vpraša, ali sme Mega Tabs urejati datoteke v njej: pritisnite »Dovoli«."
+  },
+  "notesAllowAgain": {
+    "message": "Vaši zapiski so na varnem v mapi »$1«. Po ponovnem zagonu Chrome znova vpraša: pritisnite gumb, nato »Dovoli«."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 z dodatnimi pogoji"
@@ -1125,5 +1137,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 vprašanj za vas"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs ne more shranjevati od $1. Zavihki, ki jih zdaj odprete ali premaknete, bodo izgubljeni, če se brskalnik zapre. Sprostite prostor na disku in nato v nastavitvah izvozite kopijo."
   }
 }

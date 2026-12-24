@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Iniimbak ng mga space ang mga tala nila bilang karaniwang file sa $1. Kailangan ng Chrome ng maliit na katulong para basahin at isulat ang mga ito. Sa folder ng Mega Tabs, patakbuhin ang $2 at pindutin ang Subukan ulit."
   },
+  "setupDeveloper": {
+    "message": "Para sa mga developer: ang programang katulong"
+  },
   "retryChecking": {
     "message": "Sinusuri…"
   },
@@ -1020,11 +1023,20 @@
   "welcomeOpenKey": {
     "message": "I-click ang icon ng Mega Tabs, o pindutin ang $1, para buksan ang panel nito."
   },
+  "welcomeSpace": {
+    "message": "Ang isang Space ay isang proyekto: nasa loob nito ang mga mega tab at tala ng proyektong iyon."
+  },
   "welcomeWhat": {
-    "message": "Ang mega tab ay set ng mga tab na sabay mong nililipatan. Gumawa ng isa sa panel gamit ang + Bagong mega tab."
+    "message": "Ang mega tab ay set ng mga tab na sabay mong nililipatan. Magsimula sa “+ Bagong space” sa panel: may kasama na itong unang mega tab."
+  },
+  "welcomeData": {
+    "message": "Itinatago ng Mega Tabs ang mga address at pamagat ng iyong mga tab sa storage ng Chrome sa computer na ito para maibalik ang mga ito, at hindi ipinapadala kahit saan."
   },
   "notesNeedFolder": {
-    "message": "Para mag-ipon ng mga tala, pumili ng folder. Opsyonal ang katulong sa likod ng I-set up, para sa mga developer sa ngayon."
+    "message": "Para mag-ipon ng mga tala, pumili ng folder sa computer na ito. Pinakamainam ang bago at walang laman. Pagkatapos, itatanong ng Chrome kung puwedeng mag-edit ng mga file doon ang Mega Tabs: pindutin ang Payagan."
+  },
+  "notesAllowAgain": {
+    "message": "Ligtas ang iyong mga tala sa folder na \"$1\". Pagkatapos ng restart, magtatanong ulit ang Chrome: pindutin ang button, saka ang Payagan."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 na may karagdagang mga tuntunin"
@@ -1101,5 +1113,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 na tanong para sa iyo"
+  },
+  "saveFailing": {
+    "message": "Hindi makapag-save ang Mega Tabs mula $1. Mawawala ang mga tab na bubuksan o ililipat mo ngayon kapag nagsara ang browser. Magbakante ng espasyo sa disk, pagkatapos ay mag-export ng kopya sa Mga Setting."
   }
 }

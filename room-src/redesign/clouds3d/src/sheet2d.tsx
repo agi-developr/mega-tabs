@@ -40,7 +40,8 @@ export function Sheet2D({ room, tid, title, onClose }: { room: string; tid: stri
   const body = useRef<HTMLDivElement>(null);
   const [scroll, setScroll] = useState({ top: 0, left: 0 }), [box, setBox] = useState({ w: 900, h: 600 });
   const [cur, setCur] = useState<[number, number]>([0, 0]), curRef = useRef(cur); curRef.current = cur;
-  const [edit, setEdit] = useState<{ r: number; c: number; text: string } | null>(null), editRef = useRef(edit); editRef.current = edit;
+  const [edit, setEdit] = useState<{ rid: string; cid: string; text: string; was: string } | null>(null), editRef = useRef(edit); editRef.current = edit;
+  const fresh = useRef(false);   // an edit just opened: its text is selected once, never again when the sheet redraws the box
   const [flash, setFlash] = useState<Set<string>>(new Set()), seenRev = useRef<number | null>(null);
   const [said, setSaid] = useState("");
   const applied = useRef("");
@@ -62,6 +63,26 @@ export function Sheet2D({ room, tid, title, onClose }: { room: string; tid: stri
     const f = view.focus; if (!f || f.length !== 2) return;
     const r = grid.rows.findIndex((x) => x.id === f[0]), c = grid.cols.findIndex((x) => x.id === f[1]); if (r >= 0 && c >= 0) { setCur([r, c]); reveal(r, c); }
   }, [view?.seq, table?.rev]);
+  const KEEP = `megatabs-sheet-kept:${room}/${tid}`, lookedFor = useRef("");
+  useLayoutEffect(() => {
+    const keepWords = () => { const e = editRef.current; if (e && e.text !== e.was) try { localStorage.setItem(KEEP, JSON.stringify(e)); } catch { /* storage blocked */ } };
+    addEventListener("pagehide", keepWords);
+    return () => { removeEventListener("pagehide", keepWords); if (editRef.current) { keepWords(); editRef.current = null; setEdit(null); } };
+  }, [KEEP]);
+  useLayoutEffect(() => {
+    if (!table || table.id !== tid || lookedFor.current === KEEP || editRef.current) return; lookedFor.current = KEEP;
+    try { const e = JSON.parse(localStorage.getItem(KEEP) ?? "null") as typeof edit; if (!e) return; localStorage.removeItem(KEEP); editRef.current = e; setEdit(e);
+      const r = grid.rows.findIndex((x) => String(x.id) === e.rid), c = grid.cols.findIndex((x) => String(x.id) === e.cid); if (r >= 0 && c >= 0) { curRef.current = [r, c]; setCur([r, c]); reveal(r, c); } } catch { /* storage blocked */ }
+  }, [grid, KEEP]);
+  // rows or columns came, went or moved while the user types: the box, the cursor and the view stay on the user's cell
+  useLayoutEffect(() => {
+    const e = editRef.current; if (!e || !table) return;
+    const r = grid.rows.findIndex((x) => String(x.id) === e.rid), c = grid.cols.findIndex((x) => String(x.id) === e.cid);
+    if (r < 0 || c < 0) { setEdit(null); if (e.text.trim()) setSaid(`That cell was taken out · you typed: ${e.text}`); return; }
+    const [r0, c0] = curRef.current; if (r === r0 && c === c0) return;
+    const el = body.current; if (el) { el.scrollTop += (r - r0) * rhRef.current; el.scrollLeft += (c - c0) * COL_W; setScroll({ top: el.scrollTop, left: el.scrollLeft }); }
+    setCur([r, c]);
+  }, [grid]);
   // keep the cursor in the sheet when it shrinks (a hide)
   useEffect(() => { if (nR && nC) setCur((c) => [Math.min(c[0], nR - 1), Math.min(c[1], nC - 1)]); }, [nR, nC]);
 
@@ -113,9 +134,9 @@ export function Sheet2D({ room, tid, title, onClose }: { room: string; tid: stri
   }, [onClose]);
   const nRRef = useRef(nR), nCRef = useRef(nC); nRRef.current = nR; nCRef.current = nC;
   const fns = useRef<{ startEdit: (r: number, c: number) => void; finish: (save: boolean) => Promise<void>; reveal: (r: number, c: number) => void }>(null as any);
-  const startEdit = (r: number, c: number) => { setCur([r, c]); const x = cellAt(r, c); setEdit({ r, c, text: x?.v !== undefined ? String(x.v) : "" }); };
+  const startEdit = (r: number, c: number) => { const rt = rowTick(r), ct = colTick(c); if (!rt || !ct) return; setCur([r, c]); const x = cellAt(r, c); const text = x?.v !== undefined ? String(x.v) : ""; fresh.current = true; setEdit({ rid: String(rt.id), cid: String(ct.id), text, was: text }); };
   const doneEdit = useRef(false);
-  const finish = async (save: boolean) => { const e = editRef.current; if (!e || doneEdit.current) return; const { r, c } = e;   // the cell the edit was opened on, never wherever the cursor is now
+  const finish = async (save: boolean) => { const e = editRef.current; if (!e || doneEdit.current) return; const r = grid.rows.findIndex((x) => String(x.id) === e.rid), c = grid.cols.findIndex((x) => String(x.id) === e.cid);   // the cell the edit was opened on, never wherever the cursor is now
     doneEdit.current = true; setEdit(null); if (save) { const was = cellAt(r, c), same = (was?.v !== undefined ? String(was.v) : "") === e.text.trim(); if (!same) await write(r, c, e.text); } doneEdit.current = false; };
 
   fns.current = { startEdit, finish, reveal };
@@ -155,7 +176,7 @@ export function Sheet2D({ room, tid, title, onClose }: { room: string; tid: stri
                     {cc.map((c) => { const x = cellAt(r, c), key = `${rowTick(r).id},${colTick(c).id}`, on = r === cur[0] && c === cur[1], tone = x?.tone ?? 0;
                       return <td key={key} className={(on ? "cur " : "") + (x?.by === "him" ? "his " : "") + (flash.has(key) ? "flash" : "")} style={{ width: COL_W, minWidth: COL_W, maxWidth: COL_W, height: rowH, ...(tone > 0 ? { background: TONE_BG[tone] } : {}) }} title={word(x)}
                         onMouseDown={() => { if (!editRef.current) setCur([r, c]); }} onDoubleClick={() => startEdit(r, c)}>
-                        {edit && edit.r === r && edit.c === c ? <input autoFocus onFocus={(e) => e.currentTarget.select()} className="sheet-input" value={edit.text} onChange={(ev) => setEdit({ r: edit.r, c: edit.c, text: ev.target.value })} onBlur={() => void finish(true)} /> : x?.img ? <div className="cellpic">{x.img.src ? <img className="sheet-pic" src={tableImgUrl(room, tid, x.img.src)} alt={x.img.q} draggable={false} /> : <i className={"sheet-pic wait" + (x.img.status === "failed" ? " bad" : "")} title={x.img.status === "failed" ? "no picture found" : "finding a picture…"} />}<span>{word(x)}</span></div> : <span className={typeof x?.v === "number" ? "num" : ""}>{word(x)}</span>}
+                        {edit && edit.rid === String(rowTick(r).id) && edit.cid === String(colTick(c).id) ? <input autoFocus onFocus={(e) => { const b = e.currentTarget; if (fresh.current) { fresh.current = false; b.select(); } else b.setSelectionRange(b.value.length, b.value.length); }} className="sheet-input" value={edit.text} onChange={(ev) => setEdit({ ...edit, text: ev.target.value })} onBlur={(e) => { if (document.activeElement !== e.currentTarget) void finish(true); }} /> : x?.img ? <div className="cellpic">{x.img.src ? <img className="sheet-pic" src={tableImgUrl(room, tid, x.img.src)} alt={x.img.q} draggable={false} /> : <i className={"sheet-pic wait" + (x.img.status === "failed" ? " bad" : "")} title={x.img.status === "failed" ? "no picture found" : "finding a picture…"} />}<span>{word(x)}</span></div> : <span className={typeof x?.v === "number" ? "num" : ""}>{word(x)}</span>}
                       </td>; })}
                   </tr>)}
                 </tbody>

@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Alanlar notlarını $1 içinde düz dosyalar olarak tutar. Chrome'un bunları okuyup yazması için küçük bir yardımcıya ihtiyacı var. Mega Tabs klasöründe $2 komutunu çalıştırın, sonra Yeniden dene'ye basın."
   },
+  "setupDeveloper": {
+    "message": "Geliştiriciler için: yardımcı program"
+  },
   "retryChecking": {
     "message": "Denetleniyor…"
   },
@@ -1020,11 +1023,20 @@
   "welcomeOpenKey": {
     "message": "Panelini açmak için Mega Tabs simgesine tıklayın veya $1 tuşlarına basın."
   },
+  "welcomeSpace": {
+    "message": "Bir alan bir projedir: o projenin mega sekmelerini ve notlarını barındırır."
+  },
   "welcomeWhat": {
-    "message": "Mega sekme, tek seferde geçtiğiniz bir sekme kümesidir. Panelde + Yeni mega sekme ile bir tane oluşturun."
+    "message": "Mega sekme, tek seferde geçtiğiniz bir sekme kümesidir. Paneldeki “+ Yeni alan” ile başlayın: alan, ilk mega sekmesiyle birlikte gelir."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs, sekmelerinizi geri getirebilmek için adreslerini ve başlıklarını bu bilgisayarda Chrome'un depolama alanında tutar ve hiçbir yere göndermez."
   },
   "notesNeedFolder": {
-    "message": "Not tutmak için bir klasör seçin. Kur'un arkasındaki yardımcı isteğe bağlıdır, şimdilik geliştiriciler için."
+    "message": "Not tutmak için bu bilgisayarda bir klasör seçin. Yeni ve boş bir klasör en iyisidir. Ardından Chrome, Mega Tabs'in oradaki dosyaları düzenleyip düzenleyemeyeceğini sorar: \"İzin ver\"e basın."
+  },
+  "notesAllowAgain": {
+    "message": "Notlarınız \"$1\" klasöründe güvende. Yeniden başlatmanın ardından Chrome tekrar sorar: düğmeye, sonra \"İzin ver\"e basın."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 ek şartlarla"
@@ -1101,5 +1113,8 @@
   },
   "questionsForYou_other": {
     "message": "Sizin için $1 soru"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs $1 tarihinden beri kaydedemiyor. Şimdi açtığınız veya taşıdığınız sekmeler, tarayıcı kapanırsa kaybolur. Diskte yer açın, ardından Ayarlar'dan bir kopya dışa aktarın."
   }
 }

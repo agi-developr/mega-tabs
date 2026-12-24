@@ -31,6 +31,8 @@ const size = () => document.querySelector('input[name="size"]:checked')?.value |
 
 // i18n-keys: planFree planPro planOwner
 function showPlan(s) {
+  $('plan').hidden = !s; // null: a copy without payment code (the Store build)
+  if (!s) return;
   say('plan-status', tr(s.open ? 'planOwner' : s.paid ? 'planPro' : 'planFree'));
   const sells = !s.open;
   $('plan-test').hidden = s.mode !== 'mock';

@@ -16,6 +16,7 @@ let tabId = null;
 let spaces = [];       // [{ name, megas, folder }]
 let current = null;    // the space this window shows
 let files = null;      // null until the host has been asked
+let folder = null;     // the notes folder picked in this browser, if any: with one, files are not off
 const covers = new Map(); // space -> data: URL, or null
 let renaming = null;
 let adding = false;
@@ -56,8 +57,8 @@ function say(text) {
 }
 
 function showFiles() {
-  offEl.hidden = files !== false;
-  setupEl.hidden = !(files === false && location.hash === '#setup');
+  offEl.hidden = files !== false || !!folder;
+  setupEl.hidden = !(files === false && !folder && location.hash === '#setup');
   welcomeEl.hidden = location.hash !== '#welcome';
 }
 
@@ -67,6 +68,7 @@ async function load() {
   spaces = r.spaces;
   current = r.current;
   files = r.files;
+  folder = await MegatabsStorage.folderKeep.load().catch(() => null);
   showFiles();
   render();
   // Covers come one by one, after the tiles are on screen
@@ -272,13 +274,36 @@ document.getElementById('open-setup').addEventListener('click', () => {
   location.hash = '#setup';
   showFiles();
 });
-document.getElementById('retry').addEventListener('click', async () => {
+// A Store install has no helper: the folder is picked here, and the notes page works in it
+document.getElementById('setup-choose').addEventListener('click', async () => {
+  if (!(await MegatabsListActions.changeFolder(MegatabsStorage.folderKeep))) return; // closed the picker
+  folder = await MegatabsStorage.folderKeep.load().catch(() => null);
+  showFiles();
+  if (!folder) return;
+  // The notes page this one was opened from (Set up on it opens this page) goes on by itself (board.js, megaFolderAt) and comes to the front. With none
+  // open, a new tab: leaving this page could lose the browser yes to the folder
+  let space = current || spaces[0]?.name || 'Me';
+  const board = chrome.runtime.getURL('board.html');
+  const spaceOf = (url) => (url?.startsWith(board) ? new URL(url).searchParams.get('space') : null);
+  try { space = spaceOf(window.opener?.location.href) || space; } catch { /* opened by another page */ }
+  const open = (await chrome.tabs.query({})).find((t) => spaceOf(t.url) === space);
+  if (!open) return void chrome.tabs.create({ url: `board.html?space=${encodeURIComponent(space)}` });
+  await chrome.tabs.update(open.id, { active: true });
+  await chrome.windows.update(open.windowId, { focused: true });
+});
+async function lookForHelper() {
   const note = document.getElementById('retry-note');
   note.textContent = tr('retryChecking');
+  covers.clear(); // a cover asked while there was no helper is asked again
   await load();
   note.textContent = files ? tr('retryOn') : tr('retryOff');
   if (files) setupEl.hidden = true;
+}
+document.getElementById('retry').addEventListener('click', async () => {
+  if (hasNative()) return lookForHelper();
+  if (!(await askNative())) document.getElementById('retry-note').textContent = tr('retryOff'); // a yes is heard below
 });
+chrome.permissions.onAdded.addListener(() => lookForHelper());
 window.addEventListener('hashchange', showFiles);
 
 (async () => {
@@ -295,6 +320,8 @@ window.addEventListener('hashchange', showFiles);
   // New or renamed mega tabs change the tiles
   let timer;
   chrome.storage.onChanged.addListener((changes, area) => {
+    // A notes folder picked on any page: "Files are off" goes at once. Only the line: a name being typed on a tile is not redrawn
+    if (area === 'local' && changes.megaFolderAt) MegatabsStorage.folderKeep.load().then((h) => { folder = h; showFiles(); }, () => {});
     if (area !== 'local' || !changes.workspaces) return;
     clearTimeout(timer);
     timer = setTimeout(() => { if (!renaming && !adding && !addingMega) load(); }, 300);

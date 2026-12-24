@@ -50,11 +50,13 @@ async function autoBackupIfDue(wait = 10 * 60000, force = false) {
   if (!force && Date.now() - autoBackupAt < days * 24 * HOUR - HOUR / 2) return null;
   try {
     await eraseOlderEntries().catch((e) => console.warn('[workspaces] Download-Verlauf', e));
-    const { autoBackupCount = 0 } = await chrome.storage.local.get('autoBackupCount');
-    const id = await startAutoBackup((autoBackupCount % AUTO_KEEP) + 1);
-    await chrome.storage.local.set({ autoBackupAt: Date.now(), autoBackupId: id, autoBackupCount: autoBackupCount + 1 });
+    const { autoBackupCount = 0, autoBackupFiles } = await chrome.storage.local.get(['autoBackupCount', 'autoBackupFiles']);
+    const slot = (autoBackupCount % AUTO_KEEP) + 1;
+    const files = autoBackupFiles || writtenBefore(autoBackupCount);
+    const id = await startAutoBackup(slot, files[slot]);
+    await chrome.storage.local.set({ autoBackupAt: Date.now(), autoBackupId: id, autoBackupCount: autoBackupCount + 1, ...(autoBackupFiles ? {} : { autoBackupFiles: files }) });
     await chrome.storage.local.remove('autoBackupError');
-    const done = downloadDone(id, wait).then(eraseOlderEntries);
+    const done = downloadDone(id, wait).then(() => noteOwnFile(slot, id)).then(eraseOlderEntries);
     return { done: done.catch((e) => console.warn('[workspaces] Download-Verlauf', e)) };
   } catch (e) {
     console.warn('[workspaces] Automatische Sicherung', e);
@@ -68,18 +70,37 @@ async function autoBackupIfDue(wait = 10 * 60000, force = false) {
 // also nach einer Woche.
 const autoBackupNow = () => autoBackupIfDue(15000, true);
 
+const slotName = (slot) => `${AUTO_PREFIX}${slot}.json`;
+
+// Which file of each number this install wrote (autoBackupFiles). Only those are ever written over: a file under the same
+// name from before a removal and a new install may be the only copy of the old tabs. An install that counted its backups
+// before it noted the names wrote the plain ones.
+const writtenBefore = (count) => Object.fromEntries(Array.from({ length: Math.min(count, AUTO_KEEP) }, (_, i) => [i + 1, slotName(i + 1)]));
+
+// The name the browser gave the finished file ("… (1).json" when the plain one was taken). A file the user put elsewhere
+// or named otherwise in the save dialog is not noted.
+async function noteOwnFile(slot, id) {
+  const [item] = await chrome.downloads.search({ id }).catch(() => []);
+  if (item?.state !== 'complete') return;
+  const [dir, name] = item.filename.split(/[\\/]/).slice(-2);
+  if (dir !== AUTO_DIR || !new RegExp(`^${AUTO_PREFIX}${slot}( \\(\\d+\\))?\\.json$`).test(name)) return;
+  const { autoBackupFiles = {} } = await chrome.storage.local.get('autoBackupFiles');
+  await chrome.storage.local.set({ autoBackupFiles: { ...autoBackupFiles, [slot]: name } });
+}
+
 // Startet den Download des Exports in die Datei mit der Nummer slot und gibt seine ID
-// zurück. Ein Service Worker hat kein URL.createObjectURL, deshalb eine data:-URL. Das
-// Datum steht in der Datei (exported) und im Änderungsdatum.
-async function startAutoBackup(slot) {
+// zurück. own ist die Datei, die diese Installation dafür schon geschrieben hat; ohne sie
+// bekommt der Download einen freien Namen. Ein Service Worker hat kein URL.createObjectURL,
+// deshalb eine data:-URL. Das Datum steht in der Datei (exported) und im Änderungsdatum.
+async function startAutoBackup(slot, own) {
   const data = await exportAll();
   const bytes = new TextEncoder().encode(JSON.stringify(data, null, 2) + '\n');
   let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return chrome.downloads.download({
     url: `data:application/json;base64,${btoa(bin)}`,
-    filename: `${AUTO_DIR}/${AUTO_PREFIX}${slot}.json`,
-    conflictAction: 'overwrite',
+    filename: `${AUTO_DIR}/${own || slotName(slot)}`,
+    conflictAction: own ? 'overwrite' : 'uniquify',
     saveAs: false,
   });
 }

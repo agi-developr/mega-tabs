@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Utrymmen sparar sina anteckningar som vanliga filer i $1. Chrome behöver en liten hjälpare för att läsa och skriva dem. Kör $2 i mappen Mega Tabs och tryck på Försök igen."
   },
+  "setupDeveloper": {
+    "message": "För utvecklare: hjälpprogrammet"
+  },
   "retryChecking": {
     "message": "Kontrollerar…"
   },
@@ -1020,11 +1023,20 @@
   "welcomeOpenKey": {
     "message": "Klicka på Mega Tabs-ikonen eller tryck på $1 för att öppna panelen."
   },
+  "welcomeSpace": {
+    "message": "Ett utrymme är ett projekt: det innehåller projektets megaflikar och anteckningar."
+  },
   "welcomeWhat": {
-    "message": "En megaflik är en uppsättning flikar som du byter till i ett svep. Skapa en i panelen med + Ny megaflik."
+    "message": "En megaflik är en uppsättning flikar som du byter till i ett svep. Börja med ”+ Nytt utrymme” i panelen: utrymmet kommer med sin första megaflik."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs sparar dina flikars adresser och rubriker i Chromes lagring på den här datorn för att kunna ta fram dem igen, och skickar dem ingenstans."
   },
   "notesNeedFolder": {
-    "message": "Välj en mapp för att spara anteckningar. Hjälparen bakom Konfigurera är valfri, än så länge för utvecklare."
+    "message": "Välj en mapp på den här datorn för att spara anteckningar. En ny, tom mapp är bäst. Chrome frågar sedan om Mega Tabs får redigera filer där: tryck på Tillåt."
+  },
+  "notesAllowAgain": {
+    "message": "Dina anteckningar finns tryggt i mappen \"$1\". Efter en omstart frågar Chrome igen: tryck på knappen och sedan på Tillåt."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 med ytterligare villkor"
@@ -1101,5 +1113,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 frågor till dig"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs har inte kunnat spara sedan $1. Flikar som du öppnar eller flyttar nu går förlorade om webbläsaren stängs. Frigör diskutrymme och exportera sedan en kopia i Inställningar."
   }
 }

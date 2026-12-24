@@ -88,6 +88,7 @@ export function BubbleAI({ room }: { room: string }): null {
     if (n?.locked()) return "dragging";
     if (document.querySelector(".bubble-draw")?.textContent === "Drawing: on") return "drawing";
     if (document.querySelector(".sheet2d .sheet-input")) return "typing";   // the user is typing in a cell: nothing of the AI's moves the user's cursor
+    if (document.querySelector<HTMLInputElement>(".make-box input")?.value.trim()) return "typing";   // words in the make box: the AI's move waits (an empty box holds nothing)
     if (document.querySelector(".sheet2d")) return "sheet";   // Co-work slice 2: working in a sheet with the AI; only room_table view may move the user's cursor there, every other move still waits
     if (document.querySelector(".reader, .drawing-full")) return "reading";
     return null;
@@ -143,7 +144,7 @@ export function BubbleAI({ room }: { room: string }): null {
     // row 14 P2/P3: the moment a thing is taken out its make line goes ("megatabs:taken-out", bubblemake), and when it
     // is the thing the user is in the user goes back as Back would, at once, so the user is never left on empty air with its source line and "‹ seat"
     if (r && r.rev !== undefined) { if (focus && focus.replace(/:drawing$/, "") === id) nav()?.back?.(); dispatchEvent(new CustomEvent("megatabs:taken-out", { detail: { id } })); }
-    if (r && r.rev !== undefined) { st.current.rev = r.rev; note("undo " + r.undone); say(`${r.title ?? "It"} taken out · in the archive`); dispatchEvent(new Event("megatabs:bubble-pull")); }
+    if (r && r.rev !== undefined) { st.current.rev = r.rev; note("undo " + r.undone); say(`${r.title ?? "It"} taken out · U puts it back`); dispatchEvent(new Event("megatabs:bubble-pull")); }
     else if (!r) say("Could not take it out: door down");
     else if (/line the user drew/.test(String(r.error))) { note("I refused: " + r.error); say("It has your line · L on it takes the line back first"); }   // the user's line holds it; say so once, calmly
     else note("I refused: " + r.error);   // the user's own thing, or one nobody made: nothing happens

@@ -68,7 +68,7 @@ function buildExchange(list, pinned, extOrigin, settings) {
           }
           return t;
         });
-      return { id: ws.id, name: wsName(ws.name), color: ws.color, emoji: ws.emoji || '', groups, tabs };
+      return { id: ws.id, name: wsName(ws.name), color: ws.color, emoji: ws.emoji || '', ...(ws.folders ? { folders: ws.folders } : {}), groups, tabs };
     }),
   };
 }
@@ -186,7 +186,10 @@ function parseExchange(text, extOrigin) {
     });
     total += tabs.length;
     if (total > EXCHANGE_LIMITS.tabs) fail('', tr('exTooManyTabs'));
-    return { id, name, color, emoji, groups: new Set(tabs.map((e) => e.g).filter(Boolean)).size, tabs };
+    // the names a renamed space's folder can have (space-folder.js); a name no folder can have is left out
+    const isFolder = (f) => typeof f === 'string' && f.length <= 200 && f === f.trim() && !/^\.|^$|[\p{Cc}/\\:]/u.test(f);
+    const folders = Array.isArray(w.folders) ? w.folders.filter(isFolder).slice(0, 50) : undefined;
+    return { id, name, color, emoji, ...(folders ? { folders } : {}), groups: new Set(tabs.map((e) => e.g).filter(Boolean)).size, tabs };
   });
   return { exported, settings: parseSettings(data.settings), pinned, workspaces };
 }

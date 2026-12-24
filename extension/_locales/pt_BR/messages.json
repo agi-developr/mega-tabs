@@ -287,6 +287,9 @@
   "homeSetupText": {
     "message": "Os espaços guardam suas notas como arquivos simples em $1. O Chrome precisa de um pequeno auxiliar para lê-los e gravá-los. Na pasta do Mega Tabs, execute $2 e clique em Tentar de novo."
   },
+  "setupDeveloper": {
+    "message": "Para desenvolvedores: o programa auxiliar"
+  },
   "retryChecking": {
     "message": "Verificando…"
   },
@@ -1086,11 +1089,20 @@
   "welcomeOpenKey": {
     "message": "Clique no ícone do Mega Tabs ou pressione $1 para abrir o painel."
   },
+  "welcomeSpace": {
+    "message": "Um espaço é um projeto: ele reúne os mega tabs e as notas desse projeto."
+  },
   "welcomeWhat": {
-    "message": "Um mega tab é um conjunto de abas para o qual você alterna de uma vez. Crie um no painel com + Novo mega tab."
+    "message": "Um mega tab é um conjunto de abas para o qual você alterna de uma vez. Comece com “+ Novo espaço” no painel: o espaço já vem com o primeiro mega tab."
+  },
+  "welcomeData": {
+    "message": "O Mega Tabs guarda os endereços e títulos das suas guias no armazenamento do Chrome neste computador para poder trazê-las de volta, e não os envia a lugar nenhum."
   },
   "notesNeedFolder": {
-    "message": "Para guardar notas, escolha uma pasta. O auxiliar de Configurar é opcional, por enquanto para desenvolvedores."
+    "message": "Para guardar notas, escolha uma pasta neste computador. O melhor é uma nova e vazia. Depois o Chrome pergunta se o Mega Tabs pode editar arquivos nela: aperte \"Permitir\"."
+  },
+  "notesAllowAgain": {
+    "message": "Suas notas estão seguras na pasta \"$1\". Depois de reiniciar, o Chrome pergunta de novo: aperte o botão e depois \"Permitir\"."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 com termos adicionais"
@@ -1170,5 +1182,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 perguntas para você"
+  },
+  "saveFailing": {
+    "message": "O Mega Tabs não consegue salvar desde $1. As abas que você abrir ou mover agora serão perdidas se o navegador fechar. Libere espaço em disco e depois exporte uma cópia em Configurações."
   }
 }

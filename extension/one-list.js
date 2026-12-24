@@ -47,6 +47,7 @@ const OneList = (() => {
     ear.onmessage = ({ data: m }) => {
       if (m?.op === 'listed' && m.windowId === env.windowId && document.visibilityState !== 'hidden') ear.postMessage({ id: m.id, listed: true });
     };
+    chrome.permissions?.onAdded?.addListener(() => { if (!hostStore) connect(); });
     connect();
   }
 
@@ -54,6 +55,7 @@ const OneList = (() => {
 
   function connect() {
     clearTimeout(retry);
+    if (!hasNative()) { hostMissing(tr('hostMissing', installCommand())); return; }
     const s = MegatabsStorage.createHostStorage({
       connect: () => chrome.runtime.connectNative(HOST),
       onPush,
@@ -90,7 +92,7 @@ const OneList = (() => {
     }
     off = { why, ...(handle ? { handle } : {}) };
     stopped = false;
-    retry = setTimeout(connect, 5000);
+    if (hasNative()) retry = setTimeout(connect, 5000);
     env.render();
   }
 
@@ -307,7 +309,8 @@ const OneList = (() => {
 
   // Text typed on a Board page and not yet saved is kept under the file's name (board.js draftKey): it follows a rename
   async function moveDraft(at, from, to) {
-    const key = (k) => `board-draft:${at}/${k}`;
+    const place = await store.place(at); // its folder's name, as board.js keeps it
+    const key = (k) => `board-draft:${place}/${k}`;
     const v = (await chrome.storage.local.get(key(from)))[key(from)];
     if (v === undefined) return;
     await chrome.storage.local.set({ [key(to)]: v });
@@ -376,7 +379,7 @@ const OneList = (() => {
         el('div', {}, tr('filesOffLead') + ' ',
           button('ol-setup', tr('setUp'), () => env.openPage('home.html', '', '#setup').catch(env.fail), off.why),
           off.handle ? button('ol-allow', tr('allowFolder', off.handle.name), () => allow(off.handle)) : null,
-          button('ol-retry', tr('retryBtn'), () => LA().retryNow(retry, connect)),
+          button('ol-retry', tr('retryBtn'), () => (hasNative() ? LA().retryNow(retry, connect) : askNative())),
           button('ol-choose', tr('chooseFolder'), chooseFolder)),
         plain ? null : el('div', {}, off.why));
     }

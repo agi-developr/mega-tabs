@@ -60,6 +60,9 @@ export function BubbleMake({ room }: { room: string }): null {
     const yes = (a: Ask) => { st.price = null; say("Making it with AI"); st.mine.add(a.id); st.since = Date.now(); void post("/ask-yes", { id: a.id, token: a.price_token }).then(() => tick()); };
     // ---- the ask line
     let box: HTMLDivElement | null = null;
+    const HEAD_RE = /^(a picture of|a diagram of|a 3d model of)\s*/i;
+    const keepWords = () => { const w = box?.querySelector("input")?.value.trim() ?? ""; if (w.replace(HEAD_RE, "").trim()) try { localStorage.setItem(KEEP, w); } catch {} };
+    addEventListener("pagehide", keepWords);
     const close = () => { box?.remove(); box = null; document.body.classList.remove("writing"); };
     const open = () => {
       if (box || document.querySelector(".reader") || document.querySelector(".bubble-draw")?.textContent === "Drawing: on") return;
@@ -68,7 +71,7 @@ export function BubbleMake({ room }: { room: string }): null {
       const dim = document.createElement("div"); dim.className = "dim"; dim.textContent = "Searches public libraries with only the words you type · Enter asks · Esc closes";
       // chips: the user never needs a magic word; a chip puts the kind's head words in the same input, and Enter sends it down the same path as M
       const chips = document.createElement("div"); chips.className = "make-chips";
-      const HEADS: [string, string][] = [["Picture", "a picture of "], ["Diagram", "a diagram of "], ["3D model", "a 3D model of "]], HEAD_RE = /^(a picture of|a diagram of|a 3d model of)\s*/i;
+      const HEADS: [string, string][] = [["Picture", "a picture of "], ["Diagram", "a diagram of "], ["3D model", "a 3D model of "]];
       for (const [label, head] of HEADS) { const c = document.createElement("button"); c.type = "button"; c.textContent = label; c.dataset.kind = label.toLowerCase();
         c.onmousedown = (e) => e.preventDefault(); c.onclick = () => { inp.value = head + inp.value.replace(HEAD_RE, ""); inp.focus(); }; chips.appendChild(c); }
       box.append(chips, inp, dim); document.body.appendChild(box); document.body.classList.add("writing");
@@ -212,7 +215,7 @@ export function BubbleMake({ room }: { room: string }): null {
     (window as unknown as { __bubbleMake?: () => object }).__bubbleMake = () => ({ open: !!box, line: st.shown, mine: [...st.mine], price: st.price?.id ?? null, where: st.where, thing: st.shown && st.thing ? st.thing : null });
     // N6: one read when the room opens, so an ask of the user's still open (a price waiting through a reload) shows again
     void fetch(`${DOOR}/asks?room=${encodeURIComponent(key)}&t=${Date.now()}`, { cache: "no-store" }).then((r) => r.json()).then((p: Page) => { for (const a of p.asks ?? []) if (["asked", "working", "price", "full", "crowded"].includes(a.status)) st.mine.add(a.id); if (st.mine.size) { st.since = Date.now(); void tick(); } }).catch(() => {});
-    return () => { st.where = ""; clearInterval(st.follow); removeEventListener("bubble:home-landed", homeLanded); removeEventListener("bubble:home-resettle", homeResettle); removeEventListener("bubble:home", homeLeft); for (const e of ["keyup", "wheel", "megatabs:landed"]) removeEventListener(e, recount); clearTimeout(recountT); removeEventListener("megatabs:new-out-of-view", outOfView); removeEventListener("megatabs:batch", batchIn); removeEventListener("keydown", k, true); removeEventListener("pointermove", near); removeEventListener("pointerdown", served, true); removeEventListener("megatabs:taken-out", gone); clearTimeout(st.timer); clearTimeout(st.poll); b.remove(); line.remove(); close(); css.remove(); };
+    return () => { st.where = ""; clearInterval(st.follow); removeEventListener("bubble:home-landed", homeLanded); removeEventListener("bubble:home-resettle", homeResettle); removeEventListener("bubble:home", homeLeft); for (const e of ["keyup", "wheel", "megatabs:landed"]) removeEventListener(e, recount); clearTimeout(recountT); removeEventListener("megatabs:new-out-of-view", outOfView); removeEventListener("megatabs:batch", batchIn); removeEventListener("keydown", k, true); removeEventListener("pointermove", near); removeEventListener("pointerdown", served, true); removeEventListener("megatabs:taken-out", gone); clearTimeout(st.timer); clearTimeout(st.poll); b.remove(); line.remove(); removeEventListener("pagehide", keepWords); keepWords(); close(); css.remove(); };
   }, [key]);
   return null;
 }

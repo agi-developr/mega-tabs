@@ -287,6 +287,9 @@
   "homeSetupText": {
     "message": "Los espacios guardan sus notas como archivos normales en $1. Chrome necesita un pequeño ayudante para leerlos y escribirlos. En la carpeta de Mega Tabs, ejecuta $2 y pulsa Reintentar."
   },
+  "setupDeveloper": {
+    "message": "Para desarrolladores: el programa ayudante"
+  },
   "retryChecking": {
     "message": "Comprobando…"
   },
@@ -1086,11 +1089,20 @@
   "welcomeOpenKey": {
     "message": "Haz clic en el icono de Mega Tabs, o pulsa $1, para abrir su panel."
   },
+  "welcomeSpace": {
+    "message": "Un espacio es un proyecto: contiene los mega tabs y las notas de ese proyecto."
+  },
   "welcomeWhat": {
-    "message": "Un mega tab es un conjunto de pestañas al que cambias de golpe. Crea uno en el panel con + Nuevo mega tab."
+    "message": "Un mega tab es un conjunto de pestañas al que cambias de golpe. Empieza con «+ Nuevo espacio» en el panel: el espacio ya viene con su primer mega tab."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs guarda las direcciones y los títulos de tus pestañas en el almacenamiento de Chrome de este ordenador para poder recuperarlas, y no los envía a ningún sitio."
   },
   "notesNeedFolder": {
-    "message": "Para guardar notas, elige una carpeta. El ayudante de Configurar es opcional, de momento para desarrolladores."
+    "message": "Para guardar notas, elige una carpeta de este ordenador. Lo mejor es una nueva y vacía. Después, Chrome pregunta si Mega Tabs puede editar archivos ahí: pulsa «Permitir»."
+  },
+  "notesAllowAgain": {
+    "message": "Tus notas están a salvo en la carpeta «$1». Después de reiniciar, Chrome vuelve a preguntar: pulsa el botón y luego «Permitir»."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 con términos adicionales"
@@ -1170,5 +1182,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 preguntas para ti"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs no puede guardar desde $1. Las pestañas que abras o muevas ahora se perderán si se cierra el navegador. Libera espacio en el disco y luego exporta una copia desde Ajustes."
   }
 }

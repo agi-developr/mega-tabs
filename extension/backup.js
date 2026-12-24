@@ -106,6 +106,12 @@ function pinnedOf(mains, groups) {
   return out;
 }
 
+// A save was refused (storage full): what was saved before stands, and the panel, Settings and the popup say so until one works again
+async function noteSaveError(e) {
+  const { backupError } = await chrome.storage.session.get('backupError');
+  await chrome.storage.session.set({ backupError: { since: backupError?.since ?? Date.now(), message: String(e?.message || e) } });
+}
+
 // Sichert den Inhalt aller Workspaces, falls ein Fenster verloren geht
 // (z. B. wenn das Hauptfenster per X geschlossen wird). gone: das gerade geschlossene
 // letzte Hauptfenster aus dem Abbild ({ win, groups, ws }), das noch mitgesichert wird.
@@ -118,7 +124,7 @@ async function snapshot(gone) {
   const at = changes;
   const cfg = await getConfig();
   const s = await sess();
-  const { stash, mains: live } = await scan();
+  const { stash, mains: live, shells } = await scan();
   const groupList = await chrome.tabGroups.query({});
   // Ein schließendes Fenster verliert seine Tabs einzeln: stattdessen sein Abbild sichern
   const mains = live.map((w) => (isClosing(w.id) && image.get(w.id)?.win) || w);
@@ -129,11 +135,18 @@ async function snapshot(gone) {
   }
   // Ohne (zugeordnete) Hauptfenster ist der Zustand im Übergang (Start, Beenden,
   // neues Fenster): alte Sicherung behalten, reconcile sichert danach.
-  if (!mains.length || mains.some((w) => !s.windowWs[w.id])) return;
+  if (!mains.length || mains.some((w) => !s.windowWs[w.id])) {
+    // A hidden window whose first tab the user sent to a page belongs to nothing and would stop every save until a repair
+    const { stashWins } = await chrome.storage.local.get('stashWins');
+    if (mains.some((w) => !s.windowWs[w.id] && stashWins?.[w.id] && !isClosing(w.id))) scheduleReconcile();
+    return;
+  }
   if (!gone) remember(live, groupList, true);
   const { backup } = await getBackup();
   const groups = new Map([...(gone?.groups || []), ...imageGroups, ...groupList.map((g) => [g.id, g])]);
+  const hidden = new Set(Object.values((await chrome.storage.local.get('stashWins')).stashWins || {}).map((r) => r.ws)); // as last saved
 
+  const { owed = [] } = await chrome.storage.session.get('owed'); // saved pages that still have to go on the waiting list (owePages)
   const bring = []; // Projekte mit gespeicherten angehefteten Tabs, die ein Fenster wieder zeigt (showSavedPinned)
   // A project whose close is committed (finishClose) keeps its saved record until the close has run
   const { closeWins = [] } = await chrome.storage.session.get('closeWins');
@@ -142,11 +155,22 @@ async function snapshot(gone) {
     if (held.has(ws.id)) continue;
     const { sw, showing } = windowsOf(ws.id, s, stash, mains);
     if (!sw && !showing.length) continue; // nichts Lebendes → alten Stand behalten
-    const { failed, later, pinned } = backup[ws.id] || {};
+    // its window is closing or just gone (onWindowRemoved follows). Without a picture of how it was, what is saved is more than what is left
+    if (Object.entries(s.windowWs).some(([id, x]) => x === ws.id && isClosing(Number(id)) && !(image.get(Number(id))?.win && mains.some((w) => w.id === Number(id))))) continue;
+    const { failed, pinned } = backup[ws.id] || {};
+    let { later } = backup[ws.id] || {};
     const b = {
       stash: sw ? stashTabsOf(sw).map((t) => serTab(t, groups)) : [],
       shown: onceAcross(showing.map((w) => movableTabsOf(w).map((t) => serTab(t, groups)))),
     };
+    // without the addresses of their group's other pages, which need more room: the group may come back in two parts
+    const owes = owed.includes(ws.id) && !sw;
+    if (owes) later = missingIn(savedOf(backup[ws.id]), b.shown);
+    // The hidden window is gone while the project is up: its pages stay saved and open again with the project's next build.
+    // off: the repair at a browser start does not open them on its own.
+    const was = sw || owes ? [] : (backup[ws.id]?.stash || []).filter((e) => e.off || hidden.has(ws.id));
+    const off = missingIn(was, [...b.shown, ...(later || []), ...(failed || [])]);
+    if (off.length) b.stash = off.map((e) => ({ ...e, off: true }));
     if (failed?.length) b.failed = failed;
     if (later?.length) b.later = relink(later, savedOf(b));
     if (pinned?.length) b.pinned = pinned;
@@ -157,14 +181,27 @@ async function snapshot(gone) {
   for (const k of Object.keys(backup)) {
     if (!cfg.workspaces.some((w) => w.id === k)) delete backup[k];
   }
+  // a mega tab that is up again is no longer one whose window was closed; the shell of a deleted one goes
+  const { xClosed } = await chrome.storage.local.get('xClosed');
+  for (const id of new Set([...Object.keys(xClosed || {}), ...xNow])) {
+    const known = cfg.workspaces.some((w) => w.id === id);
+    const { sw, showing } = windowsOf(id, s, stash, mains);
+    if (known && !sw && !showing.length) {
+      if (!xClosed?.[id]) await markXClosed(id, true).catch(() => {}); // refused when the window closed: once more
+      continue;
+    }
+    if (!known && shells.has(id)) await chrome.windows.remove(shells.get(id).id).catch(() => {});
+    await markXClosed(id, false);
+  }
   // Ablage-Fenster merken, um sie nach einem Neuladen der Erweiterung zu reparieren
   const stashWins = {};
-  for (const [ws, w] of stash) stashWins[w.id] = { ws, tabs: stashTabsOf(w).map((t) => t.id) };
+  for (const [ws, w] of [...stash, ...shells]) stashWins[w.id] = { ws, tabs: stashTabsOf(w).map((t) => t.id) };
 
   const backupWindows = mains.map((w) => ({
     id: w.id,
     ws: s.windowWs[w.id],
     urls: movableTabsOf(w).map(shownUrl),
+    ...(w.tabs.some((t) => t.pinned && !isStashTab(t)) ? { pinned: w.tabs.filter((t) => t.pinned && !isStashTab(t)).map((t) => serTab(t, groups)) } : {}),   // known when the window closes while the worker sleeps
     ...(s.ownWin[w.id] ? { own: true, ...(s.madeWin[w.id] ? { made: true } : {}) } : {}),   // the product-opened mark and the product-created fact, kept across a restart
   }));
 
@@ -173,8 +210,7 @@ async function snapshot(gone) {
   } catch (e) {
     // Etwa wegen voller Speichergrenze. Die Sicherung bleibt auf dem alten Stand, das
     // Popup weist darauf hin, bis wieder eine gelingt.
-    const { backupError } = await chrome.storage.session.get('backupError');
-    await chrome.storage.session.set({ backupError: { since: backupError?.since ?? Date.now(), message: String(e?.message || e) } });
+    await noteSaveError(e);
     throw e;
   }
   savedChanges = Math.max(savedChanges, at);
@@ -182,7 +218,8 @@ async function snapshot(gone) {
   for (let i = closedTabs.length - 1; i >= 0; i--) if (closedTabs[i].at <= savedChanges) closedTabs.splice(i, 1);
   // Während des Speicherns geschlossen: die Sicherung enthält ihn mit dieser Adresse
   for (const c of closedTabs) if (savedUrls.has(c.tabId)) c.url = savedUrls.get(c.tabId);
-  await chrome.storage.session.remove('backupError');
+  await chrome.storage.session.remove(['backupError', 'owed']);
+  if (owed.length) setTimeout(() => serial(feedLater), 0);
   for (const [ws, windowId] of bring) await showSavedPinned(ws, windowId);
 }
 
@@ -220,7 +257,8 @@ const EARLIER_KEEP = 3;
 async function keepEarlier() {
   const { workspaces, backup, backupPinned, earlier = [] } = await chrome.storage.local.get(['workspaces', 'backup', 'backupPinned', 'earlier']);
   if (!Array.isArray(workspaces) || !workspaces.length) return;
-  const state = { at: Date.now(), workspaces, backup: backup || {}, backupPinned: backupPinned || [] };
+  const { names: folders } = await SpaceFolder.read();
+  const state = { at: Date.now(), workspaces, backup: backup || {}, backupPinned: backupPinned || [], ...(Object.keys(folders).length ? { folders } : {}) };
   const content = (e) => JSON.stringify({ ...earlierExchange(e), exported: null });
   if (earlier[0] && content(earlier[0]) === content(state)) return;
   await chrome.storage.local.set({ earlier: [state, ...earlier].slice(0, EARLIER_KEEP) });

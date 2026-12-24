@@ -151,6 +151,10 @@
   "backupFailingSince": {
     "message": "Backup failing since $1"
   },
+  "saveFailing": {
+    "message": "Mega Tabs cannot save since $1. Tabs you open or move now are lost if the browser closes. Free some disk space, then press Export in Settings to keep a copy.",
+    "description": "Warning at the top of the side panel and of Settings while the browser refuses to save. $1 is a date and time. \"Settings\" and \"Export\" are the names of the page and its button."
+  },
   "backupFailingHint": {
     "message": "If a window is lost, all changes since then are missing."
   },
@@ -919,6 +923,10 @@
   "homeSetupText": {
     "message": "Spaces keep their notes as plain files in $1. Chrome needs a small helper to read and write them. In the Mega Tabs folder, run $2, then press Retry.",
     "description": "$1 is a folder path and $2 a shell command; both are shown as code and must stay as given."
+  },
+  "setupDeveloper": {
+    "message": "For developers: the helper program",
+    "description": "Folded part of the Set up page; opens the install step of the optional helper."
   },
   "retryChecking": {
     "message": "Checking…",
@@ -1943,13 +1951,25 @@
     "message": "Click the Mega Tabs icon, or press $1, to open its panel.",
     "description": "$1 is the keyboard shortcut as Chrome shows it, e.g. ⌥W."
   },
+  "welcomeSpace": {
+    "message": "A space is one project: it holds that project's mega tabs and its notes.",
+    "description": "On the welcome page before welcomeWhat, and in the panel while there is no space yet. Says what a space is."
+  },
   "welcomeWhat": {
-    "message": "A mega tab is a set of tabs you switch to as one. Make one in the panel with + New mega tab.",
+    "message": "A mega tab is a set of tabs you switch to as one. Start with \"+ New space\" in the panel: it comes with its first mega tab.",
     "description": "One-line explanation of the product on the welcome tab."
   },
+  "welcomeData": {
+    "message": "Mega Tabs keeps your tabs’ addresses and titles in Chrome’s storage on this computer so it can bring them back, and sends them nowhere.",
+    "description": "One sentence on the welcome tab about tab data: what is kept, where, and that nothing is sent."
+  },
   "notesNeedFolder": {
-    "message": "To keep notes, choose a folder. The helper behind Set up is optional, for developers today.",
-    "description": "Shown in Notes when no storage is connected; replaces a line with a shell command."
+    "message": "To keep notes, choose a folder on this computer. A new, empty one is best. Chrome then asks if Mega Tabs may edit files there: press Allow.",
+    "description": "Shown in Notes and on the Set up page when no folder is chosen. \"Allow\" is the button in Chrome's own question."
+  },
+  "notesAllowAgain": {
+    "message": "Your notes are safe in the folder \"$1\". After a restart Chrome asks again: press the button, then Allow.",
+    "description": "Shown in Notes after a browser restart, before the person allows the folder again. $1 is the folder name; the button is allowFolder."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 with additional terms"

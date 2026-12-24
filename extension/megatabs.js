@@ -33,7 +33,7 @@ function seedOnce() {
       const name = `${SEED_SPACE} · ${mega}`;
       if (!have.has(name)) await createWs(name);
     }
-    await megaSetSpaceStyle(SEED_SPACE, { color: 'blue' }, true);
+    if (SEED_MEGAS.length) await megaSetSpaceStyle(SEED_SPACE, { color: 'blue' }, true);   // the Store build has none (store-build.ts)
     await chrome.storage.local.set({ megaSeeded: true });
     return true;
   });
@@ -462,6 +462,17 @@ async function megaMyTabs(windowId) {
   return true;
 }
 
+// The project brought up last, and the window it was brought up from: { [wsId]: windowId }. Every other project is null, so the next click
+// on it brings it to the front. windowId null: opened by another road (a key, the menu, the AI door). The user's everyday tabs are no project
+// and change nothing.
+async function megaNoteShown(windowId, wsId) {
+  const ws = (await getConfig()).workspaces.find((w) => w.id === wsId);
+  if (!ws || megaIsDefaultName(ws.name)) return;
+  const { megaShownFrom = {} } = await chrome.storage.session.get('megaShownFrom');
+  const rest = Object.fromEntries(Object.keys(megaShownFrom).map((k) => [k, null]));
+  await chrome.storage.session.set({ megaShownFrom: { ...rest, [wsId]: windowId } });
+}
+
 // A click on a mega row in a panel (any window's): a mega tab whose window is up and not minimized hides (that window is
 // minimized, the pressed window is focused); a minimized one, or one shown nowhere, shows as before (showWs restores it).
 async function megaShow(windowId, wsId) {
@@ -470,19 +481,17 @@ async function megaShow(windowId, wsId) {
   const target = (await getConfig()).workspaces.find((w) => w.id === wsId);
   const up = s.windowWs[windowId] !== wsId && !(target && megaIsDefaultName(target.name)) && mains.find((w) => w.id !== windowId && s.windowWs[w.id] === wsId && w.state !== 'minimized' && s.ownWin[w.id]);   // only a window the product opened is ever hidden
   // A second click counts as "again" when it comes
-  // from the window that brought the project up. A first click on it from another window brings it
-  // to the front, nothing is hidden or unloaded; the next click there hides it. Nothing known (after a restart): a click hides, as before.
+  // from the window that brought the project up, with no other project opened in between, from any window. A first click on it from another window brings it
+  // to the front, nothing is hidden or unloaded; the next click there hides it. Nothing known (after a restart): the first click brings it up too.
   const { megaShownFrom = {} } = await chrome.storage.session.get('megaShownFrom');
-  const shownHere = () => chrome.storage.session.set({ megaShownFrom: { ...megaShownFrom, [wsId]: windowId } });
-  if (up && megaShownFrom[wsId] !== undefined && megaShownFrom[wsId] !== windowId) {
-    await shownHere();
+  if (up && megaShownFrom[wsId] !== windowId) {
+    await megaNoteShown(windowId, wsId);
     await chrome.windows.update(up.id, { focused: true }).catch(() => {});
     return { windowId: up.id };
   }
   if (!up) {
     await megaUnloadShown(wsId);
     await showWs(windowId, wsId);
-    await shownHere();
     // The window that shows it now: the drawer pins that one (sidepanel.js), so the drawer stays out there
     const at = Object.entries((await sess()).windowWs).filter(([, v]) => v === wsId).map(([k]) => Number(k));
     return { windowId: at.includes(windowId) ? windowId : at[0] };
@@ -725,6 +734,108 @@ async function megaNewSpace(windowId, raw, closeTab) {
   return { wsId, files, space: name };
 }
 
+// ---- notes and rooms without the helper: they stay with their space and mega tab through a rename
+
+// The remembered folders (space-folder.js) when the workspaces go from old to these: spaces that were not there, and ids that came
+function megaAppeared(folders, old, workspaces) {
+  const spaces = (list) => new Set((list || []).filter((w) => !megaIsDefaultName(w.name)).map((w) => megaSplit(w.name).space));
+  const before = spaces(old);
+  const ids = new Set((old || []).map((w) => w.id));
+  return SpaceFolder.appeared(folders, [...spaces(workspaces)].filter((s) => !before.has(s)), workspaces.map((w) => w.id).filter((id) => !ids.has(id)));
+}
+
+// Rooms kept in the browser (bubble-store.js: one key per room and one for its archive) follow their mega tab's new name.
+// pairs: [[old workspace name, new one]]; space: [from, to], for the room of the space itself. Gives { change, follow }: change is
+// for saveWorkspaces, follow() then brings open room pages along.
+// A room already there under the new name (of a mega tab closed before, or of a second one with that name) is set aside in
+// "bubble-aside", { [name]: [{ room, archive }] }, and comes back when the name is free again. Nothing is replaced.
+// With the helper the rooms are on disk and the browser holds only old copies: those stay where they are.
+const MEGA_ASIDE = 'bubble-aside';
+const megaRoomKeys = (name) => ({ room: `bubble:${name}`, archive: `bubble-archive:${name}` });
+const megaRoomName = (wsName) => { const s = megaSplit(wsName); return `${s.space}/${s.mega}`; };
+const megaRoomPairs = (pairs) => pairs.filter(([a, b]) => a !== b && !megaIsDefaultName(a) && !megaIsDefaultName(b)).map(([a, b]) => [megaRoomName(a), megaRoomName(b)]);
+
+// Are any of these rooms kept in the browser, with no helper that keeps them on disk?
+async function megaRoomsHere(names) {
+  const keys = names.flatMap((n) => Object.values(megaRoomKeys(n)));
+  if (!keys.length || !Object.keys(await chrome.storage.local.get(keys)).length) return false;
+  try {
+    await megaHost('ping');
+    return false;
+  } catch (e) {
+    return !e?.timedOut && megaHostGone(e);
+  }
+}
+
+async function megaRoomMoves(pairs, space) {
+  const moves = megaRoomPairs(pairs);
+  if (space) moves.push(space);
+  if (!(await megaRoomsHere(moves.map(([a]) => a)))) return { change: undefined, follow: async () => {} };
+  const change = async () => {
+    const names = [...new Set(moves.flat())];
+    const have = await chrome.storage.local.get([MEGA_ASIDE, ...names.flatMap((n) => Object.values(megaRoomKeys(n)))]);
+    const aside = Object.assign(Object.create(null), have[MEGA_ASIDE]);
+    const of = (n) => {
+      const k = megaRoomKeys(n);
+      const r = { ...(k.room in have ? { room: have[k.room] } : {}), ...(k.archive in have ? { archive: have[k.archive] } : {}) };
+      return Object.keys(r).length ? r : null;
+    };
+    const after = new Map(names.map((n) => [n, of(n)]));
+    const go = moves.filter(([a]) => of(a));
+    const left = new Set(go.map(([a]) => a));
+    for (const a of left) after.set(a, null);
+    for (const [a, b] of go) {
+      if (after.get(b)) aside[b] = [...(aside[b] || []), after.get(b)];
+      after.set(b, of(a));
+    }
+    for (const a of left) {
+      if (after.get(a) || !aside[a]?.length) continue;
+      after.set(a, aside[a].at(-1));
+      aside[a] = aside[a].slice(0, -1);
+      if (!aside[a].length) delete aside[a];
+    }
+    const set = {};
+    const drop = [];
+    for (const [n, r] of after) {
+      for (const [part, key] of Object.entries(megaRoomKeys(n))) {
+        if (r && part in r) set[key] = r[part];
+        else if (key in have) drop.push(key);
+      }
+    }
+    if (MEGA_ASIDE in have || Object.keys(aside).length) set[MEGA_ASIDE] = { ...aside };
+    return { set, drop };
+  };
+  const follow = async () => {
+    for (const t of (await chrome.tabs.query({})).filter(isRoomTab)) {
+      const [page, hash = ''] = urlOf(t).split('#');
+      let name = '';
+      try { name = decodeURIComponent(hash.replace(/^room=/, '')); } catch { /* not an address of ours */ }
+      const to = moves.find(([a]) => a === name)?.[1];
+      if (to) await Promise.resolve(chrome.tabs.update(t.id, { url: `${page}#room=${to.split('/').map(encodeURIComponent).join('/')}` })).catch((e) => console.warn('[megatabs] room page not brought along', e));
+    }
+  };
+  return { change, follow };
+}
+
+// An import that puts a mega tab back under the name it had in the file: its room is copied there when that name has none. The room
+// under the present name stays, for Undo.
+async function megaRoomCopies(pairs) {
+  const copies = megaRoomPairs(pairs);
+  for (const [a, b] of copies.map((p) => p.map((n) => n.split('/')[0]))) if (a !== b) copies.push([a, b]);   // the space's own room
+  if (!(await megaRoomsHere(copies.map(([a]) => a)))) return undefined;
+  return async () => {
+    const have = await chrome.storage.local.get(copies.flat().flatMap((n) => Object.values(megaRoomKeys(n))));
+    const set = {};
+    for (const [a, b] of copies) {
+      const from = megaRoomKeys(a);
+      const to = megaRoomKeys(b);
+      if (to.room in have || to.archive in have || to.room in set || to.archive in set) continue;
+      for (const part of ['room', 'archive']) if (from[part] in have) set[to[part]] = have[from[part]];
+    }
+    return { set };
+  };
+}
+
 // ---- rename
 
 // Every "<old> · *" workspace and the folder change together, or nothing changes. The folder goes
@@ -751,7 +862,26 @@ async function megaRenameSpace(from, raw) {
   }
   try {
     await userAction(async () => {
-      for (const ws of mine) await updateWs(ws.id, { name: `${to}${MEGA_SEP}${megaSplit(ws.name).mega}` });
+      // the names, the remembered folder and the rooms in one write: all of them or none
+      const now = await getConfig();
+      const ids = new Set(mine.map((w) => w.id));
+      const pairs = [];
+      for (const w of now.workspaces) {
+        if (!ids.has(w.id)) continue;
+        const name = wsName(`${to}${MEGA_SEP}${megaSplit(w.name).mega}`);
+        pairs.push([w.name, name]);
+        w.name = name;
+      }
+      const rooms = files ? null : await megaRoomMoves(pairs, [from, to]);
+      const { deleted } = await chrome.storage.local.get('deleted');
+      const gone = (deleted || []).filter((d) => !megaIsDefaultName(d.ws.name) && megaSplit(d.ws.name).space === to).map((d) => d.ws.id);
+      await saveWorkspaces(now.workspaces, async (kept) => ({
+        ...(await rooms?.change?.()),
+        ...(files && !folderMoved ? {} : { folders: SpaceFolder.renamed(kept, from, to, { moved: folderMoved, gone }) }),
+      }));
+      await rooms?.follow();
+      iconCache.clear();
+      await updateAllIcons();
       await megaStyleEdit((all) => { if (all[from]) { all[to] = all[from]; delete all[from]; } });
       const lm = await megaLastMega();
       if (from in lm) {
@@ -838,7 +968,7 @@ function megaNewMega(windowId, space, raw, closeTab) {
 // service worker sleeps, and a tab closed after it woke up would otherwise be unknown.
 const MEGA_CLOSED_KEEP = 25;
 const MEGA_TABS_KEY = 'megaTabs';
-const MEGA_TAB_URL_MAX = 2048;
+const MEGA_TAB_URL_MAX = 65536;   // a longer address is left out of the list whole: part of an address opens the wrong page
 const MEGA_TAB_TITLE_MAX = 200;
 let megaTabsMap = null;         // Map: tab id -> [url, title]
 let megaTabsReady = null;
@@ -850,7 +980,7 @@ let megaClosedStoreQueue = Promise.resolve();   // storage edits of the list: ne
 function megaTabSet(map, tab, loaded = false) {
   if (!tab || typeof tab.id !== 'number') return;
   const url = urlOf(tab) || '';
-  if (tab.incognito || !megaWebUrl(url)) map.delete(tab.id);
+  if (tab.incognito || !megaWebUrl(url) || url.length > MEGA_TAB_URL_MAX) map.delete(tab.id);
   else {
     // the third item is the address the tab was first seen with, kept only when the page has moved on (a redirect
     // to https or a sign-in page): that first address is the card's address in its MEGATAB.md. The fourth item is 1 once the
@@ -858,8 +988,8 @@ function megaTabSet(map, tab, loaded = false) {
     const prev = map.get(tab.id);
     const first = prev ? prev[2] || prev[0] : url;
     const done = !!(prev && prev[3]) || loaded;
-    const v = [url.slice(0, MEGA_TAB_URL_MAX), String(tab.title || '').slice(0, MEGA_TAB_TITLE_MAX)];
-    if (first !== url || done) v.push(first !== url ? first.slice(0, MEGA_TAB_URL_MAX) : '');
+    const v = [url, String(tab.title || '').slice(0, MEGA_TAB_TITLE_MAX)];
+    if (first !== url || done) v.push(first !== url ? first : '');
     if (done) v.push(1);
     map.set(tab.id, v);
   }
@@ -962,6 +1092,20 @@ function megaClosedTrim(list, workspaces) {
   });
 }
 
+// What is stored: the trimmed list, plus the rows of closed mega tabs (at most 25 each), which come back with them at Undo
+async function megaClosedKeep(list, workspaces) {
+  const { deleted = [] } = await chrome.storage.local.get('deleted');
+  const gone = new Set(deleted.map((d) => d.ws.id).filter((id) => !workspaces.some((w) => w.id === id)));
+  const live = new Set(megaClosedTrim(list, workspaces));
+  const count = new Map();
+  return list.filter((e) => {
+    if (live.has(e)) return true;
+    if (!gone.has(e.ws)) return false;
+    count.set(e.ws, (count.get(e.ws) || 0) + 1);
+    return count.get(e.ws) <= MEGA_CLOSED_KEEP;
+  });
+}
+
 // One change at a time, so two quick closes cannot overwrite each other (the helper's CLOSED.md writes wait in the same queue)
 function megaQueued(fn) {
   const run = megaClosedQueue.then(fn);
@@ -1016,7 +1160,7 @@ async function megaTabClosed(tabId, windowId) {
     // newest first, by when each was closed: a close that took longer to get here goes after a later one already written
     const where = rest.findIndex((e) => !(typeof e.at === 'number' && e.at > at));
     rest.splice(where < 0 ? rest.length : where, 0, { id: newId(), ws: wsId, url, title, at, ...files });
-    return { list: megaClosedTrim(rest, workspaces) };
+    return { list: await megaClosedKeep(rest, workspaces) };
   });
   for (const card of cards) await megaQueued(() => megaHost('closedadd', card)).catch((e) => console.warn('[megatabs] closed card not written to CLOSED.md', e));
 }

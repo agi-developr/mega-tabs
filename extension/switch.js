@@ -6,9 +6,13 @@
 // Sicherung. Endet der Service Worker vorher oder scheitert der Aufbau, ergänzt
 // resumeStash() den Rest.
 async function ensureStash(wsId, restoreBackup) {
-  const { stash } = await scan();
-  const w = stash.get(wsId);
+  const { stash, shells } = await scan();
+  const shell = shells.get(wsId);
+  if (shell && restoreBackup) await chrome.windows.remove(shell.id).catch(() => {}); // its pages come back below, into a new hidden window
+  else if (shell) await markXClosed(wsId, false);
+  const w = stash.get(wsId) || (!restoreBackup && shell);
   if (w) return { windowId: w.id, tabId: w.tabs.find(isStashTab).id };
+  if (restoreBackup) await requeueFailed(wsId);
   const b = restoreBackup && (await getBackup()).backup[wsId];
   if (b) await chrome.storage.session.set({ pendingStash: { ws: wsId } });
   try {
@@ -151,8 +155,10 @@ async function switchTo(windowId, targetWs, { drop = [], swap = false } = {}) {
   const { stash, mains } = await scan();
   const main = mains.find((w) => w.id === windowId);
   if (!main) return;
+  await megaNoteShown(null, targetWs);   // megatabs.js: opened by whatever road; a click in a panel then adds its window (showWs)
   const cur = s.windowWs[windowId] || cfg.lastWs;
-  if (cur === targetWs) return;
+  // A new window that nothing has been assigned to yet shows none of the last used project's pages, so a click on it still opens them
+  if (cur === targetWs && (s.windowWs[windowId] || movableTabsOf(main).some((t) => !isBlankTab(t)))) return;
 
   let marked = false; // this switch gives the window the product's mark
   if (!swap) {
@@ -193,6 +199,7 @@ async function switchTo(windowId, targetWs, { drop = [], swap = false } = {}) {
         brought = await moveOrdered(stashTabsOf(tStash), windowId);
       } else if (!mains.some((w) => w.id !== windowId && s.windowWs[w.id] === targetWs)) {
         // Nur wiederherstellen, wenn die Tabs nicht schon lebend in einem anderen Fenster sind
+        await requeueFailed(targetWs);
         const { backup } = await getBackup();
         const b = backup[targetWs];
         if (b) {
@@ -321,6 +328,7 @@ async function showWs(windowId, wsId) {
   const other = s.windowWs[windowId] !== wsId && mains.find((w) => w.id !== windowId && s.windowWs[w.id] === wsId);
   if (other) await chrome.windows.update(other.id, { focused: true, ...(other.state === 'minimized' ? { state: 'normal' } : {}) });   // a hidden (minimized) mega tab window comes back
   else await switchTo(windowId, wsId);
+  await megaNoteShown(windowId, wsId);   // megatabs.js: what was brought up last, and from where
 }
 
 async function showInNewWindow(wsId, focused = true) {   // focused:false only for the AI door while no Chrome window is in front (megatabs.js, megaGo)

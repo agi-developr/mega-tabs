@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Els espais desen les notes com a fitxers normals a $1. Chrome necessita un petit ajudant per llegir-los i escriure'ls. A la carpeta Mega Tabs, executa $2 i prem Torna-ho a provar."
   },
+  "setupDeveloper": {
+    "message": "Per a desenvolupadors: el programa ajudant"
+  },
   "retryChecking": {
     "message": "S'està comprovant…"
   },
@@ -1020,11 +1023,20 @@
   "welcomeOpenKey": {
     "message": "Fes clic a la icona de Mega Tabs, o prem $1, per obrir-ne el tauler."
   },
+  "welcomeSpace": {
+    "message": "Un espai és un projecte: conté les megapestanyes i les notes d'aquell projecte."
+  },
   "welcomeWhat": {
-    "message": "Una megapestanya és un conjunt de pestanyes al qual canvies d'un cop. Crea'n una al tauler amb + Megapestanya nova."
+    "message": "Una megapestanya és un conjunt de pestanyes al qual canvies d'un cop. Comença amb «+ Espai nou» al tauler: l'espai ja porta la seva primera megapestanya."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs desa les adreces i els títols de les teves pestanyes a l’emmagatzematge de Chrome d’aquest ordinador per poder-les recuperar, i no els envia enlloc."
   },
   "notesNeedFolder": {
-    "message": "Per desar notes, tria una carpeta. L'ajudant de Configura és opcional, de moment per a desenvolupadors."
+    "message": "Per desar notes, tria una carpeta d'aquest ordinador. El millor és una de nova i buida. Després Chrome pregunta si Mega Tabs pot editar-hi fitxers: prem «Permet»."
+  },
+  "notesAllowAgain": {
+    "message": "Les teves notes estan segures a la carpeta «$1». Després de reiniciar, Chrome torna a preguntar: prem el botó i després «Permet»."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 amb condicions addicionals"
@@ -1104,5 +1116,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 preguntes per a tu"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs no pot desar des de $1. Les pestanyes que obriu o moveu ara es perdran si el navegador es tanca. Allibereu espai al disc i després exporteu una còpia des de Configuració."
   }
 }

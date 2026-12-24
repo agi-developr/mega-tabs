@@ -235,7 +235,9 @@ function Canvas({ session, host, initial, setApi }) {
   }, [applyDoc]);
 
   useEffect(() => {
-    session.onRemote = (doc, prev) => {
+    session.onRemote = (merged, prev) => {
+      const his = live.current.nodes.filter((n) => n.data.typing && !merged.nodes.some((x) => x.id === n.id)).map((n) => n.data.jc);
+      const doc = his.length ? { ...merged, nodes: [...merged.nodes, ...his] } : merged;
       history.current.rebase(prev, doc); // the outside edit is in every step, so undo never takes it back
       applyDoc(doc, true);
     };

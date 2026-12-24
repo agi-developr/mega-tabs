@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Ruimtes bewaren hun notities als gewone bestanden in $1. Chrome heeft een klein hulpprogramma nodig om ze te lezen en te schrijven. Voer in de map Mega Tabs $2 uit en klik op Opnieuw proberen."
   },
+  "setupDeveloper": {
+    "message": "Voor ontwikkelaars: het hulpprogramma"
+  },
   "retryChecking": {
     "message": "Controleren…"
   },
@@ -1020,11 +1023,20 @@
   "welcomeOpenKey": {
     "message": "Klik op het pictogram van Mega Tabs of druk op $1 om het paneel te openen."
   },
+  "welcomeSpace": {
+    "message": "Een ruimte is één project: daarin staan de mega-tabs en notities van dat project."
+  },
   "welcomeWhat": {
-    "message": "Een mega-tab is een set tabbladen waarnaar je in één keer wisselt. Maak er een in het paneel met + Nieuwe mega-tab."
+    "message": "Een mega-tab is een set tabbladen waarnaar je in één keer wisselt. Begin met “+ Nieuwe ruimte” in het paneel: de ruimte heeft meteen haar eerste mega-tab."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs bewaart de adressen en titels van je tabbladen in de opslag van Chrome op deze computer om ze te kunnen terughalen, en stuurt ze nergens naartoe."
   },
   "notesNeedFolder": {
-    "message": "Kies een map om notities te bewaren. Het hulpprogramma achter Instellen is optioneel, voorlopig voor ontwikkelaars."
+    "message": "Kies een map op deze computer om notities te bewaren. Een nieuwe, lege map is het beste. Chrome vraagt daarna of Mega Tabs bestanden daarin mag bewerken: druk op Toestaan."
+  },
+  "notesAllowAgain": {
+    "message": "Je notities staan veilig in de map \"$1\". Na een herstart vraagt Chrome het opnieuw: druk op de knop en dan op Toestaan."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 met aanvullende voorwaarden"
@@ -1101,5 +1113,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 vragen voor jou"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs kan sinds $1 niet opslaan. Tabbladen die je nu opent of verplaatst, gaan verloren als de browser sluit. Maak schijfruimte vrij en exporteer daarna een kopie via Instellingen."
   }
 }

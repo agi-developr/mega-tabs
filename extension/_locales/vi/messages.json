@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Các không gian lưu ghi chú dưới dạng tệp thường trong $1. Chrome cần một trình hỗ trợ nhỏ để đọc và ghi chúng. Trong thư mục Mega Tabs, chạy $2 rồi bấm Thử lại."
   },
+  "setupDeveloper": {
+    "message": "Dành cho nhà phát triển: chương trình hỗ trợ"
+  },
   "retryChecking": {
     "message": "Đang kiểm tra…"
   },
@@ -1020,11 +1023,20 @@
   "welcomeOpenKey": {
     "message": "Bấm biểu tượng Mega Tabs hoặc nhấn $1 để mở bảng của nó."
   },
+  "welcomeSpace": {
+    "message": "Một không gian là một dự án: nó chứa các mega tab và ghi chú của dự án đó."
+  },
   "welcomeWhat": {
-    "message": "Mega tab là một bộ thẻ bạn chuyển sang cùng lúc. Tạo một cái trong bảng bằng + Mega tab mới."
+    "message": "Mega tab là một bộ thẻ bạn chuyển sang cùng lúc. Hãy bắt đầu bằng “+ Không gian mới” trong bảng: không gian có sẵn mega tab đầu tiên."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs giữ địa chỉ và tiêu đề các thẻ của bạn trong bộ nhớ của Chrome trên máy tính này để có thể mở lại, và không gửi chúng đi đâu."
   },
   "notesNeedFolder": {
-    "message": "Để lưu ghi chú, hãy chọn một thư mục. Trình hỗ trợ đằng sau Thiết lập là tùy chọn, hiện dành cho nhà phát triển."
+    "message": "Để lưu ghi chú, hãy chọn một thư mục trên máy tính này. Tốt nhất là thư mục mới, trống. Sau đó Chrome sẽ hỏi Mega Tabs có được chỉnh sửa tệp trong đó không: hãy nhấn \"Cho phép\"."
+  },
+  "notesAllowAgain": {
+    "message": "Ghi chú của bạn vẫn an toàn trong thư mục \"$1\". Sau khi khởi động lại, Chrome sẽ hỏi lại: nhấn nút, rồi nhấn \"Cho phép\"."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 kèm điều khoản bổ sung"
@@ -1098,5 +1110,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 câu hỏi cho bạn"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs không thể lưu kể từ $1. Các thẻ bạn mở hoặc di chuyển lúc này sẽ mất nếu trình duyệt đóng. Hãy giải phóng dung lượng đĩa, rồi xuất một bản sao trong Cài đặt."
   }
 }

@@ -11,7 +11,15 @@
 // Size "drawer" comes and goes the same way, but what comes out is the whole panel: sidepanel.html in a frame, over
 // the page, full height, clickable in place (its own drawer mode draws Keep open and Settings at one fixed spot). The
 // frame is made when it comes out and removed when it leaves, so nothing of it runs at rest. A frame swallows the
-// pointer and the keys, so it says "esc", "out" (the pointer left it) and "done" (a choice was made) by postMessage.
+// pointer and the keys, so it says "esc", "in" and "out" (the pointer came to it, left it) and "done" (a choice was made)
+// by postMessage.
+//
+// Size "drawer" with the zoom panel on (panel-zoom.json; the worker puts edgeSquares in storage.local, edge.js) comes out as
+// squares: only a narrow column, one lettered square per space. A click on one opens the same panel in the same kind of
+// frame beside the column, at that space; another square moves that frame to its space (it is never made again while out);
+// a double click shows the space's last used mega tab. That frame also says "ready" (it is answered { megaSpace }, the
+// square clicked), "hold" (something is typed in it: it does not leave on its own) and "free" (nothing is any more). Which
+// space it shows comes back as { megaEdge: 'space' } through chrome.tabs, never by postMessage: the page can read those.
 //
 // It reads nothing from the page and sends nothing anywhere but to the extension (a runtime port named "mega",
 // asking only `edgeRail`, `edgeGo`, `edgeBack`, `show` and `openPanel`). It lives in a closed shadow root, so the
@@ -26,6 +34,7 @@
   const STRIP = 16;     // px of hot edge (size hidden): a corner is hit without aiming
   const AWAY = 400;     // ms away before it leaves (size hidden)
   const SLIDE = 200;    // ms of the slide away
+  const SQUARES_KEY = 'edgeSquares';
   const VIEW_KEY = 'edgeView';   // the last rail view (space names and colours only), so a first draw already has its squares
   const GUARD = 150;    // ms after a draw or a redraw in which a click does nothing: a rail that appears or grows under the pointer is never hit by accident
   let guardUntil = 0;
@@ -35,6 +44,11 @@
   let side = 'left';
   let size = 'm';       // s, m, l, hidden, drawer
   let frame = null;     // the panel's frame (size drawer)
+  let squares = false;  // size drawer comes out as the column of squares (the zoom panel is on)
+  let pane = null;      // squares: the space the frame shows, as far as known
+  let paneOrigin = '';  // squares: the frame listens, at this origin
+  let held = false;     // squares: something is typed in the frame
+  let away = false;     // squares: the page last saw the pointer outside what is out (a frame whose row was redrawn under the pointer may not say "out")
   let active = false;
   let host = null;
   let shadow = null;
@@ -54,6 +68,8 @@
   const gone = () => !!hadId && !chrome.runtime?.id;
 
   const drawer = () => size === 'drawer';
+  const squared = () => drawer() && squares;
+  const framed = () => drawer() && !squares;   // the frame alone, made as it comes out
   const sized = () => size !== 'hidden' && !drawer();   // at the edge all the time; else it comes out of the edge
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -165,7 +181,44 @@
     .wrap.drawer.out.left { --tx: -105%; }
     .wrap.drawer.out.right { --tx: 105%; }
     .wrap.drawer iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); color-scheme: light dark; }
+    /* The squares: the box itself takes no pointer, so the page stays clickable all around the column */
+    .wrap.squares { inset: 0; transform: none; animation: none; pointer-events: none; --w: 45px; }
+    .col {
+      position: absolute; top: 50%; width: var(--w); max-height: 90vh; padding: 4px 0; display: flex; flex-direction: column;   /* no gaps: every point of it is a square */
+      overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: none; pointer-events: auto; transform: translate(var(--tx), -50%);
+      transition: transform ${SLIDE}ms ease; border: 1px solid var(--line); background: var(--bg); box-shadow: 0 4px 18px var(--shadow);
+    }
+    .squares.left .col { left: 0; border-left: 0; border-radius: 0 10px 10px 0; }
+    .squares.right .col { right: 0; border-right: 0; border-radius: 10px 0 0 10px; }
+    .squares.in .col { animation: slide-in ${SLIDE}ms ease-out; }
+    .col button { flex: none; width: 44px; height: 36px; padding: 0; justify-content: center; border-radius: 0; }
+    .col button:focus-visible { outline-offset: -2px; }
+    .col svg { width: 18px; height: 18px; display: block; }
+    .col .rule { flex: none; margin: 3px 8px; }
+    [dir="rtl"] .col .back svg { transform: scaleX(-1); }
+    .let {
+      display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 6px;
+      background: var(--c, var(--h-none)); color: #fff; font-size: 14px; font-weight: 600; line-height: 1;
+    }
+    .col .here .let { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--fg); }
+    @media (prefers-color-scheme: dark) { .let { color: #1c1c1e; } }
+    .pane {
+      position: absolute; top: 0; width: min(380px, calc(92vw - var(--w))); height: 100vh; pointer-events: auto;
+      transition: opacity ${SLIDE}ms ease; background: var(--bg); box-shadow: 0 0 24px var(--shadow);
+    }
+    .squares.left .pane { left: var(--w); }
+    .squares.right .pane { right: var(--w); }
+    .squares.out .pane { opacity: 0; }
+    .pane iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); color-scheme: light dark; }
+    .tip {
+      position: absolute; z-index: 1; width: max-content; max-width: min(260px, calc(92vw - var(--w))); padding: 5px 10px; transform: translateY(-50%);
+      border: 1px solid var(--line); border-radius: 7px; background: var(--bg); box-shadow: 0 2px 10px var(--shadow); overflow-wrap: anywhere;
+    }
+    .tip:empty { display: none; }
+    .squares.left .tip { left: calc(var(--w) + 6px); }
+    .squares.right .tip { right: calc(var(--w) + 6px); }
     @media (prefers-reduced-motion: reduce) {
+      .col, .pane { transition: none !important; animation: none !important; }
       .wrap, .lab { transition: none !important; animation: none !important; }
     }
     @media print { .wrap { display: none; } }
@@ -210,13 +263,102 @@
       node('span', { class: 'lab', 'aria-hidden': 'true' }, name));
   }
 
-  // The whole panel: today's side panel page in a frame of its own (drawer=1 tells it to draw Keep open and Settings)
-  function buildDrawer() {
+  // Today's side panel page in a frame of its own (drawer=1 tells it to draw Keep open and Settings)
+  function buildFrame() {
     // getURL gives a per-session address here (manifest use_dynamic_url). On our own pages it is another origin than the page's, and a
     // room refuses it as one (bubble-boot.js setAttribute guard: the frame stayed about:blank); there the page's own origin is used
     const src = window.origin.startsWith('chrome-extension:') ? window.origin + '/sidepanel.html?drawer=1' : chrome.runtime.getURL('sidepanel.html?drawer=1');
     frame = node('iframe', { src, title: chrome.i18n.getMessage('appName') });
-    return node('div', { class: `wrap drawer ${side}` }, frame);
+    return frame;
+  }
+  // The whole panel
+  const buildDrawer = () => node('div', { class: `wrap drawer ${side}` }, buildFrame());
+
+  // ---- the squares
+
+  const letter = (name) => (Array.from(String(name).trim())[0] || '').toLocaleUpperCase();
+
+  function square(cls, name, kid, onclick, extra = {}) {
+    return node('button', { class: cls, type: 'button', 'aria-label': name, 'data-key': cls, ...extra, onclick: (e) => { if (Date.now() >= guardUntil) onclick(e); } }, kid);
+  }
+
+  function buildColumn(view) {
+    const t = (k) => chrome.i18n.getMessage(k);
+    const act = (type) => () => { ask(type).catch(() => {}); done(); };   // sent inside the click: Chrome opens a side panel only for a user gesture
+    const col = node('nav', { class: 'col', 'aria-label': t('appName') },
+      square('mine', t('myTabs'), glyph(['M2.5 6.5h11v6.5h-11z', 'M2.5 6.5V4h4.5l1 2.5']), act('edgeMine')),
+      square('back', t('edgeBack'), glyph(['M10 3 5 8l5 5']), act('edgeBack'), view.back ? {} : { disabled: 'true' }),
+      node('div', { class: 'rule', role: 'separator' }),
+      ...view.spaces.map((s) => square('space', spaceName(s.name), node('span', { class: 'let', 'aria-hidden': 'true' }, letter(spaceName(s.name))), (e) => {
+        // The second click of a double click, and only when the first one opened this space (a click the guard dropped does not count)
+        if (e.detail === 2 && frame && pane === s.name) goLast(s.name);
+        else if (e.detail < 3) openPane(s.name);
+      }, { 'data-hue': s.hue, 'data-space': s.name, 'data-key': 'space:' + s.name })),
+      node('div', { class: 'rule', role: 'separator' }),
+      square('open', t('edgeOpenPanel'), glyph(['M2.5 3.5h11v9h-11z', 'M10 3.5v9']), act('openPanel')));
+    col.addEventListener('mouseover', (e) => tip(e.target.closest('button')));
+    col.addEventListener('mouseleave', () => tip(null));
+    col.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) tip(e.target); });
+    col.addEventListener('focusout', () => tip(null));
+    col.addEventListener('scroll', () => tip(null), { passive: true });
+    return col;
+  }
+
+  // The full name, beside its square: in a box of its own, so the column neither widens nor cuts it
+  function tip(button) {
+    const box = wrap?.querySelector('.tip');
+    if (!box) return;
+    box.textContent = button ? button.getAttribute('aria-label') : '';
+    if (!button) return;
+    const r = button.getBoundingClientRect();
+    box.style.top = r.top + r.height / 2 + 'px';
+  }
+
+  // One square is marked: the space the frame shows, or with no frame the one this window shows
+  function mark() {
+    for (const n of wrap.querySelectorAll('.space')) {
+      const name = n.dataset.space;
+      const here = frame ? name === pane : !!paint.view.spaces.find((s) => s.name === name)?.current;
+      n.classList.toggle('here', here);
+      n.setAttribute('aria-expanded', String(!!frame && here));
+      if (here) n.setAttribute('aria-current', 'true');
+      else n.removeAttribute('aria-current');
+    }
+  }
+
+  // Only the column is drawn again: a frame that is moved or put back in the page loads anew
+  function paintSquares(view) {
+    const col = buildColumn(view);
+    if (!wrap) {
+      wrap = node('div', { class: `wrap squares ${side}` }, col, node('div', { class: 'tip', 'aria-hidden': 'true' }));
+      shadow.replaceChildren(node('style', {}, CSS), wrap);
+      mark();
+      const here = col.querySelector('.here');
+      if (here) col.scrollTop = here.offsetTop - col.clientHeight / 2;
+      return;
+    }
+    const old = wrap.querySelector('.col');
+    const top = old.scrollTop;
+    const focus = shadow.activeElement?.dataset.key;
+    tip(null);
+    old.replaceWith(col);
+    col.scrollTop = top;
+    mark();
+    if (focus) [...col.querySelectorAll('button')].find((n) => n.dataset.key === focus)?.focus({ preventScroll: true });
+  }
+
+  // name null: the panel picks its place itself (kept open, on a page that just loaded)
+  function openPane(name) {
+    pane = name;
+    if (!frame) wrap.append(node('div', { class: 'pane' }, buildFrame()));
+    else if (paneOrigin) sayPane();   // still loading: it asks when it is ready
+    mark();
+  }
+  const sayPane = () => frame.contentWindow.postMessage({ megaSpace: pane }, paneOrigin);
+
+  async function goLast(space) {
+    const r = await ask('edgeGo', { space }).catch(() => null);
+    if (r?.wsId) done();   // a space that is gone meanwhile: the panel stays, and says what there is
   }
 
   function build(view) {
@@ -300,7 +442,7 @@
   // dir and lang follow the extension's language (chrome.i18n works in a content script)
   function paint(force = false, view = paint.view) {
     if (!shadow || !view) return;
-    if (drawer()) {
+    if (framed()) {
       // The frame draws and refreshes itself: it is made once per coming out, never again while out
       if (wrap) return;
       wrap = buildDrawer();
@@ -311,8 +453,9 @@
     const key = JSON.stringify([view, flyFor, flyList, side, size]);
     if (!force && key === viewKey) return;
     viewKey = key;
-    const next = build(view);
+    const next = squared() ? null : build(view);
     if (host && Date.now() - shownAt < 600) guardUntil = Date.now() + GUARD;   // the squares changed under a pointer that may be aiming
+    if (!next) return paintSquares(view);
     const had = wrap;
     wrap = next;
     if (!sized() && had?.classList.contains('out')) wrap.classList.add('out');
@@ -341,7 +484,8 @@
     document.documentElement.append(host);
     window.addEventListener('keydown', onKey, true);
     window.addEventListener('mousedown', onDown, true);
-    if (!drawer()) {
+    if (squared() && pinned) openPane(null);
+    if (!framed()) {
       ask('edgeRail').then((view) => { saveView(view); if (host && mine === seq) paint(false, view); }).catch(() => {});
     }
   }
@@ -357,7 +501,9 @@
     window.removeEventListener('keydown', onKey, true);
     window.removeEventListener('mousedown', onDown, true);
     host?.remove();
-    host = shadow = wrap = frame = null;
+    host = shadow = wrap = frame = pane = null;
+    paneOrigin = '';
+    held = away = false;
     flyFor = null;
     flyList = [];
     viewKey = '';
@@ -366,6 +512,7 @@
   // The rail from the edge slides away, then goes. else the pointer was away, and coming back keeps it
   function leave(said = false) {
     if (!host || (pinned && drawer())) return;   // "done", "out" and the away timer end nothing while pinned
+    if (!said && held) { hideTimer = 0; return; }   // what is typed in the panel is not taken away under the user
     if (said) closing = true;
     if (leaveTimer) return;
     clearTimeout(hideTimer);
@@ -394,10 +541,20 @@
     refresh();
   }
 
-  // What the panel's frame says (size drawer): only that frame is heard, and only these three words
+  // What the panel's frame says (size drawer): only that frame is heard, and only these words
   function onFrame(e) {
     if (!frame || e.source !== frame.contentWindow || !String(e.origin).startsWith('chrome-extension://')) return;
     const say = e.data?.megaDrawer;
+    if (squared()) {
+      if (say === 'ready') { paneOrigin = e.origin; return sayPane(); }
+      if (say === 'hold' || say === 'free') {
+        held = say === 'hold';
+        if (!held && away && !hideTimer && !leaveTimer) hideTimer = setTimeout(leave, AWAY);
+        return;
+      }
+      if (say === 'in') away = false;
+      if (say === 'out' && wrap.querySelector('.col').matches(':hover')) return;   // from the frame to the column: still with it
+    }
     if (say === 'esc' && pinned) unpin();
     else if (say === 'esc' || say === 'done') leave(true);
     else if (say === 'out' && !hideTimer && !leaveTimer) hideTimer = setTimeout(leave, AWAY);
@@ -410,6 +567,7 @@
     if (gone()) return disable();
     if (sized()) return;
     if (host) {
+      away = e.target !== host && !inStrip(e);
       // Over the rail or still in the strip: stay. Anywhere else: leave after a moment.
       if (e.target === host || inStrip(e)) {
         clearTimeout(hideTimer);
@@ -426,12 +584,13 @@
 
   // The pointer left the page (to the toolbar, another window): the rail from the edge leaves after a moment
   function onLeave() {
+    away = true;
     if (!sized() && host && !hideTimer && !leaveTimer) hideTimer = setTimeout(leave, AWAY);
   }
 
   // What the rail draws from changed (a colour, a last used mega tab, a new space), or the page was shown again
   function refresh() {
-    if (!host || drawer()) return;
+    if (!host || framed()) return;
     clearTimeout(refreshTimer);
     refreshTimer = setTimeout(async () => {
       refreshTimer = 0;
@@ -459,7 +618,7 @@
     pinned = !!r?.pinned;
     if (!drawer() || !active) return;
     if (pinned && leaveTimer) { clearTimeout(leaveTimer); leaveTimer = 0; closing = false; wrap?.classList.remove('out'); }   // pinned again while it was sliding away
-    if (pinned && (!document.hidden || document.hasFocus())) show();   // a tab out of sight draws it when it comes back (onVisible); a window Chrome calls hidden (covered, new) still has focus
+    if (pinned && (!document.hidden || document.hasFocus())) { show(); if (squared() && host && !frame) openPane(null); }   // a tab out of sight draws it when it comes back (onVisible); a window Chrome calls hidden (covered, new) still has focus
     else if (was && !pinned) leave(true);
   }
   function unpin() {
@@ -479,7 +638,7 @@
   // A page put away (a mega tab switch from the panel moves its tab out of sight) takes the panel with it
   const onVisible = () => {
     if (!document.hidden) { if (pinned && drawer()) show(); else refresh(); }
-    else if (drawer()) hide();
+    else if (drawer() && !held) hide();
   };
 
   const onFocus = () => { if (pinned && drawer()) show(); else refresh(); };
@@ -529,14 +688,21 @@
     chrome.runtime.onMessage.addListener((m) => {
       if (m?.megaEdge === 'refresh') refresh();
       else if (m?.megaEdge === 'pin') syncPin();   // refresh() ignores drawers: a pin has its own word
+      else if (m?.megaEdge === 'space' && squared() && frame) { pane = m.space; mark(); }
     });
   } catch {
     // The extension was reloaded under this page
   }
   try {
-    chrome.storage.local.get([KEY, VIEW_KEY]).then((r) => { if (!paint.view && r[VIEW_KEY]?.spaces) paint.view = r[VIEW_KEY]; apply(r[KEY]); });
+    chrome.storage.local.get([KEY, VIEW_KEY, SQUARES_KEY]).then((r) => { squares = r[SQUARES_KEY] === true; if (!paint.view && r[VIEW_KEY]?.spaces) paint.view = r[VIEW_KEY]; apply(r[KEY]); });
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local') return;
+      if (changes[SQUARES_KEY]) {
+        const out = !!host && drawer();
+        if (out) hide();
+        squares = changes[SQUARES_KEY].newValue === true;
+        if (out && pinned) show();
+      }
       if (changes[KEY]) apply(changes[KEY].newValue);
       else if (REFRESH_KEYS.some((k) => changes[k])) refresh();
     });

@@ -215,6 +215,9 @@
   "homeSetupText": {
     "message": "空間把筆記以一般檔案存在 $1。Chrome 需要一個小幫手來讀寫這些檔案。請在 Mega Tabs 資料夾執行 $2，然後按「重試」。"
   },
+  "setupDeveloper": {
+    "message": "開發者專用：小幫手程式"
+  },
   "retryChecking": {
     "message": "檢查中…"
   },
@@ -1011,11 +1014,20 @@
   "welcomeOpenKey": {
     "message": "點 Mega Tabs 圖示，或按 $1，即可開啟它的面板。"
   },
+  "welcomeSpace": {
+    "message": "一個空間就是一個專案：裡面是該專案的 Mega Tab 和筆記。"
+  },
   "welcomeWhat": {
-    "message": "Mega Tab 是一組可整組切換的分頁。在面板中點「+ 新增 Mega Tab」即可新增。"
+    "message": "Mega Tab 是一組可整組切換的分頁。先點面板中的「+ 新增空間」：新空間會附帶第一個 Mega Tab。"
+  },
+  "welcomeData": {
+    "message": "Mega Tabs 會將分頁的網址和標題存放在這台電腦的 Chrome 儲存空間中，以便重新開啟，而且不會傳送到任何地方。"
   },
   "notesNeedFolder": {
-    "message": "要保存筆記，請選擇一個資料夾。「設定」背後的小幫手是選用的，目前為開發者提供。"
+    "message": "要保存筆記，請選擇這台電腦上的一個資料夾。最好用全新的空資料夾。接著 Chrome 會詢問是否允許 Mega Tabs 編輯其中的檔案：請點「允許」。"
+  },
+  "notesAllowAgain": {
+    "message": "您的筆記安全地保存在資料夾「$1」中。重新啟動後 Chrome 會再次詢問：請點按鈕，然後點「允許」。"
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 附加條款"
@@ -1089,5 +1101,8 @@
   },
   "questionsForYou_other": {
     "message": "給你的 $1 個問題"
+  },
+  "saveFailing": {
+    "message": "自 $1 起，Mega Tabs 無法儲存。現在開啟或移動的分頁會在瀏覽器關閉後遺失。請先釋出一些磁碟空間，然後在「設定」中匯出一份副本。"
   }
 }

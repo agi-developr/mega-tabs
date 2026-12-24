@@ -73,14 +73,17 @@ function TextNode({ id, data, selected }) {
   // Every key goes into the canvas at once (and so into the session's draft): a tab closed or an extension
   // reloaded mid-sentence loses nothing, and an outside delete cannot take the typed text with it
   const seen = useRef(jc.text ?? '');
+  const typed = useRef(false);
   useEffect(() => {
     const t = jc.text ?? '';
-    if (t !== draft && draft === seen.current) setDraft(t); // rewritten from outside while the user has typed nothing
+    if (t !== draft && editing && typed.current) rf.updateNodeData(id, (n) => ({ jc: { ...n.data.jc, text: draft } }));
+    else if (t !== draft && draft === seen.current) setDraft(t); // rewritten from outside while the user has typed nothing
     seen.current = t;
   }, [jc.text]); // eslint-disable-line react-hooks/exhaustive-deps
   const type = (value) => {
+    typed.current = true;
     setDraft(value);
-    rf.updateNodeData(id, { jc: { ...jc, text: value } });
+    rf.updateNodeData(id, { typing: true, jc: { ...jc, text: value } });
   };
 
   useEffect(() => {
@@ -92,12 +95,13 @@ function TextNode({ id, data, selected }) {
 
   const commit = () => {
     setEditing(false);
+    typed.current = false;
     const text = draft;
     if (data.fresh && !text.trim()) {
       rf.deleteElements({ nodes: [{ id }] }); // a card started and left empty is not kept
       return;
     }
-    rf.updateNodeData(id, { edit: false, fresh: false, jc: { ...jc, text } });
+    rf.updateNodeData(id, { edit: false, fresh: false, typing: false, jc: { ...jc, text } });
     rf.updateNode(id, { ariaLabel: text.trim() ? text.trim().replace(/\s+/g, ' ').slice(0, 60) : host.t('cvEmptyCard') });
   };
 

@@ -19,9 +19,12 @@ async function updateWs(id, patch) {
   const cfg = await getConfig();
   const ws = cfg.workspaces.find((w) => w.id === id);
   if (!ws) return;
+  const was = ws.name;
   for (const k of ['name', 'color', 'emoji']) if (typeof patch[k] === 'string') ws[k] = patch[k];
   ws.name = wsName(ws.name);
-  await saveWorkspaces(cfg.workspaces);
+  const rooms = await megaRoomMoves(ws.name === was ? [] : [[was, ws.name]]);   // a room kept in the browser goes with the name
+  await saveWorkspaces(cfg.workspaces, rooms.change);
+  await rooms.follow();
   iconCache.clear();
   await updateAllIcons();
 }
@@ -162,10 +165,10 @@ async function emptyBackupTabs(wsId) {
 
 async function clearBackup(wsId) {
   const { backup } = await getBackup();
-  // Fehlgeschlagene Einträge waren nie in einem Fenster und bleiben für einen erneuten
-  // Versuch. Zurückgestellte gehen mit den Tabs, hinter denen sie angelegt worden wären.
-  const failed = backup[wsId]?.failed;
-  backup[wsId] = { stash: [], shown: [], ...(failed?.length ? { failed } : {}) };
+  // Pages that no window ever showed stay: the ones Chrome refused (failed), the waiting ones (later), and those of a hidden window
+  // that is gone (off). Only what was in the window goes with it.
+  const { failed, later, stash = [] } = backup[wsId] || {};
+  backup[wsId] = { stash: stash.filter((e) => e.off), shown: [], ...(failed?.length ? { failed } : {}), ...(later?.length ? { later } : {}) };
   await chrome.storage.local.set({ backup });
 }
 
@@ -317,6 +320,16 @@ chrome.tabs.onRemoved.addListener((tabId, info) => {
 // Tabs of a window as saved entries: id (to tell later changes), entry, pinned, blank (a blank page is not saved)
 const closePairs = (tabs, groups) => tabs.map((t) => ({ id: t.id, e: serTab(t, groups), p: !!t.pinned, b: isNewTab(t) }));
 
+// The saved pages of a project's hidden window that is gone while the project is up in a window (marked off by snapshot, or not yet saved
+// again since): they are in no tab.
+async function hiddenGone(id, saved, stash, mains, s) {
+  const showing = mains.filter((w) => s.windowWs[w.id] === id);
+  if (!saved?.length || stash.get(id) || !showing.length) return [];
+  const { stashWins } = await chrome.storage.local.get('stashWins');
+  const was = Object.values(stashWins || {}).some((r) => r.ws === id);
+  return missingIn(saved.filter((e) => e.off || was), showing.flatMap(movableTabsOf).map((t) => ({ url: urlOf(t) }))).map(({ off: _, ...e }) => e);
+}
+
 // Closes a project with the windows the product opened for it. The order is the whole point: everything is read while the windows are
 // open, the record is saved (a failed save ends the close with nothing changed), the close is committed in storage.session, and
 // only then does anything go away (finishClose, which a restarted service worker also runs). A window the user opened themselves and the
@@ -347,8 +360,9 @@ async function deleteTidy(id, cfg, idx, fallback) {
     }
   }
   const { backup } = await getBackup();
-  const { failed, later } = backup[id] || {};
-  const job = { ws: cfg.workspaces[idx], index: idx, fallback, everyday: everyday?.id || null, entries, base: [], extras: { failed, later }, stashWin: null };
+  const { failed, later, stash: hid } = backup[id] || {};
+  const off = await hiddenGone(id, hid, stash0, mains, s);   // no window shows them, so the record takes them from the saved copy
+  const job = { ws: cfg.workspaces[idx], index: idx, fallback, everyday: everyday?.id || null, entries, base: [], extras: { failed, later: off.length ? [...(later || []), ...off] : later }, stashWin: null, wasLast: cfg.lastWs === id };
   const ser = (tabs) => tabs.map((t) => serTab(t, groups));
   // A project with no window of any kind (no saved-tabs window, none the close reads) holds its pages only in backup: they go into the
   // record, or the close would save nothing and drop them. With a window the live pages are the truth: the backup may trail it by two
@@ -356,7 +370,8 @@ async function deleteTidy(id, cfg, idx, fallback) {
   const fromBackup = (w) => {
     if (w || entries.length) return;
     const b = backup[id] || {};
-    job.base = [...(b.stash || []), ...missingIn(b.shown || [], b.stash || [])];
+    const stash = missingIn(b.stash || [], off);   // those are in extras.later
+    job.base = [...stash, ...missingIn(b.shown || [], stash)].map(({ off: _, ...e }) => e);
     job.basePinned = [...(b.pinned || [])];
   };
   // Every write that needs room happens here, before the commit: the project's record and Undo's record in ONE set, so either both
@@ -572,6 +587,8 @@ async function closeOne(job, e) {
   const now = await getConfig();
   const want = e.mode === 'trim' ? e.to : job.everyday || job.fallback;
   const to = now.workspaces.some((w) => w.id === want) ? want : (now.workspaces.find((w) => megaIsDefaultName(w.name)) || now.workspaces[0]).id;
+  await savedToLater(to, e.win).catch((err) => console.warn('[workspaces] saved pages not moved to the waiting list', err)); // the window is assigned in every case
+  if (job.wasLast) await chrome.storage.local.set({ lastWs: to }).catch((err) => console.warn('[workspaces] lastWs not saved', err));
   const s2 = await sess();
   s2.windowWs[e.win] = to;
   if (megaIsDefaultName(now.workspaces.find((w) => w.id === to)?.name)) { delete s2.ownWin[e.win]; delete s2.madeWin[e.win]; }

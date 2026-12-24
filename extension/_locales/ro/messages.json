@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Spațiile își păstrează notițele ca fișiere obișnuite în $1. Chrome are nevoie de un mic ajutor ca să le citească și să le scrie. În dosarul Mega Tabs rulează $2 și apasă Încearcă din nou."
   },
+  "setupDeveloper": {
+    "message": "Pentru dezvoltatori: programul ajutător"
+  },
   "retryChecking": {
     "message": "Se verifică…"
   },
@@ -1029,11 +1032,20 @@
   "welcomeOpenKey": {
     "message": "Apasă pe pictograma Mega Tabs sau folosește $1 ca să deschizi panoul."
   },
+  "welcomeSpace": {
+    "message": "Un spațiu este un proiect: conține mega-filele și notițele acelui proiect."
+  },
   "welcomeWhat": {
-    "message": "O mega-filă este un set de file la care treci dintr-o mișcare. Creează una în panou cu + Mega-filă nouă."
+    "message": "O mega-filă este un set de file la care treci dintr-o mișcare. Începe cu „+ Spațiu nou” în panou: spațiul vine cu prima lui mega-filă."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs păstrează adresele și titlurile filelor tale în spațiul de stocare Chrome de pe acest computer ca să le poată readuce și nu le trimite nicăieri."
   },
   "notesNeedFolder": {
-    "message": "Ca să păstrezi notițe, alege un dosar. Ajutorul din Configurează este opțional, deocamdată pentru dezvoltatori."
+    "message": "Ca să păstrezi notițe, alege un dosar de pe acest computer. Cel mai bine unul nou și gol. Apoi Chrome întreabă dacă Mega Tabs poate edita fișierele de acolo: apasă „Permite”."
+  },
+  "notesAllowAgain": {
+    "message": "Notițele tale sunt în siguranță în dosarul „$1”. După o repornire, Chrome întreabă din nou: apasă butonul, apoi „Permite”."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 cu termeni suplimentari"
@@ -1113,5 +1125,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 de întrebări pentru tine"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs nu poate salva din $1. Filele pe care le deschizi sau le muți acum se pierd dacă browserul se închide. Eliberează spațiu pe disc, apoi exportă o copie din Setări."
   }
 }

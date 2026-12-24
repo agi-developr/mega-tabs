@@ -215,6 +215,9 @@
   "homeSetupText": {
     "message": "Ruang menyimpan catatannya sebagai file biasa di $1. Chrome butuh pembantu kecil untuk membaca dan menulisnya. Di folder Mega Tabs, jalankan $2, lalu tekan Coba lagi."
   },
+  "setupDeveloper": {
+    "message": "Untuk developer: program pembantu"
+  },
   "retryChecking": {
     "message": "Memeriksa…"
   },
@@ -1011,11 +1014,20 @@
   "welcomeOpenKey": {
     "message": "Klik ikon Mega Tabs, atau tekan $1, untuk membuka panelnya."
   },
+  "welcomeSpace": {
+    "message": "Satu Ruang adalah satu proyek: isinya mega tab dan catatan proyek tersebut."
+  },
   "welcomeWhat": {
-    "message": "Mega tab adalah sekumpulan tab yang Anda ganti sekaligus. Buat satu di panel dengan + Mega tab baru."
+    "message": "Mega tab adalah sekumpulan tab yang Anda ganti sekaligus. Mulai dengan “+ Ruang baru” di panel: ruang itu sudah berisi mega tab pertamanya."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs menyimpan alamat dan judul tab Anda di penyimpanan Chrome pada komputer ini agar bisa mengembalikannya, dan tidak mengirimnya ke mana pun."
   },
   "notesNeedFolder": {
-    "message": "Untuk menyimpan catatan, pilih folder. Pembantu di balik Siapkan bersifat opsional, untuk developer saat ini."
+    "message": "Untuk menyimpan catatan, pilih folder di komputer ini. Sebaiknya folder baru yang kosong. Lalu Chrome akan bertanya apakah Mega Tabs boleh mengedit file di sana: tekan Izinkan."
+  },
+  "notesAllowAgain": {
+    "message": "Catatan Anda aman di folder \"$1\". Setelah dimulai ulang, Chrome akan bertanya lagi: tekan tombolnya, lalu Izinkan."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 dengan ketentuan tambahan"
@@ -1089,5 +1101,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 pertanyaan untuk Anda"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs tidak dapat menyimpan sejak $1. Tab yang Anda buka atau pindahkan sekarang akan hilang jika browser ditutup. Kosongkan ruang disk, lalu ekspor salinan di Setelan."
   }
 }

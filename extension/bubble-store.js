@@ -16,14 +16,29 @@ const BubbleStore = (() => {
   const STROKE_BUDGET = 100000; // numbers across all strokes of a room: a room must fit one native message (1 MB)
   let host = null; // the page's host call, set by attach when the host has the room ops
   let mode = 'browser';
+  let helper = null; // the page's host call, also when nothing answered it
   let canKeepBig = false; // the helper has the roomkeep* ops
+  // A room kept in the browser is read and written in one go, never in the middle of a rename that moves it (space-folder.js)
+  const alone = (fn) => (globalThis.SpaceFolder ? SpaceFolder.alone(fn) : fn());
   let queue = Promise.resolve(); // writes run one at a time, so two in a row never both read the same rev
 
+  const know = (call) => { helper = call; };
   async function attach(call) {
+    know(call);
     try {
       const p = await call('ping');
       if (Array.isArray(p.ops) && ['roomget', 'roomput', 'roomtick', 'roomside'].every((o) => p.ops.includes(o))) { host = call; mode = 'disk'; canKeepBig = ['roomkeepstart', 'roomkeepchunk', 'roomkeepend', 'roomkeepabort'].every((o) => p.ops.includes(o)); }
     } catch { /* no host: the browser keeps the rooms */ }
+    return mode;
+  }
+
+  // The person just allowed the helper while this page keeps rooms in the browser. Another page may copy the room to disk from now on, and
+  // what is drawn here must not stay behind: this page goes over to the helper too, after the save that is running. A write made on
+  // the browser's copy is then stale, and the page reads the room again and does it once more. -> the mode now
+  async function adopt(call, from) {
+    const p = queue.then(() => (mode === 'disk' ? mode : attach(call)));
+    queue = p.catch(() => {});
+    if ((await p) === 'disk' && from) await get(from);
     return mode;
   }
 
@@ -43,6 +58,9 @@ const BubbleStore = (() => {
     const run = async () => {
       const bad = check(doc);
       if (bad) throw fail('refused, the room would not validate: ' + bad, 'bad');
+      // The helper may have been installed since the page started: asked again at each save, so nothing more is drawn into the browser's copy
+      // once the room can be on disk. A room that was in the browser is read again first (get copies it over): stale, like any older copy
+      if (mode === 'browser' && helper && (await attach(helper)) === 'disk' && (wantRev !== 0 || (await local(from)))) throw fail(`stale: room ${from} is on disk now`, 'stale');
       if (mode === 'disk') {
         try {
           const r = await host('roomput', { ...place(from), doc, rev: wantRev, undo });
@@ -53,19 +71,22 @@ const BubbleStore = (() => {
           throw e;
         }
       }
-      const was = await local(from);
-      const disk = was ? was['x-aidoor'].rev : 0;
-      if (disk !== wantRev) throw fail(`stale: room ${from} is at rev ${disk}, you read rev ${wantRev}`, 'stale');
-      const m = doc['x-aidoor'];
-      m.rev = disk + 1;
-      if (!undo || !Number.isFinite(m.base)) m.base = m.rev;
-      m.at = new Date().toISOString();
-      await area().set({ [keyOf(from)]: JSON.parse(JSON.stringify(doc)) });
-      return m.rev;
+      return alone(() => putLocal(from, doc, wantRev, undo));
     };
     const p = queue.then(run, run);
     queue = p.catch(() => {});
     return p;
+  }
+  async function putLocal(from, doc, wantRev, undo) {
+    const was = await local(from);
+    const disk = was ? was['x-aidoor'].rev : 0;
+    if (disk !== wantRev) throw fail(`stale: room ${from} is at rev ${disk}, you read rev ${wantRev}`, 'stale');
+    const m = doc['x-aidoor'];
+    m.rev = disk + 1;
+    if (!undo || !Number.isFinite(m.base)) m.base = m.rev;
+    m.at = new Date().toISOString();
+    await area().set({ [keyOf(from)]: JSON.parse(JSON.stringify(doc)) });
+    return m.rev;
   }
 
   // files: one file square's file, opened in the system's default app by the helper (its room op roomopen). A room kept in the browser has no
@@ -136,20 +157,24 @@ const BubbleStore = (() => {
   }
   async function archiveAdd(from, entry) {
     if (mode === 'disk') return host('roomside', { ...place(from), part: 'archive', data: { add: entry } });
-    const list = await archive(from);
-    await area().set({ [archKey(from)]: [...list, { at: new Date().toISOString(), ...entry }] });
-    return { count: list.length + 1 };
+    return alone(async () => {
+      const list = await archive(from);
+      await area().set({ [archKey(from)]: [...list, { at: new Date().toISOString(), ...entry }] });
+      return { count: list.length + 1 };
+    });
   }
   // an entry put back is marked by who it is ({at, node.id}), so an archive that rotated since it was read still marks the right one
   async function archiveMark(from, entry) {
     const at = entry?.at, id = entry?.node?.id;
     if (mode === 'disk') return host('roomside', { ...place(from), part: 'archive', data: { restored: { at, id } } });
-    const list = await archive(from);
-    const index = list.findIndex((x) => x && x.at === at && x.node?.id === id);
-    if (index < 0) throw fail('no such archive entry', 'bad');
-    list[index] = { ...list[index], restored: new Date().toISOString() };
-    await area().set({ [archKey(from)]: list });
-    return { count: list.length };
+    return alone(async () => {
+      const list = await archive(from);
+      const index = list.findIndex((x) => x && x.at === at && x.node?.id === id);
+      if (index < 0) throw fail('no such archive entry', 'bad');
+      list[index] = { ...list[index], restored: new Date().toISOString() };
+      await area().set({ [archKey(from)]: list });
+      return { count: list.length };
+    });
   }
 
   // The shape the door's check() insists on, kept small: nodes with ids, x3d positions as two numbers, strokes as number lists
@@ -168,6 +193,6 @@ const BubbleStore = (() => {
   }
   const inkOf = (strokes) => strokes.reduce((t, l) => t + (Array.isArray(l) ? l.length : 0), 0);
 
-  return { attach, get, put, tick, openFile, keep, keepDiscard, canKeep: () => mode === 'disk' && canKeepBig, live, askDone, checkNote, walkSeen, archive, archivePage, archiveAdd, archiveMark, check, inkOf, STROKE_BUDGET, mode: () => mode };
+  return { know, attach, adopt, get, put, tick, openFile, keep, keepDiscard, canKeep: () => mode === 'disk' && canKeepBig, live, askDone, checkNote, walkSeen, archive, archivePage, archiveAdd, archiveMark, check, inkOf, STROKE_BUDGET, mode: () => mode };
 })();
 globalThis.BubbleStore = BubbleStore;

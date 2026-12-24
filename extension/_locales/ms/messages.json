@@ -215,6 +215,9 @@
   "homeSetupText": {
     "message": "Ruang menyimpan nota sebagai fail biasa dalam $1. Chrome memerlukan pembantu kecil untuk membaca dan menulisnya. Dalam folder Mega Tabs, jalankan $2 kemudian tekan Cuba lagi."
   },
+  "setupDeveloper": {
+    "message": "Untuk pembangun: program pembantu"
+  },
   "retryChecking": {
     "message": "Menyemak…"
   },
@@ -1011,11 +1014,20 @@
   "welcomeOpenKey": {
     "message": "Klik ikon Mega Tabs, atau tekan $1, untuk membuka panelnya."
   },
+  "welcomeSpace": {
+    "message": "Satu ruang ialah satu projek: ia menyimpan mega tab dan nota projek itu."
+  },
   "welcomeWhat": {
-    "message": "Mega tab ialah set tab yang anda tukar sekali gus. Buat satu dalam panel dengan + Mega tab baharu."
+    "message": "Mega tab ialah set tab yang anda tukar sekali gus. Mulakan dengan “+ Ruang baharu” dalam panel: ruang itu disertakan dengan mega tab pertamanya."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs menyimpan alamat dan tajuk tab anda dalam storan Chrome pada komputer ini supaya boleh memulihkannya, dan tidak menghantarnya ke mana-mana."
   },
   "notesNeedFolder": {
-    "message": "Untuk menyimpan nota, pilih folder. Pembantu di sebalik Sediakan adalah pilihan, untuk pembangun buat masa ini."
+    "message": "Untuk menyimpan nota, pilih folder pada komputer ini. Folder baharu yang kosong paling baik. Kemudian Chrome akan bertanya sama ada Mega Tabs boleh mengedit fail di situ: tekan Benarkan."
+  },
+  "notesAllowAgain": {
+    "message": "Nota anda selamat dalam folder \"$1\". Selepas dimulakan semula, Chrome akan bertanya lagi: tekan butang itu, kemudian Benarkan."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 dengan syarat tambahan"
@@ -1089,5 +1101,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 soalan untuk anda"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs tidak dapat menyimpan sejak $1. Tab yang anda buka atau alihkan sekarang akan hilang jika penyemak imbas ditutup. Kosongkan ruang cakera, kemudian eksport satu salinan dalam Tetapan."
   }
 }

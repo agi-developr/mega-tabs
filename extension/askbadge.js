@@ -37,7 +37,7 @@ function askPollDue(tick, now = Date.now()) {
 async function pollAsks() {
   let n = null;
   try {
-    const r = await chrome.runtime.sendNativeMessage(ASK_HOST_NAME, { type: 'roomasks' });
+    const r = await sendNative(ASK_HOST_NAME, { type: 'roomasks' });
     if (r && !r.error && Array.isArray(r.asks)) n = r.asks.length;
   } catch { /* no helper, or an older one: no asks */ }
   if (n === null) { askMisses++; return false; }
@@ -49,7 +49,7 @@ async function pollAsks() {
 // The one port. A closed port is reopened with a growing wait (1 s up to 60 s); an older helper that does not know the
 // subscription never pushes, so askPortLive stays false and the poll carries on.
 function openAskPort() {
-  if (askPort) return;
+  if (askPort || !hasNative()) return;
   let p;
   try { p = chrome.runtime.connectNative(ASK_HOST_NAME); } catch { askPortLive = false; return; }
   askPort = p;
@@ -70,14 +70,30 @@ function openAskPort() {
   try { p.postMessage({ type: 'asksub', id: 1 }); } catch { /* the disconnect handler reopens */ }
 }
 
-// Only where timers repeat (the real worker); the test browser has none and calls these itself
+// Only where timers repeat (the real worker); the test browser has none and calls these itself. Without the helper's
+// permission nothing starts; a later yes starts it (below).
+let askTimer = null;
 function startAskPoll() {
-  if (typeof setInterval !== 'function') return;
+  if (typeof setInterval !== 'function' || askTimer !== null || !hasNative()) return;
   openAskPort();
   pollAsks();
-  setInterval(() => {
+  askTimer = setInterval(() => {
     askTick++;
     if (!askPort) openAskPort();
     if (askPollDue(askTick)) pollAsks();
   }, ASK_POLL_MS);
+}
+globalThis.chrome?.permissions?.onAdded?.addListener(() => startAskPoll());
+// The worker had no connectNative when it started and still has none after the yes: the extension starts again, as for a new build
+// (checkBuild in megatabs.js).
+onNativeMissing(async () => {
+  await chrome.storage.local.set({ helperAgain: true });
+  if (typeof snapshot === 'function') await Promise.race([serial(() => snapshot()), new Promise((r) => setTimeout(r, 1500))]).catch((e) => console.warn('[megatabs] tabs not saved before the reload', e));
+  chrome.runtime.reload();
+});
+async function reopenSetup() {
+  const { helperAgain } = await chrome.storage.local.get('helperAgain');
+  if (!helperAgain) return;
+  await chrome.storage.local.remove('helperAgain');
+  await chrome.tabs.create({ url: chrome.runtime.getURL('home.html#setup') });
 }

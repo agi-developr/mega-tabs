@@ -73,7 +73,7 @@ const Make = (() => {
     else if (m.op === 'drop') a = await call('drop', { ...r, ask: m.ask });
     else if (m.op === 'made') a = await call('made', { ...r, name: m.name, offset: m.offset });
     else if (m.op === 'yes') { // the paid rung: a Pro feature (billing.js), then the helper's own price token and $5/day cap checks
-      if (!(await Billing.can('makePaid'))) return { error: 'paid' };
+      if (typeof Billing !== 'undefined' && !(await Billing.can('makePaid'))) return { error: 'paid' };
       a = await call('yes', { ...r, ask: m.ask, token: m.token }); // refused by a helper with no paid rung (paid: false)
     }
     else return { error: 'bad-op' };

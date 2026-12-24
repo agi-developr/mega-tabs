@@ -4,7 +4,8 @@
 // gesicherten Fenster (ID, Workspace und URLs) und in dieser Sitzung geschlossene Fenster
 // (closed: true); jeder Eintrag wird höchstens einmal vergeben.
 // Fenster, die nur geraten zugeordnet wurden (Schritt 4), landen in guessed.
-function assignWindows(wins, s, cfg, entries, guessed = new Set(), owned = new Set(), made = new Set(), known = []) {
+// weak: matched to a saved window although most pages of one side are not in the other.
+function assignWindows(wins, s, cfg, entries, guessed = new Set(), owned = new Set(), made = new Set(), known = [], weak = new Set()) {
   const ids = cfg.workspaces.map((w) => w.id);
   const result = new Map();
   const rest = [];
@@ -60,7 +61,10 @@ function assignWindows(wins, s, cfg, entries, guessed = new Set(), owned = new S
       // Ein geschlossenes Fenster gilt erst, wenn die meisten Tabs beider Seiten passen,
       // damit z. B. ein in einem neuen Fenster geöffneter Link nicht in dessen Workspace landet.
       if (e.closed && hits * 2 <= Math.max(urls.length, e.urls.length)) continue;
-      if (score > 0) pairs.push({ win: win.id, rival: rivals.has(win.id), e, score, mostly: hits * 2 > Math.max(urls.length, e.urls.length), diff: Math.abs(e.urls.length - urls.length) });
+      // short: saved pages are missing and blank tabs that were not saved make up the number, as in a window that was still being built
+      const blanks = e.urls.filter((u) => NEWTAB_RE.test(u)).length;
+      const short = hits < e.urls.length - blanks && movableTabsOf(win).filter(isNewTab).length > blanks;
+      if (score > 0) pairs.push({ win: win.id, rival: rivals.has(win.id), e, score, short, mostly: hits * 2 > Math.max(urls.length, e.urls.length), diff: Math.abs(e.urls.length - urls.length) });
     }
   }
   pairs.sort((a, b) => b.score - a.score || a.diff - b.diff);
@@ -75,6 +79,7 @@ function assignWindows(wins, s, cfg, entries, guessed = new Set(), owned = new S
     if (p.rival || result.has(p.win) || used.has(p.e.i)) continue;
     const tie = pairs.some((q) => q !== p && Math.abs(q.score - p.score) < 1e-9 && (q.win === p.win || q.e.i === p.e.i));
     result.set(p.win, p.e.ws);
+    if (!p.mostly || p.short) weak.add(p.win);
     if (p.e.own && !tie && p.mostly) owned.add(p.win);
     if (p.e.own && p.e.made && !tie && p.mostly) made.add(p.win);
     used.add(p.e.i);
@@ -103,7 +108,7 @@ async function reconcile() {
   }
   const cfg = await getConfig();
   const s = await sess();
-  let { stash, mains, dups } = await scan();
+  let { stash, mains, dups, shells } = await scan();
 
   // Nach Browserstart oder Neuladen der Erweiterung ist storage.session leer: dann die
   // gesicherten Fenster-Einträge für 20 s zur Zuordnung wiederhergestellter Fenster nutzen.
@@ -124,7 +129,7 @@ async function reconcile() {
   // darin mehrfach: Er bleibt so oft, wie ihn die Sicherung kennt, mindestens einmal.
   if (starting) {
     let merged = false;
-    for (const w of [...stash.values(), ...dups]) {
+    for (const w of [...stash.values(), ...shells.values(), ...dups]) {
       const marks = w.tabs.filter(isStashTab);
       const pins = w.tabs.filter((t) => t.pinned && !isStashTab(t));
       if (marks.length < 2 && !pins.length) continue;
@@ -144,7 +149,7 @@ async function reconcile() {
       merged = true;
     }
     if (merged) {
-      ({ stash, mains, dups } = await scan());
+      ({ stash, mains, dups, shells } = await scan());
       changed = true;
     }
   }
@@ -168,14 +173,14 @@ async function reconcile() {
       if (blank && (await closeBlank(w.tabs.map((t) => t.id))).length) await chrome.tabs.remove(mark.id).catch(() => {});
     }
     if (repaired) {
-      ({ stash, mains, dups } = await scan());
+      ({ stash, mains, dups, shells } = await scan());
       changed = true;
     }
   }
 
   // Doppelte Ablagen zusammenführen
   for (const d of dups) {
-    const target = stash.get(stashWsOf(d));
+    const target = stash.get(stashWsOf(d)) || shells.get(stashWsOf(d));
     await moveOrdered(stashTabsOf(d), target.id);
     await chrome.windows.remove(d.id).catch(() => {});
     changed = true;
@@ -195,7 +200,7 @@ async function reconcile() {
   // Eine neue Tab-Seite dort stammt von der Starteinstellung „Neuer-Tab-Seite“ und wird
   // geschlossen, sonst sammelt sich bei jedem Start eine weitere im Workspace an.
   const foreign = [];
-  for (const [id, w] of stash) {
+  for (const [id, w] of [...stash, ...shells]) {
     const st = w.tabs.find(isStashTab);
     // Nach einer gescheiterten Sicherung beim Schließen sichtbar gemacht (onWindowRemoved)
     if (urlOf(st).includes(`?${SHOWN}#`)) await chrome.tabs.update(st.id, { url: `${STASH_PAGE}#${id}` });
@@ -255,17 +260,48 @@ async function reconcile() {
   if (!starting) entries = [];
   const fresh = mains.filter((w) => !s.windowWs[w.id]);
   const guessed = new Set();
+  const weak = new Set();
+  const { startChecked: up } = await chrome.storage.session.get('startChecked');
   let { closed = [] } = await chrome.storage.session.get('closed');
   if (fresh.length) {
     const pool = [...entries, ...closed];
+    // a mega tab closed by its window is known by its saved pages too, also after a restart, when the list above is gone. Only a
+    // window that holds all of them, and at least two: a start page alone, or a few of the pages, is no sign of it.
+    const { xClosed } = await chrome.storage.local.get('xClosed');
+    let { backup } = xClosed ? await getBackup() : {};
+    const kept = (ws) => savedOf(backup[ws]).filter((e) => !isNewTab(e));
+    const pagesOf = (w) => w.tabs.map((t) => ({ url: urlOf(t) }));
+    for (const ws of Object.keys(xClosed || {})) {
+      if (pool.some((e) => e.ws === ws) || kept(ws).length < 2 || !fresh.some((w) => !missingIn(kept(ws), pagesOf(w)).length)) continue;
+      pool.push({ ws, urls: kept(ws).map((e) => e.url), closed: true, mark: true });
+    }
     const owned = new Set();
     const made = new Set();
     const known = mains.filter((w) => s.windowWs[w.id]);
-    for (const [id, ws] of assignWindows(fresh, s, cfg, pool, guessed, owned, made, known)) s.windowWs[id] = ws;
+    for (const [id, ws] of assignWindows(fresh, s, cfg, pool, guessed, owned, made, known, weak)) {
+      // a new window that is given a project by guess holds none of its saved pages
+      if (up && guessed.has(id)) await savedToLater(ws, id);
+      s.windowWs[id] = ws;
+    }
+    if (xClosed) ({ backup } = await getBackup());   // read again: savedToLater wrote to it, and an old copy written below would undo that
     for (const id of owned) if (s.windowWs[id]) s.ownWin[id] = true;
     for (const id of made) if (s.ownWin[id]) s.madeWin[id] = true;   // a restored window keeps the mark its saved entry had; none means the user's
+    // A window that comes up as such a mega tab without all its saved pages gets the rest as waiting ones: the next save writes the mega
+    // tab down as its window is, and what is not there would be forgotten. At a start with a new window restoreStart opens them.
+    let more = false;
+    for (const ws of Object.keys(xClosed || {})) {
+      const own = fresh.filter((w) => s.windowWs[w.id] === ws);
+      if (!own.length || (starting && own.every((w) => guessed.has(w.id)))) continue;
+      const rest = missingIn(kept(ws), own.flatMap(pagesOf));
+      if (!rest.length) continue;
+      backup[ws] = { ...backup[ws], stash: [], shown: kept(ws).filter((e) => !rest.includes(e)), later: rest };
+      more = true;
+    }
+    if (more) {
+      try { await chrome.storage.local.set({ backup }); } catch (err) { for (const ws of Object.keys(xClosed)) if (fresh.some((w) => s.windowWs[w.id] === ws)) await owePages(ws, err); }
+    }
     entries = pool.filter((e) => !e.closed);
-    closed = pool.filter((e) => e.closed);
+    closed = pool.filter((e) => e.closed && !e.mark);
     changed = true;
   }
   // Ein neues Fenster (Strg+N) hat den Fokus bekommen, bevor es zugeordnet war
@@ -280,7 +316,8 @@ async function reconcile() {
   // setzt restoreStart erst, wenn der Aufbau abgeschlossen ist (#185).
   const { startChecked } = await chrome.storage.session.get('startChecked');
   if (!startChecked && mains.length) {
-    if (!stash.size && mains.every((w) => guessed.has(w.id)) && (await restoreStart(mains, s.windowWs[mains[0].id]))) {
+    // A weak match is Chrome's start pages or a clicked link, not a window that came back: its saved pages and pins are opened too
+    if (!stash.size && !shells.size && mains.every((w) => guessed.has(w.id) || weak.has(w.id)) && (await restoreStart(mains, s.windowWs[mains[0].id]))) {
       ({ stash, mains } = await scan());
       changed = true;
     } else await chrome.storage.session.set({ startChecked: true });
@@ -395,6 +432,7 @@ async function regroup(t, e, made) {
 // Aufbau fort, statt dass der nächste Snapshot die Sicherung durch den Teilstand ersetzt (#185).
 async function restoreStart(wins, wsId) {
   const win = wins[0];
+  await requeueFailed(wsId);
   const { backup, backupPinned } = await getBackup();
   const open = (pinned) => wins.flatMap((w) => w.tabs.filter((t) => !!t.pinned === pinned).map((t) => ({ url: urlOf(t) })));
   const saved = savedOf(backup[wsId]);
@@ -598,8 +636,51 @@ async function dropStartCopies(s, stash) {
   return true;
 }
 
+// The only window of a mega tab is gone and others stay open. What is saved with the mega tab is not cleared: this may be the first
+// window of a quit, and a page can only be lost here, never brought back. Pages that were moved into another window live on there.
+//   wasClosing  the browser said the window closes with its tabs; without it the window ended because its tabs were moved out
+async function keepClosedWindow({ ws, img, wasClosing, pinned, mains, windowWs }) {
+  const cfg = await getConfig();
+  const { closeWins = [] } = await chrome.storage.session.get('closeWins');
+  if (!cfg.workspaces.some((w) => w.id === ws) || closeWins.some((j) => j.ws.id === ws)) return; // the panel's Close keeps its own record
+  // A new window takes lastWs. It must not be this mega tab: the empty window would be saved over its pages.
+  if (cfg.lastWs === ws) {
+    const next = mains.map((w) => windowWs[w.id]).find((id) => cfg.workspaces.some((w) => w.id === id));
+    if (next) await chrome.storage.local.set({ lastWs: next });
+  }
+  // Pages Undo left open in this window come back their own way; first, so that none is saved twice
+  await settleLate().catch((err) => console.warn('[workspaces] pages after a late Leave', err));
+  const open = await chrome.tabs.query({});
+  const alive = new Set(open.map((t) => t.id));
+  const left = img && img.win.tabs.filter((t) => !alive.has(t.id));
+  // Changed since the last save: the window as it was a moment ago
+  if (wasClosing && left && changes > savedChanges) await snapshot({ ...img, win: { ...img.win, tabs: left }, ws });
+  const { backup } = await getBackup();
+  const b = (backup[ws] ??= { stash: [], shown: [] });
+  if (!wasClosing) {
+    const urls = open.map((t) => ({ url: urlOf(t) }));
+    const stay = missingIn([...(b.stash || []), ...(b.shown || [])], urls);
+    b.stash = (b.stash || []).filter((e) => stay.includes(e));
+    b.shown = (b.shown || []).filter((e) => stay.includes(e));
+  }
+  // Pinned pages are saved for the browser as a whole, from its open windows: those only this window had go with its mega tab
+  const own = left ? left.filter((t) => t.pinned && !isStashTab(t)).map((t) => serTab(t, img.groups)) : wasClosing ? pinned || [] : [];
+  const pins = missingIn(own, [...open.filter((t) => t.pinned).map((t) => ({ url: urlOf(t) })), ...(b.pinned || [])]);
+  if (pins.length) b.pinned = [...(b.pinned || []), ...pins];
+  b.shown = missingIn((b.shown || []).filter((e) => !isNewTab(e)), [...(b.stash || []), ...(b.later || [])]);
+  // Its hidden window is mostly an empty shell and the mega tab counts as one without a window (scan). Does it hold pages of its own, the
+  // mega tab is still live there: the pages of the closed window go in as waiting ones.
+  const sw = (await scan()).stash.get(ws);
+  if (sw && stashTabsOf(sw).length) {
+    if (b.shown.length) b.later = [...b.shown, ...(b.later || [])];
+    b.shown = [];
+  } else await markXClosed(ws, true);
+  await chrome.storage.local.set({ backup });
+}
+
 async function onWindowRemoved(winId) {
   const img = image.get(winId);
+  const wasClosing = closing.has(winId);
   image.delete(winId);
   closing.delete(winId);
   const s = await sess();
@@ -615,7 +696,7 @@ async function onWindowRemoved(winId) {
   delete s.ownWin[winId];
   delete s.madeWin[winId];
   await saveSess(s);
-  const { stash, mains } = await scan();
+  const { stash, mains, shells } = await scan();
   // Workspace und URLs merken, damit das Fenster nach Strg+Shift+T wieder seinen Workspace
   // zeigt (assignWindows). Die URLs stammen aus dem letzten Snapshot; neue Tab-Seiten
   // zählen wie beim Abgleich nicht mit.
@@ -641,7 +722,7 @@ async function onWindowRemoved(winId) {
         // und verlieren den Schlüssel im Titel, damit das KWin-Skript sie wieder in die
         // Taskleiste bringt. Der nächste Abgleich versteckt sie wieder.
         console.warn('[workspaces] Sicherung beim Schließen, Ablagen bleiben offen', e);
-        for (const [id, w] of stash) {
+        for (const [id, w] of [...stash, ...shells]) {
           const st = w.tabs.find(isStashTab);
           await chrome.tabs.update(st.id, { url: `${STASH_PAGE}?${SHOWN}#${id}` }).catch(() => {});
         }
@@ -652,12 +733,18 @@ async function onWindowRemoved(winId) {
     // wieder her, die anderen Workspaces kommen aus der Sicherung. Zuletzt deshalb die
     // Ablage des davor gezeigten Workspace schließen, sonst die mit den meisten Tabs.
     const rank = (w) => stashTabsOf(w).length * (stash.get(prev) === w ? 1e9 : 1);
-    const order = [...stash.values()].sort((a, b) => rank(a) - rank(b));
+    const order = [...shells.values(), ...[...stash.values()].sort((a, b) => rank(a) - rank(b))];
     for (const w of order) await chrome.windows.remove(w.id).catch(() => {});
     return;
   }
-  // Ein Fenster von mehreren wurde geschlossen: seine Tabs sind bewusst weg.
-  if (!mains.some((w) => s.windowWs[w.id] === ws) && !stash.has(ws)) await clearBackup(ws);
+  // One window of several was closed: its pages stay saved with the mega tab, and a click on it brings them back
+  if (!mains.some((w) => s.windowWs[w.id] === ws)) {
+    await keepClosedWindow({ ws, img, wasClosing, pinned: backupWindows?.find((e) => e.id === winId)?.pinned, mains, windowWs: s.windowWs })
+      .catch(async (err) => {
+        console.warn('[workspaces] pages of a closed window: the last saved state stays', err);
+        await markXClosed(ws, true).catch(() => {}); // storage refused: known in memory at least, so the save below leaves its pages alone
+      });
+  }
   // pages of a late "Leave" that waited for this window to be gone (bringBack) are put back now
   await settleLate().catch((err) => console.warn('[workspaces] pages after a late Leave', err));
   await snapshot();

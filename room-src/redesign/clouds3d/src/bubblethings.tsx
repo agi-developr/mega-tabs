@@ -95,7 +95,7 @@ type BNode = { id: string; type: string; file?: string; text?: string; label?: s
 type BEdge = { id: string; fromNode: string; toNode: string; label?: string; x3d?: { by?: string; path?: number[][]; flow?: boolean } };
 type BDoc = { nodes: BNode[]; edges?: BEdge[]; "x-aidoor": { rev: number; path?: unknown; topic?: { title?: unknown; scenery?: SceneryPiece[] } } };
 type Props = { room: string; seat: [number, number, number]; radius: number; navLock: (locked: boolean) => void; onOpen: (path: string) => boolean };
-type Writer = { id?: string; at: [number, number]; text: string; save?: [number, number]; side?: "left" | "right" };
+type Writer = { id?: string; was?: string; at: [number, number]; text: string; save?: [number, number]; side?: "left" | "right" };
 const W_ = window as unknown as Record<string, unknown>;
 /** each pile's note count as its folder holds it now (the door reads the folder); a file added to the folder later shows here within 10 s. */
 const PILE_COUNT = new Map<string, number>();
@@ -159,14 +159,14 @@ const placeOf = (n: BNode): [number, number] | null => {
 function useDoor(key: string, from: string) {
   const [doc, setDoc] = useState<BDoc | null>(null);
   const [down, setDown] = useState(false);
-  const docRef = useRef<BDoc | null>(null), hold = useRef(false), last = useRef("");
+  const docRef = useRef<BDoc | null>(null), docFor = useRef(""), hold = useRef(false), last = useRef("");
   // force: a write's own read after it lands, taken even while the next write holds (else that write would send a stale rev)
   const pull = async (force = false) => {
     try {
       const r = await fetch(`${DOOR}/doc?room=${encodeURIComponent(key)}&from=${encodeURIComponent(from)}&t=${Date.now()}`, { cache: "no-store" });
       if (!r.ok) throw new Error(String(r.status));
       const t = await r.text(); setDown(false);
-      if (t !== last.current && (force || !hold.current)) { last.current = t; docRef.current = JSON.parse(t); setDoc(docRef.current); }
+      if (t !== last.current && (force || !hold.current)) { last.current = t; docRef.current = JSON.parse(t); docFor.current = key; setDoc(docRef.current); }
     } catch { setDown(true); }
   };
   useEffect(() => {
@@ -492,7 +492,7 @@ const wallFade = () => WALL_FADE ?? (WALL_FADE = (() => { const c = document.cre
     return new THREE.CanvasTexture(c); })());
 export function BubbleThings({ room, radius, navLock, onOpen }: Props): JSX.Element | null {
   const key = new URLSearchParams(location.search).get("bubbleroom") || bubbleKey(room); // probes use their own room (Test/…/Bubble)
-  const { doc, down, write, hold } = useDoor(key, room);
+  const { doc, docFor, down, write, hold } = useDoor(key, room);
   const { camera, gl, scene } = useThree();
   useEffect(() => { const prev = scene.onBeforeRender; scene.onBeforeRender = function (r, sc, cam, rt) { prev.call(this, r, sc, cam, rt); if (cam === camera) turnFaces(cam); }; return () => { scene.onBeforeRender = prev; }; }, [scene, camera]);
   const [spots, setSpots] = useState<Record<string, [number, number]>>({});
@@ -506,6 +506,7 @@ export function BubbleThings({ room, radius, navLock, onOpen }: Props): JSX.Elem
   useEffect(() => { const h = (e: Event) => { const id = (e as CustomEvent<{ id: string }>).detail?.id; if (id) setMark({ id, t0: performance.now() }); }; addEventListener("megatabs:landed", h); return () => removeEventListener("megatabs:landed", h); }, []);
   useFrame(() => { const f = focusId(); if (f !== focus) setFocus(f); });
   const drawRef = useRef(false); drawRef.current = drawOn;
+  const takeKeptRef = useRef<(id?: string) => string | null>(() => null);
   const writerRef = useRef<Writer | null>(null); writerRef.current = writer;
   const things = (doc?.nodes ?? []).filter((n) => n.x3d && n.x3d.kind !== "sketch" && placeOf(n));
   const stage = !!doc?.nodes.some((n) => n.x3d?.stage), lit = stage && focus ? brightAt(doc, focus) : [], scenery = doc?.["x-aidoor"].topic?.scenery;   // a stage: what stays bright at this stop
@@ -674,7 +675,7 @@ export function BubbleThings({ room, radius, navLock, onOpen }: Props): JSX.Elem
         if (g.wasFocused && (k === "voice" || k === "video")) { setPlaying((p) => (p === g.id ? null : g.id)); return; }   // a video plays and stops like a sound
         if (g.wasFocused && k === "drawing" && g.n.x3d?.spec?.kind === "system" && g.sys) { sysGo(g.id, g.sys === BACK_ID ? null : g.sys); return; }   // volumetric engine: a click on a part with an inside goes into it, Back comes out; never the flat full window
         if (g.wasFocused && k === "drawing" && g.n.x3d?.spec) { openDrawingFull(g.n.x3d.spec, g.n.x3d.title || g.n.text, g.n.x3d.made?.full); return; }   // the drawing full window at its own scale          // N3: a sound plays on a click in focus
-        if (g.wasFocused && k === "note" && g.n.x3d?.by === "him") { openWriter({ id: g.id, at: atOf(g.n), text: g.n.text ?? "" }); return; } // edit the user's note
+        if (g.wasFocused && k === "note" && g.n.x3d?.by === "him") { openWriter({ id: g.id, was: g.n.text ?? "", at: atOf(g.n), text: takeKeptRef.current(g.id) ?? g.n.text ?? "" }); return; } // edit the user's note
         if (g.wasFocused && k === "table" && g.n.x3d?.table?.dims === 2 && bigFlagOn()) { (W_.__openSheet as ((room: string, tid: string, title: string) => void) | undefined)?.(key, String(g.n.x3d.table.id), g.n.x3d.title ?? g.n.text ?? "table"); return; }   // Co-work slice 2: the second click on a sheet opens the windowed grid
         if (g.wasFocused && g.n.x3d?.body && TABLE_DIMS.has(g.id)) {   /* like every thing, the first click goes in, the second opens it */ (W_.__openText as ((title: string, md: string, wide?: boolean) => void) | undefined)?.(g.n.x3d.title ?? g.n.text ?? "", g.n.x3d.body, true); return; }   // one click from the room opens the big table full size
         if (g.wasFocused && k === "file" && g.n.file && g.n.x3d?.body && onOpen(g.n.file)) return;   // a note that is one of this room's md files (a table note carries its words too) reads in the room's reader: its rail, ← and → step, Esc back; its own words only when the room does not hold the file
@@ -740,7 +741,23 @@ export function BubbleThings({ room, radius, navLock, onOpen }: Props): JSX.Elem
   const openWriter = (w: Writer) => { writerRef.current = w; const gen = ++writerGen.current; setWriter(w); document.body.classList.add("writing"); const take = () => { const b = box.current; if (b && writerRef.current && writerGen.current === gen && document.activeElement !== b) { b.value = w.text; b.style.display = "block"; b.focus(); b.setSelectionRange(b.value.length, b.value.length); } }; take(); requestAnimationFrame(take); };
   const startNote = () => { if (drawRef.current || writerRef.current || document.querySelector(".reader")) return; const p = freeSpot(WRITE_AT, 0.8, 1);
     // no free place in view: the user still types in front of the user; the note is kept at the free place out of view and the edge chip points to it
-    openWriter(p.out ? { at: freeAhead(), text: "", save: p.at, side: p.side } : { at: p.at, text: "" }); };
+    const text = takeKept() ?? "";
+    openWriter(p.out ? { at: freeAhead(), text, save: p.at, side: p.side } : { at: p.at, text }); };
+  // The room changes while the user writes: nothing half-written is saved, here or in the next room. The words wait for this room: N, or the same note opened again.
+  // One slot per note, one for a new note. An edit whose note is gone (this room's doc is loaded and does not hold it) comes back as a new note.
+  const NOTE_KEEP = "megatabs-note-kept:" + key + ":";
+  const takeKept = (id?: string): string | null => { try {
+    const gone = () => docFor.current !== key ? undefined : Object.keys(localStorage).find((k) => k.startsWith(NOTE_KEEP) && k !== NOTE_KEEP + "new" && !byId(k.slice(NOTE_KEEP.length)));
+    const slot = id ? NOTE_KEEP + id : localStorage.getItem(NOTE_KEEP + "new") !== null ? NOTE_KEEP + "new" : gone(); if (!slot) return null;
+    const words = localStorage.getItem(slot); localStorage.removeItem(slot); return words; } catch { return null; } };
+  takeKeptRef.current = takeKept;
+  useLayoutEffect(() => {
+    const keepWords = () => { const w = writerRef.current; if (!w) return; const text = box.current?.value ?? w.text;
+      if (text.trim() && text !== w.was) try { localStorage.setItem(NOTE_KEEP + (w.id ?? "new"), text); } catch { /* storage blocked */ } };
+    addEventListener("pagehide", keepWords);   // the tab closed or reloaded under an open note
+    return () => { removeEventListener("pagehide", keepWords); if (!writerRef.current) return; keepWords();
+      const b = box.current; writerRef.current = null; setWriter(null); if (b) { b.blur(); b.style.display = "none"; b.value = ""; } };
+  }, [key]);
   const freeAhead = (): [number, number] => { const d = camera.getWorldDirection(new THREE.Vector3()), g = new THREE.Vector2(d.x, d.z); if (g.lengthSq() < 1e-6) g.set(0, -1); g.normalize(); return clampXZ(camera.position.x + g.x * 7, camera.position.z + g.y * 7); };
   const chip = (id: string, side: "left" | "right", at: [number, number], text?: string) => dispatchEvent(new CustomEvent("megatabs:new-out-of-view", { detail: { id, side, at, text } })); // text: the user's note (the bottom line names it) // edge chip
   const startRef = useRef(startNote); startRef.current = startNote;
@@ -762,7 +779,7 @@ export function BubbleThings({ room, radius, navLock, onOpen }: Props): JSX.Elem
     Object.assign(b.style, { position: "fixed", left: "50%", bottom: "-60px", width: "1px", height: "1px", opacity: "0", display: "none", zIndex: "1" });
     b.oninput = () => { const w = writerRef.current; if (w) setWriter({ ...w, text: b.value }); };
     b.onkeydown = (e) => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); finishRef.current(true); } else if (e.key === "Escape") { e.preventDefault(); finishRef.current(false); } };
-    b.onblur = () => { if (writerRef.current) finishRef.current(true); };
+    b.onblur = () => { if (document.activeElement !== b && writerRef.current) finishRef.current(true); };
     document.body.appendChild(b); box.current = b;
     const hint = document.createElement("div"); hint.className = "bubble-writer-hint caption"; hint.textContent = "Enter keeps the note · Esc drops it";
     Object.assign(hint.style, { display: "none", zIndex: "20", pointerEvents: "none" });   // same place and size as every other hint

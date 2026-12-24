@@ -215,6 +215,9 @@
   "homeSetupText": {
     "message": "Przestrzenie trzymają notatki jako zwykłe pliki w $1. Chrome potrzebuje małego pomocnika do ich odczytu i zapisu. W folderze Mega Tabs uruchom $2, a potem kliknij Spróbuj ponownie."
   },
+  "setupDeveloper": {
+    "message": "Dla programistów: program pomocniczy"
+  },
   "retryChecking": {
     "message": "Sprawdzanie…"
   },
@@ -1029,11 +1032,20 @@
   "welcomeOpenKey": {
     "message": "Kliknij ikonę Mega Tabs lub naciśnij $1, aby otworzyć panel."
   },
+  "welcomeSpace": {
+    "message": "Przestrzeń to jeden projekt: zawiera mega taby i notatki tego projektu."
+  },
   "welcomeWhat": {
-    "message": "Mega tab to zestaw kart, na który przełączasz się naraz. Utwórz go w panelu przyciskiem + Nowy mega tab."
+    "message": "Mega tab to zestaw kart, na który przełączasz się naraz. Zacznij od „+ Nowa przestrzeń” w panelu: przestrzeń ma od razu swój pierwszy mega tab."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs przechowuje adresy i tytuły Twoich kart w pamięci Chrome na tym komputerze, aby móc je przywrócić, i nigdzie ich nie wysyła."
   },
   "notesNeedFolder": {
-    "message": "Aby zachować notatki, wybierz folder. Pomocnik w opcji Skonfiguruj jest opcjonalny, na razie dla programistów."
+    "message": "Aby zachować notatki, wybierz folder na tym komputerze. Najlepiej nowy, pusty. Potem Chrome zapyta, czy Mega Tabs może edytować w nim pliki: naciśnij „Zezwól”."
+  },
+  "notesAllowAgain": {
+    "message": "Twoje notatki są bezpieczne w folderze „$1”. Po ponownym uruchomieniu Chrome pyta jeszcze raz: naciśnij przycisk, a potem „Zezwól”."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 z dodatkowymi warunkami"
@@ -1113,5 +1125,8 @@
   },
   "questionsForYou_many": {
     "message": "$1 pytań do ciebie"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs nie może zapisywać od $1. Karty, które teraz otworzysz lub przeniesiesz, przepadną po zamknięciu przeglądarki. Zwolnij miejsce na dysku, a potem wyeksportuj kopię w Ustawieniach."
   }
 }

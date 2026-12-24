@@ -18,6 +18,7 @@ importScripts(
   'label.js',
   'exchange.js',
   'core.js',
+  'space-folder.js',
   'unload.js',
   'restore.js',
   'switch.js',
@@ -324,7 +325,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
       case 'importPreview':
         return userAction(() => previewImport(msg.text));
       case 'billingState': // Settings, Plan (billing.js)
-        return Billing.state({ fresh: msg.fresh === true });
+        return typeof Billing === 'undefined' ? null : Billing.state({ fresh: msg.fresh === true }); // null: this copy has no payment code
       case 'billingOpen': // the provider's payment page (pay, or manage the plan) or its log-in page
         return Billing.openPage(msg.page === 'login' ? 'login' : 'pay');
       case 'billingMockPay': // billing-test.html, the pretend checkout; refused outside test copies
@@ -371,6 +372,7 @@ serial(scheduleAutoBackup);
 scheduleReconcile();
 
 startAskPoll(); // waiting AI asks show as a count on the toolbar icon
+reopenSetup().catch((e) => console.warn('[megatabs] Set up page', e)); // after the restart that a yes to the helper may need (askbadge.js)
 
 // Mega tabs: the toolbar icon and Option+W open our side panel instead of the upstream popup.
 chrome.sidePanel?.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});

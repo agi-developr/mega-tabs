@@ -17,7 +17,7 @@
 //             write is committed), and changes are found by polling once a second, not by file events.
 //
 // Layout of the picked folder is the host's: <folder>/<space>/<name>.md|.canvas, one folder level below that, trash
-// in <folder>/.trash/<space>/. Classic script (no modules): it runs in the Board page and in node tests.
+// in <folder>/.trash/<space>/. A space renamed without the helper keeps the folder it had (space-folder.js). Classic script (no modules): it runs in the Board page and in node tests.
 
 (function (g) {
   'use strict';
@@ -121,7 +121,9 @@
 
   // ------------------------------------------------------------------ the picked folder
 
-  function createFolderStorage(root, { pollMs = 1000, lateMs = 5000 } = {}) {
+  // pin: the page shows one space for its whole life (the Board), so it stays with the folder it found, also when that space is
+  // renamed elsewhere meanwhile
+  function createFolderStorage(root, { pollMs = 1000, lateMs = 5000, pin = false } = {}) {
     const max = FOLDER_MAX;
     let chain = Promise.resolve(); // one request at a time, in order, like the host's single port
     let saving = false; // a request that changes files is running
@@ -129,9 +131,55 @@
     let watcher = null;
     const seen = new Map(); // "dir/name" -> { sig, entry }: a file that did not change is not read again
 
+    const pinned = new Map(); // space -> its folder, once there
+    const there = async (name) => {
+      try {
+        await root.getDirectoryHandle(name);
+        return true;
+      } catch (e) {
+        if (missing(e)) return false;
+        throw fail('io', e.message);
+      }
+    };
+    // The name of the space's folder (space-folder.js); null when it has none yet and its own name is another space's folder
+    const promised = new Map(); // pin: space -> the name placeOf gave
+    const waited = new Set(); // pin: spaces that had no folder of their own name when this page first looked
+    const lookFor = async (space, create) => {
+      if (!g.SpaceFolder) return space;
+      const { names, others, live } = await g.SpaceFolder.look(space);
+      if (!names && promised.has(space)) return promised.get(space);
+      if (pin && names?.length === 0) waited.add(space);
+      if (!names && !waited.has(space)) return space;
+      for (const n of names ?? []) if (await there(n)) return n;
+      if (!others.has(space.toLowerCase())) return space; // no folder yet, the user renamed it by hand to match, or picked another place
+      if (names?.length) return names[0];
+      if (!create) return null;
+      let n = 2;
+      const busy = (name) => others.has(name.toLowerCase()) || live.has(name.toLowerCase());
+      while (busy(`${space} ${n}`) || (await there(`${space} ${n}`))) n++;
+      await g.SpaceFolder.found(space, `${space} ${n}`);
+      return `${space} ${n}`;
+    };
+    const folderOf = async (space, create) => {
+      if (pinned.has(space)) return pinned.get(space);
+      const name = await lookFor(space, create);
+      if (pin && name !== null && (create || (await there(name)))) pinned.set(space, name);
+      return name;
+    };
+
+    // Its name before there is a folder: an import can still give the space another, so it is held on to (promised) only once the space
+    // itself is gone from under this page (renamed in another one)
+    const placeOf = async (space) => {
+      const name = (await folderOf(space)) ?? (await lookFor(space, true));
+      if (pin) promised.set(space, name);
+      return name;
+    };
+
     const dirOf = async (space, folder, create) => {
       let d = root;
-      for (const part of folder === undefined || folder === null ? [space] : [space, folder]) {
+      const top = await folderOf(space, create);
+      if (top === null) return null;
+      for (const part of folder === undefined || folder === null ? [top] : [top, folder]) {
         try {
           d = await d.getDirectoryHandle(part, { create: !!create });
         } catch (e) {
@@ -424,7 +472,9 @@
 
     async function trashDirOf(space, folder, create) {
       let d = root;
-      for (const part of ['.trash', space, ...(folder ? [folder] : [])]) {
+      const top = await folderOf(space);
+      if (top === null) return null;
+      for (const part of ['.trash', top, ...(folder ? [folder] : [])]) {
         try {
           d = await d.getDirectoryHandle(part, { create });
         } catch (e) {
@@ -674,10 +724,16 @@
         const run = chain.then(async () => {
           if (!Object.hasOwn(handlers, type)) throw fail('bad-request', 'unknown request');
           if (!CHANGES.has(type)) return handlers[type](args);
+          const over = await store.telling?.(type, args);
           saving = true;
           saves++;
           try {
-            return await handlers[type](args);
+            const r = await handlers[type](args);
+            over?.(r);
+            return r;
+          } catch (e) {
+            over?.();
+            throw e;
           } finally {
             saving = false;
             saves++;
@@ -686,6 +742,15 @@
         chain = run.catch(() => {});
         return run;
       },
+      // The space's folder, by name: what an AI app is told and what remembered words and drafts are kept under. A space that has none
+      // yet and whose own name is another space's folder gets its free name now
+      place(space) {
+        const run = chain.then(() => placeOf(space));
+        chain = run.catch(() => {});
+        return run;
+      },
+      // For remembered(), from inside a request: the folder without waiting in line, and a request past the line
+      inside: { place: placeOf, call: (type, args) => handlers[type](args) },
       close: unwatch,
     };
     return store;
@@ -758,6 +823,27 @@
     let home = null;
     const plain = store.call;
     store.home = () => (home ||= homeOf());
+    if (store.kind === 'folder') {
+      // The words go by the folder the notes are in, which is not always the space's name (space-folder.js), and that is only known once
+      // the request's turn has come: so it is told from inside the request
+      store.telling = async (type, args) => {
+        if (!TOLD.has(type) || !g.indexedDB || !g.MegatabsKept) return undefined;
+        try {
+          let during = true;
+          const over = g.MegatabsKept.mine(type, args, (t, a) => (during ? store.inside.call(t, a) : plain(t, a)), await store.inside.place(args.space));
+          await over.ready;
+          return (r) => {
+            during = false;
+            Promise.resolve(r ? store.home() : undefined).then((h) => over(h, r), () => over()).catch(() => {});
+          };
+        } catch (e) {
+          console.warn('[megatabs] remembered words', e);
+          return undefined;
+        }
+      };
+      return store;
+    }
+    store.place = async (space) => space; // the helper renames the folder with the space
     store.call = (type, args = {}) => {
       const over = TOLD.has(type) && g.indexedDB && g.MegatabsKept?.mine(type, args, plain);
       const p = plain(type, args);
@@ -800,6 +886,7 @@
       for (const h of homes) if (await h.handle?.isSameEntry?.(handle).catch(() => false)) mine = h;
       mine ||= { handle, id: g.crypto.randomUUID() };
       await tx('readwrite', (s) => { s.put([mine, ...homes.filter((h) => h.id !== mine.id)].slice(0, 20), HOMES); return s.put(handle, KEY); });
+      g.chrome?.storage?.local?.set({ megaFolderAt: Date.now() })?.catch?.(() => {});   // tells the other open pages (the panel); a database sends no event
     },
     // A name for the picked folder: another folder has another, also when both are called the same, and one picked again has its old one
     async home() {

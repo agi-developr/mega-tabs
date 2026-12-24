@@ -34,6 +34,7 @@ let files = [];     // [{ key, file, folder?, kind, title, mtime, size, hash, pa
 let canvases = [];  // the same for its .canvas files
 let listWhole = true; // false when the space has more files than the storage lists
 let groups = [];    // the names of the one-level folders, in order
+let place = space; // the name of the space's folder: without the helper a renamed space keeps the one it had (storage.js place)
 let spaceDir = '';  // the folder's absolute path, as the host reports it ('' for a picked folder)
 let folder = true;  // false when ~/Spaces/<space> does not exist
 let maxBytes = 0;   // the biggest file the storage takes: read from its ping/list, never written here
@@ -148,6 +149,10 @@ function openSetup() {
 let lastOff = '';
 function filesOff(why, ...extra) {
   // Kept inline, not taken from list-actions.js: board-files-off.test.js runs this block alone, with no other file loaded
+  // A remembered folder that only needs permission (every restart, for a person with no helper): the notes are there, so nothing but
+  // that folder's own button and the way to another folder is offered, and the card says the notes are safe
+  const allow = extra.find((e) => e && e.id === 'allow-folder');
+  if (allow) extra = extra.filter((e) => e.id !== 'retry-host');
   const sig = JSON.stringify([why, extra.map((e) => e.id)]);
   if (sig === lastOff && !bannerEl.hidden) return;
   lastOff = sig;
@@ -157,32 +162,32 @@ function filesOff(why, ...extra) {
   // unreachable) stays visible as a second line, since a hidden reason is its own hesitation.
   const plainMissing = !why || why === tr('hostMissing', installCommand());
   banner(
-    el('div', { class: 'off' }, tr('filesOffLead') + ' ', el('button', { class: 'quiet', id: 'setup', type: 'button', onclick: openSetup, ...(why ? { title: why } : {}) }, tr('setUp')), ...extra),
+    el('div', { class: 'off' }, allow ? null : tr('filesOffLead') + ' ', allow ? null : el('button', { class: 'quiet', id: 'setup', type: 'button', onclick: openSetup, ...(why ? { title: why } : {}) }, tr('setUp')), ...extra),
     ...(plainMissing ? [] : [el('div', { class: 'why' }, why)]), // never a null child: replaceChildren would print "null"
   );
   // An empty Board is a card with the one step, not a blank pane. Only an empty pane: with no helper the user can still
   // have a draft open, and the retry loop calls this again, so it must never replace what is open.
   const open = docEl.firstElementChild;
-  // A remembered folder that only needs permission: the card asks for that folder (as the banner's Allow access does), not the picker
-  const allow = extra.find((e) => e && e.id === 'allow-folder');
   // A plain message line (.note, e.g. "no notes yet") is not something open; a note or draft starts with its .doc-bar.
   if (!store && (!open || open.id === 'empty-card' || /(^| )note( |$)/.test(open.className || ''))) {
-    docEl.replaceChildren(el('div', { class: 'note empty-card', id: 'empty-card' }, tr('notesNeedFolder'), ' ',
-      el('button', { class: 'quiet', id: 'empty-new', type: 'button', onclick: () => (allow || newBtn).click() }, tr('newNote'))));
+    docEl.replaceChildren(el('div', { class: 'note empty-card', id: 'empty-card' }, allow ? tr('notesAllowAgain', allow.dataset?.folder || '') : tr('notesNeedFolder'), ' ',
+      el('button', { id: 'empty-new', type: 'button', onclick: () => (allow || newBtn).click() }, allow ? allow.textContent : tr('chooseFolder'))));
   }
 }
 
 // "Retry" is the one action every host-missing line names: it looks for the helper again now (the page also looks by itself)
 function retryButton() {
-  return el('button', { class: 'quiet', id: 'retry-host', type: 'button', onclick: () => LA.retryNow(retry, () => connect()) }, tr('retryBtn'));
+  return el('button', { class: 'quiet', id: 'retry-host', type: 'button', onclick: () => (hasNative() ? LA.retryNow(retry, () => connect()) : askNative()) }, tr('retryBtn'));
 }
 
 function chooseButton() {
   return el('button', { class: 'quiet', id: 'choose-folder', type: 'button', onclick: chooseFolder }, tr('chooseFolder'));
 }
 
+let picking = false; // this page's own picker is open: chooseFolder goes on with the answer, not the line below
 async function chooseFolder() {
-  const handle = await LA.changeFolder(MegatabsStorage.folderKeep);
+  picking = true;
+  const handle = await LA.changeFolder(MegatabsStorage.folderKeep).finally(() => { setTimeout(() => { picking = false; }, 1000); });
   if (!handle) return; // closed the picker
   // Files were off: go on with the folder just picked. A reload could lose the browser's yes to it, and nothing old is on screen
   if (lastOff) return useFolder(handle);
@@ -192,6 +197,7 @@ async function chooseFolder() {
 // The native helper first. If it is not installed, the folder the user picked before, if any
 function connect() {
   clearTimeout(retry);
+  if (!hasNative()) { hostMissing(tr('hostMissing', installCommand())); return; }
   const s = MegatabsStorage.createHostStorage({
     connect: () => chrome.runtime.connectNative(HOST),
     onPush,
@@ -237,20 +243,22 @@ async function hostMissing(why) {
       } catch { /* denied */ }
       if (r === 'granted') await useFolder(handle);
     };
-    filesOff(why, el('button', { class: 'quiet', id: 'allow-folder', type: 'button', onclick: allow }, tr('allowFolder', handle.name)), retryButton(), chooseButton());
+    filesOff(why, el('button', { class: 'quiet', id: 'allow-folder', 'data-folder': handle.name, type: 'button', onclick: allow }, tr('allowFolder', handle.name)), retryButton(), chooseButton());
     if (wantConnect() && !connectCard) showConnect('', { allow: handle.name, choose: allow });
   } else {
     filesOff(why, retryButton(), chooseButton());
     if (wantConnect() && !connectCard) showConnect('');
   }
-  retry = setTimeout(connect, 5000);
+  if (hasNative()) retry = setTimeout(connect, 5000);
 }
+// The permission was just given (here or on another page): look for the helper, unless this page already has it
+globalThis.chrome?.permissions?.onAdded?.addListener(() => { if (!hostStore) connect(); });
 
 async function useFolder(handle) {
   clearTimeout(retry);
   hostStore?.close?.();
   hostStore = null;
-  const s = MegatabsStorage.createFolderStorage(handle);
+  const s = MegatabsStorage.createFolderStorage(handle, { pin: true });
   s.onPush = onPush;
   await begin(s);
 }
@@ -260,12 +268,14 @@ async function begin(s) {
   store = s;
   const p = await call('ping');
   s.max = maxBytes = p.max || s.max || 0;
+  if (space) place = await s.place(space);
   canOpen = s.kind === 'host' && Array.isArray(p.ops) && p.ops.includes('open');
   await call('watch', { space }); // also fine for a folder that is not there yet: the host waits for it
   lastOff = '';
   banner();
   drawWhere();
-  if (wantConnect() && connectCard?.first !== 'connect-copy') showConnect(LA.folderLine(s)?.name || '~/Spaces'); // the helper's folder has no line of its own
+  const at = LA.folderLine(s)?.name || '~/Spaces';
+  if (connectCard?.first === 'connect-copy' ? connectCard.at !== `${at}/${place}` : wantConnect()) showConnect(at); // the helper's folder has no line of its own
   await refreshList();
   if (room === 'canvas') {
     if (fromLast && !canvases.length && files.length) {
@@ -296,7 +306,7 @@ let connectCard = null;
 const wantConnect = () => new URLSearchParams(location.search).get('connect') === '1';
 function showConnect(folderName, first = {}) {
   connectCard = ConnectAI.card({
-    el, tr, folder: folderName, space, copy: (t) => navigator.clipboard.writeText(t), choose: chooseFolder, ...first,
+    el, tr, folder: folderName, space: place, copy: (t) => navigator.clipboard.writeText(t), choose: chooseFolder, ...first,
     close: () => {
       if (wantConnect()) history.replaceState(null, '', location.href.replace('&connect=1', '')); // closed stays closed on a reload
       connectCard = null;
@@ -305,6 +315,7 @@ function showConnect(folderName, first = {}) {
       document.getElementById('connect-open')?.focus();
     },
   });
+  connectCard.at = `${folderName}/${place}`; // another folder picked while the card is open: begin() draws it anew
   connectEl.replaceChildren(connectCard.node);
   connectEl.hidden = false;
   document.getElementById(connectCard.first).focus();
@@ -331,7 +342,7 @@ function diskOf(d, raw, hash, mtime) {
 // An unsaved draft survives a reload of this page (a code change reloads the extension) in the tab's sessionStorage,
 // and a closed tab or a browser restart in the profile's local storage (a mirror, read back when the file is
 // opened again): text typed while the host is away or a conflict is open is never lost with the tab.
-const draftKey = (key) => `board-draft:${space}/${key}`;
+const draftKey = (key) => `board-draft:${place}/${key}`;
 const mirror = {
   set(k, v) {
     try {
@@ -386,7 +397,8 @@ function moveDraft(from, to) {
   } catch { /* nothing to move */ }
 }
 // The same kind of draft for a canvas lives in the canvas session; the bundle gets this store
-const canvasDrafts = drafts;
+const canvasKey = (k) => k.replace(`canvas-draft:${space}/`, () => `canvas-draft:${place}/`); // the bundle knows the space's name only
+const canvasDrafts = { get: (k) => drafts.get(canvasKey(k)), set: (k, v) => drafts.set(canvasKey(k), v), remove: (k) => drafts.remove(canvasKey(k)) };
 
 // ---------------------------------------------------------------- Rendering (read view)
 
@@ -809,6 +821,8 @@ async function loadReader() {
 try {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
+    // A folder picked on another page while files are off here: this page goes on in it, with what is typed here kept
+    if (changes.megaFolderAt && lastOff && !store && !picking) hostMissing(tr('hostMissing', installCommand())).catch(() => {});
     if (changes.megaReaderFolds) {
       const v = changes.megaReaderFolds.newValue;
       folds = v && typeof v === 'object' ? v : {};
@@ -1220,6 +1234,7 @@ function openFirst() {
 
 async function refreshList() {
   const r = await LA.listSpace(call, space); // throws when the storage is not connected
+  if (space) place = await store.place(space); // an import may have given it another folder
   folder = r.folder;
   setFiles(r);
   drawList();
@@ -1245,16 +1260,16 @@ function lookSoon() {
     looking = true;
     try {
       const home = await s.home();
-      await MegatabsKept.look({ home, space, files, all: !folder || listWhole, call: (type, args) => s.call(type, args) });
+      await MegatabsKept.look({ home, space, place, files, all: !folder || listWhole, call: (type, args) => s.call(type, args) });
       if (store !== s) return;
-      changedRows = await MegatabsKept.old(home, space);
+      changedRows = await MegatabsKept.old(home, place);
       drawChanged();
     } catch { /* no storage in this browser, or the files went away: nothing is offered */ } finally {
       looking = false;
     }
   }, 300);
 }
-MegatabsKept.onNews((where) => { if (where === space) lookSoon(); });
+MegatabsKept.onNews((where) => { if (where === place) lookSoon(); });
 
 const timeOf = (at) => new Date(at).toLocaleString([], Date.now() - at < 864e5 ? { hour: '2-digit', minute: '2-digit' } : { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -1297,7 +1312,7 @@ async function showOld(r) {
   const back = el('button', { id: 'put-back', type: 'button', onclick: async () => {
     back.disabled = true;
     try {
-      const key = await MegatabsKept.putBack(r, call);
+      const key = await MegatabsKept.putBack(r, call, space);
       await refreshList();
       if (!find(key)) return;
       await openFile(key, true);

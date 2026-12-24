@@ -14,12 +14,14 @@ async function collectAll() {
   const { stash, mains } = await scan();
   const { backup, backupPinned } = await getBackup();
   const groups = new Map((await chrome.tabGroups.query({})).map((g) => [g.id, g]));
+  const gone = new Map();   // pages of a hidden window that is gone while its project is up: in no tab
+  for (const ws of cfg.workspaces) gone.set(ws.id, await hiddenGone(ws.id, backup[ws.id]?.stash, stash, mains, s));
   const list = cfg.workspaces.map((ws) => {
     const { sw, showing } = windowsOf(ws.id, s, stash, mains);
     const b = backup[ws.id] || {};
     const live = !!sw || showing.length > 0;
     const open = live
-      ? [...[...showing.flatMap(movableTabsOf), ...(sw ? stashTabsOf(sw) : [])].map((t) => serTab(t, groups)), ...(b.later || [])]
+      ? [...[...showing.flatMap(movableTabsOf), ...(sw ? stashTabsOf(sw) : [])].map((t) => serTab(t, groups)), ...(b.later || []), ...gone.get(ws.id)]
       : savedOf(b);
     const failed = b.failed || [];
     return {
@@ -45,7 +47,38 @@ async function collectAll() {
 async function exportAll() {
   await resumeSwitch();
   const { list, pinned } = await collectAll();
-  return buildExchange(list, pinned, chrome.runtime.getURL(''), await getSettings());
+  const { names } = await SpaceFolder.read();
+  return buildExchange(list.map((x) => ({ ...x, ws: withFolders(x.ws, names) })), pinned, chrome.runtime.getURL(''), await getSettings());
+}
+
+const spaceOf = (name) => (megaIsDefaultName(name) ? null : megaSplit(name).space);
+// The workspace with the names its space's folder can have, when they are remembered
+const withFolders = (ws, names) => ({ ...ws, folders: names ? SpaceFolder.of(names, String(spaceOf(ws.name))) : undefined });
+
+// The remembered folders (space-folder.js) after an import. Replace: every space the file brings has the folders the file names,
+// then the ones that space has now.
+function foldersReplaced(kept, imported) {
+  const names = { ...kept.names };
+  const some = Object.keys(kept.names).length || Object.keys(kept.closed).length;
+  for (const x of imported) {
+    const space = spaceOf(x.name);
+    if (space === null || !(x.folders || some)) continue;
+    names[space] = [...new Set([...(x.folders ?? [space]), ...(SpaceFolder.of(kept.names, space) ?? [])])];
+  }
+  return { ...kept, names };
+}
+// Merge: only spaces that are not here yet, and never a folder a space has that is here
+function foldersMerged(kept, imported, here) {
+  const names = { ...kept.names };
+  const some = Object.keys(kept.names).length || Object.keys(kept.closed).length;
+  const used = new Set(here.flatMap((s) => SpaceFolder.of(kept.names, s) ?? [s]).map((f) => f.toLowerCase()));
+  for (const x of imported) {
+    const space = spaceOf(x.name);
+    if (space === null || here.includes(space) || !(x.folders || some)) continue;
+    const mine = x.folders ?? [space];
+    if (mine.length && !mine.some((f) => used.has(f.toLowerCase()))) names[space] = mine;
+  }
+  return { ...kept, names };
 }
 
 // Ein früherer Stand (keepEarlier) als Export-Datei ohne Einstellungen, wie collectAll
@@ -53,7 +86,7 @@ async function exportAll() {
 function earlierExchange(e) {
   const list = e.workspaces.map((ws) => {
     const b = e.backup[ws.id] || {};
-    return { ws, entries: [...tagGroups(savedOf(b), 'a'), ...tagGroups((b.failed || []).filter((x) => !x.p), 'f')] };
+    return { ws: withFolders(ws, e.folders), entries: [...tagGroups(savedOf(b), 'a'), ...tagGroups((b.failed || []).filter((x) => !x.p), 'f')] };
   });
   const pinnedFailed = e.workspaces.flatMap((ws) => [...(e.backup[ws.id]?.failed || []).filter((x) => x.p), ...(e.backup[ws.id]?.pinned || [])]);
   const data = buildExchange(list, [...e.backupPinned, ...pinnedFailed].filter((x) => x.url), chrome.runtime.getURL(''));
@@ -287,19 +320,27 @@ async function importExchange(text, mode, confirmed) {
     let id = imp.id && !taken.has(imp.id) ? imp.id : newId();
     while (taken.has(id)) id = newId();
     taken.add(id);
-    cfg.workspaces.push({ id, name: imp.name, color: imp.color, emoji: imp.emoji });
+    // src: its id in the file, so that the same file put back again still finds its room
+    cfg.workspaces.push({ id, name: imp.name, color: imp.color, emoji: imp.emoji, ...(imp.id && imp.id !== id ? { src: imp.id } : {}) });
     backup[id] = { stash: importEntries(imp.tabs, stamp), shown: [] };
     res.created++;
     res.added += imp.tabs.length;
     return id;
   };
 
+  // the name each mega tab of the file has now, or had when it was closed: its room is there
+  const { deleted = [] } = await chrome.storage.local.get('deleted');
+  const nameNow = new Map();
+  for (const ws of [...deleted.map((d) => d.ws), ...cfg.workspaces]) for (const id of [ws.src, ws.id]) if (id) nameNow.set(id, ws.name);
+  const arriving = mode === 'replace' ? data.workspaces : plan.merge.filter((m) => !m.target).map((m) => m.imp);
+  const copyRooms = await megaRoomCopies(arriving.filter((x) => nameNow.has(x.id)).map((x) => [nameNow.get(x.id), x.name]));
+
   if (mode === 'replace') {
     const oldIds = cfg.workspaces.map((w) => w.id);
     const adopt = planAdopt(data, all.mains);
     const ids = data.workspaces.map(addWs);
     await chrome.storage.local.set({ backup });
-    await saveWorkspaces(cfg.workspaces);
+    await saveWorkspaces(cfg.workspaces, async (kept) => ({ ...(await copyRooms?.()), folders: foldersReplaced(kept, data.workspaces) }));
     res.failed += await adoptWindows(data, ids, adopt, stamp);
     // Erst die übrigen Fenster zu einem neuen Workspace wechseln, den noch kein übernommenes
     // Fenster zeigt, dann die alten löschen. Ein minimiertes Fenster nur mit neuen
@@ -349,7 +390,8 @@ async function importExchange(text, mode, confirmed) {
       }
     }
     await chrome.storage.local.set({ backup });
-    await saveWorkspaces(cfg.workspaces);
+    const here = all.list.map((x) => spaceOf(x.ws.name)).filter((s) => s !== null);
+    await saveWorkspaces(cfg.workspaces, async (kept) => ({ ...(await copyRooms?.()), folders: foldersMerged(kept, data.workspaces, here) }));
     // Workspaces mit Fenster: Tabs gleich dort anlegen, sonst ersetzt der nächste
     // Snapshot die Sicherung wieder durch die lebenden Tabs.
     for (const m of plan.merge) {

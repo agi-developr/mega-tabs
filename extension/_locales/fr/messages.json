@@ -287,6 +287,9 @@
   "homeSetupText": {
     "message": "Les espaces gardent leurs notes sous forme de fichiers simples dans $1. Chrome a besoin d’un petit assistant pour les lire et les écrire. Dans le dossier Mega Tabs, lancez $2, puis cliquez sur Réessayer."
   },
+  "setupDeveloper": {
+    "message": "Pour les développeurs : le programme assistant"
+  },
   "retryChecking": {
     "message": "Vérification…"
   },
@@ -1086,11 +1089,20 @@
   "welcomeOpenKey": {
     "message": "Cliquez sur l’icône Mega Tabs, ou appuyez sur $1, pour ouvrir son panneau."
   },
+  "welcomeSpace": {
+    "message": "Un Espace, c’est un projet : il réunit les mega tabs et les notes de ce projet."
+  },
   "welcomeWhat": {
-    "message": "Un mega tab est un ensemble d’onglets auquel on passe d’un coup. Créez-en un dans le panneau avec + Nouveau mega tab."
+    "message": "Un mega tab est un ensemble d’onglets auquel on passe d’un coup. Commencez par « + Nouvel espace » dans le panneau : l’espace arrive avec son premier mega tab."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs conserve les adresses et les titres de vos onglets dans le stockage de Chrome sur cet ordinateur pour pouvoir les rouvrir, et ne les envoie nulle part."
   },
   "notesNeedFolder": {
-    "message": "Pour garder des notes, choisissez un dossier. L’assistant derrière Configurer est facultatif, pour les développeurs aujourd’hui."
+    "message": "Pour garder des notes, choisissez un dossier sur cet ordinateur. Un dossier neuf et vide est préférable. Chrome demande ensuite si Mega Tabs peut y modifier des fichiers : appuyez sur « Autoriser »."
+  },
+  "notesAllowAgain": {
+    "message": "Vos notes sont en sécurité dans le dossier « $1 ». Après un redémarrage, Chrome redemande : appuyez sur le bouton, puis sur « Autoriser »."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 avec conditions supplémentaires"
@@ -1170,5 +1182,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 questions pour vous"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs ne peut plus enregistrer depuis $1. Les onglets que vous ouvrez ou déplacez maintenant seront perdus si le navigateur se ferme. Libérez de l’espace disque, puis exportez une copie depuis les paramètres."
   }
 }

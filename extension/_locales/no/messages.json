@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Rom lagrer notatene sine som vanlige filer i $1. Chrome trenger en liten hjelper for å lese og skrive dem. Kjør $2 i mappen Mega Tabs og trykk på Prøv igjen."
   },
+  "setupDeveloper": {
+    "message": "For utviklere: hjelpeprogrammet"
+  },
   "retryChecking": {
     "message": "Sjekker…"
   },
@@ -1020,11 +1023,20 @@
   "welcomeOpenKey": {
     "message": "Klikk på Mega Tabs-ikonet, eller trykk $1, for å åpne panelet."
   },
+  "welcomeSpace": {
+    "message": "Et rom er ett prosjekt: det inneholder prosjektets megafaner og notater."
+  },
   "welcomeWhat": {
-    "message": "En megafane er et sett med faner du bytter til på én gang. Lag en i panelet med + Ny megafane."
+    "message": "En megafane er et sett med faner du bytter til på én gang. Start med «+ Nytt rom» i panelet: rommet kommer med sin første megafane."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs oppbevarer adressene og titlene til fanene dine i Chromes lagring på denne datamaskinen, slik at de kan hentes tilbake, og sender dem ingen steder."
   },
   "notesNeedFolder": {
-    "message": "Velg en mappe for å lagre notater. Hjelperen bak Oppsett er valgfri, foreløpig for utviklere."
+    "message": "Velg en mappe på denne datamaskinen for å lagre notater. En ny, tom mappe er best. Chrome spør så om Mega Tabs kan redigere filer der: trykk på «Tillat»."
+  },
+  "notesAllowAgain": {
+    "message": "Notatene dine ligger trygt i mappen «$1». Etter en omstart spør Chrome igjen: trykk på knappen og så på «Tillat»."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 med tilleggsvilkår"
@@ -1101,5 +1113,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 spørsmål til deg"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs har ikke kunnet lagre siden $1. Faner du åpner eller flytter nå, går tapt hvis nettleseren lukkes. Frigjør diskplass, og eksporter deretter en kopi i Innstillinger."
   }
 }

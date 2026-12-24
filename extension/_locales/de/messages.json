@@ -875,6 +875,9 @@
   "homeSetupText": {
     "message": "Spaces speichern ihre Notizen als einfache Dateien in $1. Chrome braucht dafür einen kleinen Helfer zum Lesen und Schreiben. Führe im Mega-Tabs-Ordner $2 aus und klicke dann auf Erneut versuchen."
   },
+  "setupDeveloper": {
+    "message": "Für Entwickler: das Helferprogramm"
+  },
   "retryChecking": {
     "message": "Prüfe …"
   },
@@ -1655,11 +1658,20 @@
   "welcomeOpenKey": {
     "message": "Klick auf das Mega-Tabs-Symbol oder drück $1, um die Leiste zu öffnen."
   },
+  "welcomeSpace": {
+    "message": "Ein Space ist ein Projekt: Er enthält die Mega-Tabs und Notizen dieses Projekts."
+  },
   "welcomeWhat": {
-    "message": "Ein Mega-Tab ist ein Satz Tabs, zu dem du als Ganzes wechselst. Leg in der Leiste einen an mit + Neuer Mega-Tab."
+    "message": "Ein Mega-Tab ist ein Satz Tabs, zu dem du als Ganzes wechselst. Beginne mit „+ Neuer Space“ in der Leiste: Der Space bringt seinen ersten Mega-Tab gleich mit."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs speichert die Adressen und Titel deiner Tabs im Chrome-Speicher auf diesem Computer, um sie zurückholen zu können, und sendet sie nirgendwohin."
   },
   "notesNeedFolder": {
-    "message": "Um Notizen zu behalten, wähl einen Ordner. Der Helfer hinter Einrichten ist optional, vorerst für Entwickler."
+    "message": "Um Notizen zu behalten, wähl einen Ordner auf diesem Computer. Am besten einen neuen, leeren. Chrome fragt dann, ob Mega Tabs dort Dateien bearbeiten darf: Drück auf „Zulassen“."
+  },
+  "notesAllowAgain": {
+    "message": "Deine Notizen liegen sicher im Ordner „$1“. Nach einem Neustart fragt Chrome erneut: Drück auf den Knopf und dann auf „Zulassen“."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 mit zusätzlichen Bedingungen"
@@ -1760,5 +1772,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 Fragen an dich"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs kann seit $1 nicht mehr speichern. Tabs, die du jetzt öffnest oder verschiebst, gehen verloren, wenn der Browser schließt. Schaffe Platz auf der Festplatte und exportiere dann in den Einstellungen eine Kopie."
   }
 }

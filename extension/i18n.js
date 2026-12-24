@@ -34,6 +34,23 @@ function trNodes(key, ...nodes) {
 // so the same text is right for an unpacked checkout and for the store build.
 const installCommand = () => `node install-host.js --id ${chrome.runtime.id}`;
 
+// The helper needs the nativeMessaging permission. The unpacked copy has it from the start; the Store build asks for it when a
+// person turns the helper on, and until then Chrome gives an extension page no connectNative and no sendNativeMessage.
+const hasNative = () => typeof chrome.runtime.connectNative === 'function';
+// sendNativeMessage that answers like a missing helper while there is no permission
+const sendNative = (host, msg) => (typeof chrome.runtime.sendNativeMessage === 'function' ? chrome.runtime.sendNativeMessage(host, msg) : Promise.reject(new Error('Specified native messaging host not found.')));
+// Asks for the permission. Call it first thing in a click: Chrome only asks within a user gesture. chrome.permissions.onAdded
+// tells every page and the service worker about a yes.
+const askNative = () => chrome.permissions.request({ permissions: ['nativeMessaging'] }).catch((e) => { console.warn('[megatabs] helper permission', e); return false; });
+
+// The yes just came, but Chrome may not give connectNative to a page or worker that is already running. One that still has none half
+// a second later starts anew: `anew` runs. A page reloads itself; the worker's part is in askbadge.js.
+const NATIVE_WAIT_MS = 500;
+const onNativeMissing = (anew) => globalThis.chrome?.permissions?.onAdded?.addListener((p) => {
+  if (p?.permissions?.includes('nativeMessaging')) setTimeout(() => { if (!hasNative()) anew(); }, NATIVE_WAIT_MS);
+});
+if (typeof document !== 'undefined') onNativeMissing(() => document.location.reload());
+
 // Sets the texts of a page: data-i18n the content, data-i18n-title the tooltip, data-i18n-label the accessible
 // name, data-i18n-placeholder the placeholder; and the language and the writing direction (rtl for ar, fa, he)
 function localize() {

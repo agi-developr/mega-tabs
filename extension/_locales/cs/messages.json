@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Prostory ukládají poznámky jako obyčejné soubory v $1. Chrome potřebuje malého pomocníka, aby je četl a zapisoval. Ve složce Mega Tabs spusťte $2 a stiskněte Zkusit znovu."
   },
+  "setupDeveloper": {
+    "message": "Pro vývojáře: pomocný program"
+  },
   "retryChecking": {
     "message": "Kontroluji…"
   },
@@ -1029,11 +1032,20 @@
   "welcomeOpenKey": {
     "message": "Panel otevřete kliknutím na ikonu Mega Tabs nebo stiskem $1."
   },
+  "welcomeSpace": {
+    "message": "Jeden prostor je jeden projekt: obsahuje megakarty a poznámky daného projektu."
+  },
   "welcomeWhat": {
-    "message": "Megakarta je sada karet, na kterou přepnete jedním krokem. Vytvořte ji v panelu tlačítkem + Nová megakarta."
+    "message": "Megakarta je sada karet, na kterou přepnete jedním krokem. Začněte tlačítkem „+ Nový prostor“ v panelu: prostor rovnou obsahuje první megakartu."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs ukládá adresy a názvy vašich karet do úložiště Chromu v tomto počítači, aby je mohl obnovit, a nikam je neposílá."
   },
   "notesNeedFolder": {
-    "message": "Chcete-li uchovávat poznámky, vyberte složku. Pomocník za tlačítkem Nastavit je volitelný, zatím pro vývojáře."
+    "message": "Chcete-li uchovávat poznámky, vyberte složku v tomto počítači. Nejlepší je nová, prázdná. Chrome se pak zeptá, jestli Mega Tabs smí upravovat soubory v této složce: klikněte na „Povolit“."
+  },
+  "notesAllowAgain": {
+    "message": "Vaše poznámky jsou v bezpečí ve složce „$1“. Po restartu se Chrome zeptá znovu: klikněte na tlačítko a pak na „Povolit“."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 s dodatečnými podmínkami"
@@ -1116,5 +1128,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 otázek pro vás"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs nemůže ukládat od $1. Karty, které teď otevřete nebo přesunete, se ztratí, pokud se prohlížeč zavře. Uvolněte místo na disku a potom v Nastavení exportujte kopii."
   }
 }

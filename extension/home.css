@@ -10,6 +10,9 @@ body.home { display: block; height: auto; min-height: 100%; padding: 48px 56px 6
   border: 1px solid var(--line); border-radius: 12px; background: var(--active-bg); line-height: 1.55;
 }
 .home #setup p, .home #welcome p { margin: 0 0 8px; }
+/* the one step of the Set up page looks like the Board's (board.css, .empty-card) */
+.home #setup-choose { padding: 8px 16px; border: 0; border-radius: 8px; background: var(--fg); color: var(--bg); font-weight: 600; font-family: inherit; }
+.home #setup-choose:hover { opacity: .88; }
 .home #welcome p:last-child { margin: 0; }
 .home #setup p:last-child { margin: 0; }
 .home code { font: 12.5px ui-monospace, "SF Mono", Menlo, monospace; padding: 1px 5px; border-radius: 5px; background: var(--hover); }

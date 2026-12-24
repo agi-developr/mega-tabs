@@ -47,6 +47,7 @@ const PanelZoom = (() => {
   let canArchive = false;
   let focusNext = null;    // what gets the keyboard focus after a move
   let scroll = { place: '', top: 0 };
+  let asked = null;        // in the drawer: the space whose square at the edge was clicked, until it is drawn
   let entering = null;     // the mega tab whose row was pressed: its contents open once it is the one shown
   let movedAt = 0;         // when the place shown last changed: the second click of a double click never lands on the new rows
 
@@ -121,6 +122,10 @@ const PanelZoom = (() => {
     focusNext = focus;
     render();
   }
+  // A square at the edge was clicked (sidepanel.js squaresPane): the next draw is at that space, a name that is no space changes nothing
+  function goTo(space) {
+    asked = space;
+  }
   const UP = '[data-ol-key="z:up"]';
   const spaceKey = (name) => `[data-ol-key="${CSS.escape('z:space:' + name)}"]`;
 
@@ -151,7 +156,8 @@ const PanelZoom = (() => {
 
   async function toSpace(name, view) {
     menu = null;
-    await swap(name, view, staleDraw());
+    const r = await swap(name, view, staleDraw(), !inDrawer);
+    if (r?.wsId) done();
     if (viewPick === name) go(SPACE, name, UP);   // it has no mega tab to bring up: its list is shown
   }
 
@@ -401,7 +407,10 @@ const PanelZoom = (() => {
         class: 'item page' + (i.active ? ' active' : ''), type: 'button', 'data-tab': String(i.id), title: i.url, 'aria-current': i.active ? 'page' : null,
         onclick: () => chrome.tabs.update(i.id, { active: true }).then(done, fail),
       }, icon('page'), el('span', { class: 'it' }, i.title)),
-      el('button', { class: 'z-ib z-x', type: 'button', 'data-ol-key': 'z:x:' + i.id, title: tr('zoomCloseTab', i.title), 'aria-label': tr('zoomCloseTab', i.title), onclick: () => closePage(i.id).catch(fail) }, icon('x')));
+      el('button', { class: 'z-ib z-x', type: 'button', 'data-ol-key': 'z:x:' + i.id, title: tr('zoomCloseTab', i.title), 'aria-label': tr('zoomCloseTab', i.title), onclick: (e) => {
+        if (e.detail > 1) return;   // the second click of a double click lands on the x of the next page
+        closePage(i.id).catch(fail);
+      } }, icon('x')));
   }
 
   function closedRow(i) {
@@ -428,6 +437,16 @@ const PanelZoom = (() => {
   function draw({ spaces, names, view, key }) {
     const cur = named();
     if (entering && cur?.id === entering) { level = MEGA; entering = null; }
+    if (asked !== null && names.includes(asked)) {
+      level = SPACE;
+      view = viewPick = asked;
+      menu = editing = field = entering = focusNext = null;
+      closing = runOn = runFocus = false;
+      if (bubble) bubble.left = true;
+      key = null;   // the focus stays on the square: the panel does not take it from the page
+      asked = null;
+    }
+    if (!saved) asked = null;
     const lv = levelFor({ picked: level, current: cur?.id, spaces: names.length });
     if (!saved && level === null) level = lv;
     const space = lv === MEGA ? split(cur.name).space : lv === SPACE ? view : null;
@@ -451,6 +470,7 @@ const PanelZoom = (() => {
     if (error) box.append(el('div', { class: 'error', role: 'alert' }, error));
     root.append(box, foot(cur));
     drawn = { level: lv, place, space };
+    tellSpace(space);
     if (scroll.place === place) box.scrollTop = scroll.top;
     if (run && runFocus && run.dataset.ask !== runLeft) { runFocus = false; runLeft = null; run.querySelector('.ask-answer')?.focus(); return; }
     const want = focusNext && root.querySelector(focusNext);
@@ -464,7 +484,7 @@ const PanelZoom = (() => {
 
   return {
     SPACES, SPACE, MEGA, levelFor, levelAfter, pressOn, pickerFor, needsTabFirst, opensAlong,
-    load, init, follow, along, press, draw, askText, tourSteps, typing: () => on && menu !== null,
+    load, init, goTo, follow, along, press, draw, askText, tourSteps, typing: () => on && menu !== null,
     get on() { return on; },
   };
 })();

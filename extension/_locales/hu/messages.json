@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "A terek a jegyzeteiket sima fájlként tárolják itt: $1. A Chrome-nak kis segítő kell az olvasásukhoz és írásukhoz. A Mega Tabs mappában futtassa: $2, majd nyomja meg az Újra gombot."
   },
+  "setupDeveloper": {
+    "message": "Fejlesztőknek: a segédprogram"
+  },
   "retryChecking": {
     "message": "Ellenőrzés…"
   },
@@ -1020,11 +1023,20 @@
   "welcomeOpenKey": {
     "message": "Kattintson a Mega Tabs ikonra, vagy nyomja meg ezt: $1, a panel megnyitásához."
   },
+  "welcomeSpace": {
+    "message": "Egy tér egy projekt: az adott projekt megalapjait és jegyzeteit tartalmazza."
+  },
   "welcomeWhat": {
-    "message": "A megalap egy lapkészlet, amelyre egyszerre vált át. Hozzon létre egyet a panelen az + Új megalap gombbal."
+    "message": "A megalap egy lapkészlet, amelyre egyszerre vált át. Kezdje a panelen a „+ Új tér” gombbal: a tér már az első megalapjával együtt jön létre."
+  },
+  "welcomeData": {
+    "message": "A Mega Tabs a lapok címét és nevét ezen a számítógépen, a Chrome tárhelyén őrzi, hogy vissza tudja hozni őket, és sehová sem küldi el."
   },
   "notesNeedFolder": {
-    "message": "A jegyzetek megtartásához válasszon egy mappát. A Beállítás mögötti segítő opcionális, egyelőre fejlesztőknek."
+    "message": "A jegyzetek megtartásához válasszon egy mappát ezen a számítógépen. A legjobb egy új, üres mappa. A Chrome ezután megkérdezi, hogy a Mega Tabs szerkesztheti-e az ottani fájlokat: nyomja meg az „Engedélyezés” gombot."
+  },
+  "notesAllowAgain": {
+    "message": "A jegyzetei biztonságban vannak a(z) „$1” mappában. Újraindítás után a Chrome újra rákérdez: nyomja meg a gombot, majd az „Engedélyezés” lehetőséget."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 további feltételekkel"
@@ -1101,5 +1113,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 kérdés neked"
+  },
+  "saveFailing": {
+    "message": "A Mega Tabs $1 óta nem tud menteni. A most megnyitott vagy áthelyezett lapok elvesznek, ha a böngésző bezárul. Szabadíts fel helyet a lemezen, majd exportálj egy másolatot a Beállításokban."
   }
 }

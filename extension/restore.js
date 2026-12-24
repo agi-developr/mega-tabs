@@ -142,6 +142,41 @@ async function keepFailed(wsId, failed) {
   await chrome.storage.local.set({ backup, backupPinned });
 }
 
+// Before a project is built from its saved pages: pages Chrome refused earlier (failed) wait with them again, so they are tried
+// now instead of staying where no screen shows them. Pins stay with the failed ones.
+async function requeueFailed(wsId) {
+  const { backup } = await getBackup();
+  const b = backup[wsId];
+  const again = b?.failed?.filter((e) => e.url && !e.p) || [];
+  if (!again.length) return;
+  b.later = [...(b.later || []), ...again];
+  b.failed = b.failed.filter((e) => !again.includes(e));
+  if (!b.failed.length) delete b.failed;
+  await chrome.storage.local.set({ backup }).catch(noteSaveError);   // no room: they stay with the refused ones, still stored
+}
+
+// A window that is given to a project with no window of its own: the project's saved pages wait to open in it, or the next save
+// would write the window's tabs over them
+async function savedToLater(wsId, windowId) {
+  const { stash, mains } = await scan();
+  const { sw, showing } = windowsOf(wsId, await sess(), stash, mains);
+  const win = mains.find((w) => w.id === windowId);
+  if (sw || showing.length || !win) return;
+  const saved = savedOf((await getBackup()).backup[wsId]);
+  if (!saved.length) return;
+  const open = movableTabsOf(win).map((t) => ({ url: urlOf(t) }));
+  await keepLater(wsId, missingIn(saved.map((e) => failedEntry(e, saved)), open), 'saved').catch((err) => owePages(wsId, err));
+}
+
+// The browser refused to write the waiting list (no room left): the project is noted in session storage, which has room of its own, and
+// the next save that works puts its saved pages on the waiting list together with everything else (snapshot). Until then the old
+// record stands, the window is assigned, and the other windows go on being saved.
+async function owePages(wsId, err) {
+  const { owed = [] } = await chrome.storage.session.get('owed');
+  await chrome.storage.session.set({ owed: [...new Set([...owed, wsId])] });
+  await noteSaveError(err);
+}
+
 // Bewahrt die von recreate zurückgestellten Einträge (later) in der Sicherung von wsId auf.
 // Dort stehen sie hinter den anderen (savedOf) und überstehen wie failed jeden Snapshot,
 // bis feedLater ihre Tabs anlegt. from sagt, woher die Liste für recreate kam:
@@ -166,6 +201,8 @@ async function keepLater(wsId, later, from = null) {
     }
   }
   b.later = from === 'saved' ? later : from === 'shown' ? [...later, ...old] : [...old, ...later];
+  // What left the waiting list and did not fail has a tab now: saved as open in the same write, so it is in a list at every moment
+  if (from === 'saved') (b.shown ??= []).push(...missingIn(old, b.failed || []));
   if (!b.later.length) delete b.later;
   await chrome.storage.local.set({ backup });
   // Falls kein Tab fertig lädt und feedLater deshalb nicht anstößt
@@ -232,6 +269,10 @@ async function feedInto(ws, windowId, have = [], gone = []) {
   const { backup } = await getBackup();
   const b = backup[ws];
   if (b) {
+    // the pages that just got a tab are saved as open in the same write that takes them off the waiting list
+    const { stash } = await scan();
+    const key = stash.get(ws)?.id === windowId ? 'stash' : 'shown';
+    (b[key] ??= []).push(...missingIn(list.slice(0, list.length - r.later.length), r.failed));
     if (r.later.length) b.later = r.later;
     else delete b.later;
     if (r.failed.length) b.failed = [...(b.failed || []), ...r.failed];
@@ -482,7 +523,7 @@ async function repairFromBackup(cfg, s, stash, mains) {
     const live = [...wins.flatMap(movableTabsOf), ...(sw ? stashTabsOf(sw) : [])];
     const shown = (b.shown || []).filter((e) => e.url);
     // Ohne die zurückgestellten Einträge: Sie fehlen nicht, feedLater legt sie an
-    const saved = [...shown, ...(b.stash || [])].filter((e) => e.url);
+    const saved = [...shown, ...(b.stash || [])].filter((e) => e.url && !e.off);
     let budget = saved.length - live.length;
     if (budget <= 0) continue;
     const match = align(

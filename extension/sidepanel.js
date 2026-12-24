@@ -19,6 +19,7 @@ const col = document.getElementById('col');
 const shell = document.getElementById('shell');
 let frame = null;    // the Board frame of Notes mode: made when Notes is shown and dropped when it is left (a hidden frame would
                      // still count as a second side panel document, and nothing should keep watching the folder from a closed view)
+let tourWaits = null;   // the first-run tour, while there is no space to point at
 let windowId = null;
 let state = null;
 let busy = false;
@@ -39,6 +40,7 @@ const moodOf = (space) => {
   return typeof l === 'string' ? l : (MOOD_TEXT[hueOf(space)] ? tr(MOOD_TEXT[hueOf(space)]) : '');
 };
 let lastCurrent;      // the mega tab that was shown at the last refresh
+let ownFolder = false; // a notes folder was picked in this browser: files are not off, even with no helper
 let info = null;      // what the host knows: { spaces: [{ name, megas, folder }], files: boolean }
 let introSeen = true; // the first-run hint is gone after the first switch
 let keptSeen = true;  // the one-time "your other tabs are kept" line has been read
@@ -173,13 +175,13 @@ function glanceFor(space) {
   if (!e || (!e.asking && Date.now() - e.at > GLANCE_MS)) {
     const was = e?.g ?? null;
     glanceKept.set(space, { g: was, at: e?.at ?? 0, asking: true });
-    chrome.runtime.sendNativeMessage(BUBBLE_HOST, { type: 'glance', space })
+    sendNative(BUBBLE_HOST, { type: 'glance', space })
       .then((r) => (r && !r.error ? r : null), () => null)
       .then((g) => {
         glanceKept.set(space, { g, at: Date.now(), asking: false });
         // `now` moves every time: compare what is drawn, not the clock
         const sig = (x) => JSON.stringify(x && { ...x, now: 0 });
-        if (sig(g) !== sig(was) && !typing()) render();
+        if (sig(g) !== sig(was)) drawSoon();
       });
   }
   return glanceKept.get(space).g;
@@ -250,6 +252,7 @@ function titlesOf(all, windowWs) {
 
 // What the host knows (folders under ~/Spaces); without it the panel still works from workspace names
 async function loadInfo() {
+  ownFolder = !!(await MegatabsStorage.folderKeep.load().catch(() => null));
   try {
     info = await mega('spaces');
   } catch {
@@ -267,7 +270,7 @@ function holdForNotes() {
     clearInterval(notesHeld);
     notesHeld = null;
     mode = 'tabs';
-    if (state && !typing()) render();
+    if (state) drawSoon();
   }, 250);
 }
 let modeHeld = false;   // the stored mode changed while the colour card's label was focused: shown when it loses focus
@@ -366,17 +369,18 @@ async function refresh() {
   try {
     state = await send({ type: 'state', windowId });
     saved = false;
+    // A switch (from here, a key or the menu) ends a space picked on the side: the panel follows the window
+    if (lastCurrent !== undefined && state.current !== lastCurrent) { viewPick = null; closedOpen = false; if (PanelZoom.on) PanelZoom.follow(lastCurrent); }
+    lastCurrent = state.current;
     titles = await loadTitles();
     await loadHow();
     closed = await mega('closed').catch(() => ({}));
     await loadOwn(stamp);
-    // A switch (from here, a key or the menu) ends a space picked on the side: the panel follows the window
-    if (lastCurrent !== undefined && state.current !== lastCurrent) { viewPick = null; closedOpen = false; if (PanelZoom.on) PanelZoom.follow(lastCurrent); }
-    lastCurrent = state.current;
   } catch (e) {
     error = String(e?.message || e);
   }
   render();
+  if (tourWaits && state.workspaces.some((w) => w.id === state.current && !isDefaultName(w.name))) { const go = tourWaits; tourWaits = null; go(true); }
 }
 
 // While a switch runs the panel keeps ONE pending action (last wins) for the callers that opt in with
@@ -392,7 +396,9 @@ async function act(fn, queued) {
   document.body.classList.add('busy');
   let failed = '';
   error = '';
+  const before = inDrawer || PanelZoom.on ? null : await chrome.windows?.getAll().then((l) => new Set(l.map((w) => w.id)), () => null);
   try { await fn(); if (PanelZoom.on) await PanelZoom.along(); } catch (e) { failed = String(e?.message || e); }
+  followInto(before).catch((e) => console.warn('[megatabs] the panel did not open in the new window', e));
   busy = false;
   document.body.classList.remove('busy');
   await refresh();
@@ -422,13 +428,28 @@ function el(tag, props = {}, ...kids) {
 }
 
 // onCancel: what to do when the input is left empty or with Esc (default: draw again)
+const PANEL = Math.random().toString(36).slice(2);
 function nameInput(placeholder, initial, onDone, onCancel) {
   const input = el('input', { class: 'inline', placeholder, 'aria-label': placeholder });
-  input.value = initial || '';
+  // the panel or the drawer can close under an open field: the words wait here for the same field opened again; an ended field keeps none.
+  // They have one owner: opened in another window's panel they move there, and the field here closes unsaved (one name, one project)
+  const keep = 'megaNameKept:' + JSON.stringify([editing, field]);
+  const kept = JSON.parse(localStorage.getItem(keep) || 'null')?.[1] ?? null;
+  let put = null;
+  const store = () => { put = JSON.stringify([PANEL, input.value]); localStorage.setItem(keep, put); };
+  input.value = kept ?? (initial || '');
+  if (kept !== null) store();
+  input.addEventListener('input', store);
   let done = false;
+  const asked = editing, askedField = field;
+  const me = { input, wanted: () => editing === asked && field === askedField, keep, lose: () => finish(false) };
+  openField = me;
   const finish = (save, how) => {
     if (done) return;
     done = true;
+    if (put !== null && localStorage.getItem(keep) !== put) save = false;   // moved to another panel, or already used there
+    else localStorage.removeItem(keep);
+    if (openField === me) openField = null;
     editing = null;
     const v = input.value.trim();
     if (save && v) onDone(v, how);
@@ -439,8 +460,8 @@ function nameInput(placeholder, initial, onDone, onCancel) {
     if (e.key === 'Enter') finish(true, 'enter');
     if (e.key === 'Escape') finish(false);
   });
-  input.addEventListener('blur', () => finish(true, 'blur'));
-  Promise.resolve().then(() => { input.focus(); input.select(); });
+  input.addEventListener('blur', () => { if (!windowLeft(input)) finish(true, 'blur'); else if (['', initial].includes(input.value.trim())) finish(false); });   // nothing typed: closed, so it holds nothing back
+  Promise.resolve().then(() => { input.focus(); if (kept === null) input.select(); else input.setSelectionRange(kept.length, kept.length); });   // kept words: the next key goes on after them
   return input;
 }
 
@@ -452,7 +473,16 @@ function keptDone() {
 }
 
 // Opens a mega tab from this panel; in the drawer, the window it now shows in keeps the drawer out (a hide answers no window)
-const showPinned = (wsId) => send({ type: 'show', windowId, wsId }).then((r) => (inDrawer && r?.windowId !== undefined ? mega('drawerPin', { windowId: r.windowId, set: true }).catch(() => {}) : null));
+// A window made by a press in this panel has no panel, and the panel is the only way back: it opens there
+// from the same press, whichever button it was (act). The drawer follows by its own pin.
+async function followInto(before) {
+  if (inDrawer || !before || !chrome.sidePanel?.open) return;
+  const made = (await chrome.windows.getAll()).filter((w) => w.type === 'normal' && w.state !== 'minimized' && !before.has(w.id));
+  const w = made.find((x) => x.focused) || made.at(-1);
+  if (w) await chrome.sidePanel.open({ windowId: w.id });
+}
+// (beside the squares at the edge nothing is kept out by a choice: the panel goes)
+const showPinned = (wsId) => send({ type: 'show', windowId, wsId }).then((r) => (PanelZoom.on ? choseMega(r) : inDrawer && r?.windowId !== undefined ? mega('drawerPin', { windowId: r.windowId, set: true }).catch(() => {}) : null));
 
 // how: 'enter' also opens the new mega tab, so the next site lands in it; 'blur' only creates it,
 // so a click elsewhere never moves the window's tabs away
@@ -510,7 +540,7 @@ let runLeft = null;   // the ask the user just answered: a draw that still shows
 const linkUrl = (v) => { try { const u = new URL(v); return u.protocol === 'https:' && !u.username && !u.password && u.hostname ? u : null; } catch { return null; } };
 // S6 pay line: the card shows what the user is asked to pay and where; the link opens only on the user's click (a plain https anchor, never pre-filled), and "I paid" is the user's own press.
 const payUrl = (p) => { try { const u = new URL(p?.url); return u.protocol === 'https:' && !u.username && !u.password && u.hostname && typeof p.amount === 'number' ? u : null; } catch { return null; } };
-const askHost = (m) => chrome.runtime.sendNativeMessage(ASK_HOST, m).then((r) => { if (!r || r.error) throw Object.assign(new Error(r?.message || 'no answer'), { code: r?.error }); return r; });
+const askHost = (m) => sendNative(ASK_HOST, m).then((r) => { if (!r || r.error) throw Object.assign(new Error(r?.message || 'no answer'), { code: r?.error }); return r; });
 async function loadAsks() {
   let list;
   try { list = (await askHost({ type: 'roomasks' })).asks || []; } catch { return; } // an older helper, or none: no asks, nothing drawn
@@ -523,7 +553,7 @@ async function loadAsks() {
   asksSig = sig;
   if (askOpen !== null && !asks.some((a) => askKey(a.space, a.mega) === askOpen)) askOpen = null;
   if (!askTyping() && !PanelZoom.typing()) render();
-  else refreshRunCounts(); // typing in a box: no redraw, but a new ask still joins the count
+  else { refreshOwed = true; refreshRunCounts(); } // typing in a box: no redraw until the user leaves it, but a new ask still joins the count
 }
 // The counts on the run line and the run head change in place, so a new ask counts at once without moving the user's card, text or cursor
 function refreshRunCounts() {
@@ -560,6 +590,7 @@ function askCard(a) {
       onkeydown: (e) => { if (runOn && e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); send(); } }, // the speed run only
     });
     box.value = askDrafts.get(a.id) || '';
+    holdWhileIn(box, () => !!box.value);
     // In the speed run the next card gets the cursor once this answer is in; a failed save keeps this card, the user's text and the user's cursor
     const answer = async (msg, done) => {
       if (runOn) { runFocus = true; runLeft = a.id; box.blur(); }
@@ -663,7 +694,7 @@ async function loadAiTab() {
   aiSig = sig;
   aiTab = t;
   if (t.exists && !info?.spaces?.some((x) => x.name === 'AI')) await loadInfo(); // the helper may just have made the AI folder: the rail learns of it
-  if (!askTyping()) render();
+  if (!askTyping()) render(); else refreshOwed = true;
 }
 const aiWhen = (at) => {
   const d = new Date(at);
@@ -847,7 +878,7 @@ function openBubble(parts) {
 const roomHas = new Map(); // key -> { has, at, asking }
 const ROOM_HAS_MS = 4000;
 async function askRoomHas(space, folder) {
-  const ask = (m) => chrome.runtime.sendNativeMessage(BUBBLE_HOST, m).then((r) => { if (!r || r.error) throw Object.assign(new Error(r?.message || 'no answer'), { code: r?.error }); return r; });
+  const ask = (m) => sendNative(BUBBLE_HOST, m).then((r) => { if (!r || r.error) throw Object.assign(new Error(r?.message || 'no answer'), { code: r?.error }); return r; });
   const at = { space, ...(folder ? { folder } : {}) };
   const full = (doc) => (doc?.nodes || []).some((n) => n?.x3d?.kind !== 'sketch' || (n.x3d.strokes || []).length > 0);
   try {
@@ -895,7 +926,7 @@ function roomShown(view, megas) {
 let roomWatch = null; // { space, port }
 const watchFailed = new Map(); // space -> time
 function watchRoom(space) {
-  if (roomWatch?.space === space || Date.now() - (watchFailed.get(space) || 0) < 30000) return;
+  if (!hasNative() || roomWatch?.space === space || Date.now() - (watchFailed.get(space) || 0) < 30000) return;
   unwatchRoom();
   let port;
   try { port = chrome.runtime.connectNative(BUBBLE_HOST); } catch { watchFailed.set(space, Date.now()); return; }
@@ -950,7 +981,7 @@ async function syncBubble(reenter = false) {
   // The host lists a space and one folder level below it: a space's rooms are its folders; a mega tab's room has none inside
   if (space && !folder) {
     try {
-      const r = await chrome.runtime.sendNativeMessage(BUBBLE_HOST, { type: 'list', space });
+      const r = await sendNative(BUBBLE_HOST, { type: 'list', space });
       // Most recently changed first (the newest file in each room), so the 12 shown at rest are the live ones
       const last = (x) => Math.max(0, ...(x.files || []).map((f) => f.mtime || 0));
       kids = (r?.folders || []).slice().sort((a, b) => last(b) - last(a) || a.folder.localeCompare(b.folder)).map((x) => x.folder);
@@ -1057,7 +1088,7 @@ function viewedSpace(spaces, names) {
 // A click on a space: its last used mega tab is shown, or, with none, its mega tabs are listed to choose from.
 // In the drawer one click always goes somewhere: with none used, the first is shown, never a list first; the window it
 // shows in keeps the drawer out.
-async function swap(name, view, stale = false) {
+async function swap(name, view, stale = false, keep = true) {   // keep false: beside the squares at the edge (panel-zoom.js toSpace)
   field = null;
   palette = false;
   if (bubble) bubble.left = true; // a rail click in room mode shows the normal panel (the room tab stays)
@@ -1068,10 +1099,11 @@ async function swap(name, view, stale = false) {
   await act(async () => {
     if (stale && !(await stillThere((w) => !isDefaultName(w.name) && split(w.name).space === name))) return;
     r = await mega('swapSpace', { windowId, space: name, ...(inDrawer ? { open: true } : {}) });
-    if (r.windowId !== undefined) await mega('drawerPin', { windowId: r.windowId, set: true }).catch(() => {});
+    if (keep && r.windowId !== undefined) await mega('drawerPin', { windowId: r.windowId, set: true }).catch(() => {});
   });
   if (r) viewPick = r.wsId ? null : name;
   render();
+  return r;
 }
 
 async function newSpace(name) {
@@ -1114,6 +1146,7 @@ function colorCard(view) {
     })));
   const input = el('input', { class: 'inline mood-input', placeholder: tr('moodLabel'), 'aria-label': tr('moodLabel'), maxlength: '24' });
   input.value = moodOf(view);
+  holdWhileIn(input, () => palette);
   input.addEventListener('focusout', () => { if (modeHeld) { modeHeld = false; setTimeout(() => { if (!typing() || palette) render(); }, 0); } });
   input.addEventListener('change', () => {
     const v = input.value.trim();
@@ -1258,7 +1291,7 @@ function notesFor(space, mega) {
   if (!e || (!e.asking && Date.now() - e.at > NOTES_MS)) {
     const was = e?.notes ?? [];
     notesKept.set(key, { notes: was, at: e?.at ?? 0, asking: true });
-    chrome.runtime.sendNativeMessage(BUBBLE_HOST, { type: 'list', space })
+    sendNative(BUBBLE_HOST, { type: 'list', space })
       .then((r) => (r && !r.error ? PanelList.notesOf(r, mega) : []), () => [])
       .then((notes) => {
         notesKept.set(key, { notes, at: Date.now(), asking: false });
@@ -1343,7 +1376,9 @@ function fitHead(head) {
   if (!head?.isConnected) return;
   head.classList.remove('narrow');
   const n = head.querySelector('.sname');
-  if (n && head.querySelector('.compass') && n.scrollWidth > n.clientWidth + 1) head.classList.add('narrow');
+  const cut = () => n && n.scrollWidth > n.clientWidth;   // no slack: one pixel over already draws "Ca…" (run 4)
+  if (head.querySelector('.compass') && cut()) head.classList.add('narrow');
+  head.classList.toggle('tight', !!cut()); // still cut short: the name matters more than its label
 }
 addEventListener('resize', () => fitHead(root.querySelector('section.space > .space-head')));
 function colorDot(view) {
@@ -1453,6 +1488,27 @@ function appendKept(box) {
 
 // A name is being typed: a redraw would take it away
 const typing = () => !!editing || !!field || (palette && (!panelOne || oneOnly)) || askTyping() || PanelZoom.typing();
+// render() itself waits while a field is open, whoever calls it: replacing the field would drop its words, or save half a name (its
+// blur saves). Open = on the page, not ended (Enter, Esc, blur) and still the one asked for. What waited runs when the field ends.
+let openField = null;      // { input, wanted() }
+let refreshOwed = false;   // something changed while the user typed: read again at the first draw after it
+const fieldOpen = () => !!openField && openField.input.isConnected && openField.wanted();
+const drawSoon = () => { if (typing()) refreshOwed = true; else render(); };
+const readSoon = () => { if (typing()) refreshOwed = true; else refresh(); };
+// The words of the open field were taken over, sent or dropped in another panel (a storage event only comes from another page)
+addEventListener('storage', (e) => { if (e.key && e.key === openField?.keep) openField.lose(); });
+// The window lost the focus, not the field: it is still where the keys go when the user comes back, so nothing is saved or redrawn
+const windowLeft = (input) => document.activeElement === input;
+// A box that is only open while the cursor is in it (the colour's label, an answer)
+function holdWhileIn(input, wanted) {
+  const me = { input, wanted };
+  input.addEventListener('focusin', () => { openField = me; });
+  input.addEventListener('focusout', () => {
+    if (windowLeft(input)) return;
+    if (openField === me) openField = null;
+    if (redrawOwed || refreshOwed) setTimeout(render, 0);
+  });
+}
 
 // Where the keyboard focus is, so a redraw does not lose it
 function focusKey() {
@@ -1467,6 +1523,7 @@ function focusKey() {
   if (a.classList.contains('mode')) return a.classList.contains('notes') ? '.mode.notes' : '.mode.tabs';
   const row = a.closest('.mega[data-id]');
   if (row) return `.mega[data-id="${row.dataset.id}"] .${a.classList.contains('close') ? 'close' : a.classList.contains('archive') ? 'archive' : 'name'}`;
+  if (a.classList.contains('ask-send') || a.classList.contains('ask-paid')) return `.ask[data-id="${CSS.escape(a.closest('.ask').dataset.id)}"] .${a.classList.contains('ask-send') ? 'ask-send' : 'ask-paid'}`;
   if (a.classList.contains('add')) return '.add';
   if (a.classList.contains('back')) return '.back';
   if (a.classList.contains('closed-more')) return '.closed-more';
@@ -1506,7 +1563,9 @@ for (const type of ['pointerup', 'pointercancel']) document.addEventListener(typ
 addEventListener('blur', releasePress);
 
 function render() {
-  if (pressed) { redrawOwed = true; return; }
+  if (pressed || fieldOpen()) { redrawOwed = true; return; }
+  redrawOwed = false;
+  if (refreshOwed && !typing()) { refreshOwed = false; setTimeout(refresh, 0); }
   const key = focusKey();
   root.replaceChildren();
   rail.replaceChildren();
@@ -1516,7 +1575,7 @@ function render() {
   const { spaces, open } = groups();
   const names = spaceNames(spaces);
   const view = viewedSpace(spaces, names);
-  if (PanelZoom.on) { syncNotes(null, []); PanelZoom.draw({ spaces, names, view, key }); return; }
+  if (PanelZoom.on) { syncNotes(null, []); PanelZoom.draw({ spaces, names, view, key }); sayHold(); return; }
   col.dataset.hue = view ? hueOf(view) : 'none';
   renderRail(names, view);
   { const pin = pinLineEl(); if (pin) root.append(pin); }   // PINHINT: above the edge line
@@ -1556,7 +1615,7 @@ function render() {
   } else {
     root.append(el('section', { class: 'space' },
       el('div', { class: 'space-head' }, el('span', {}, tr('spaces'))),
-      el('p', { class: 'empty' }, tr('noSpaces') + ' ',
+      el('p', { class: 'empty' }, `${tr('noSpaces')} ${tr('welcomeSpace')} `,
         el('button', { class: 'quiet add', type: 'button', onclick: () => { field = { renaming: null, adding: true }; render(); } }, tr('newSpace')))));
     if (fieldNode) root.firstChild.append(fieldNode);
   }
@@ -1573,7 +1632,7 @@ function render() {
   if (state.deleted?.length) {
     root.append(el('button', { class: 'quiet', type: 'button', onclick: () => act(() => megaCall('undoClose')) }, tr('undoClose')));
   }
-  if (info && info.files === false && !OneList.on) {   // one place says it at the top of its list
+  if (info && info.files === false && !ownFolder && !OneList.on) {   // one place says it at the top of its list
     root.append(el('p', { class: 'dim files-off' }, tr('filesOffLead') + ' ',
       el('button', { class: 'quiet', type: 'button', onclick: () => openHome('#setup') }, tr('setUp'))));
   }
@@ -1638,6 +1697,49 @@ function drawerChrome() {
   document.documentElement.addEventListener('mouseenter', () => tellDrawer('in'));
 }
 
+// The zoom panel in the drawer stands beside the squares at the edge (edge-content.js, squares). The page says which square was
+// clicked, now and at every later click. A web page around the frame can say it too: it only changes which space is shown.
+let besideSquares = false, pointerIn = false, holding = false, toldSpace;
+const choseMega = (r) => { if (inDrawer && r?.windowId !== undefined) tellDrawer('done'); };
+function squaresPane() {
+  besideSquares = true;
+  document.documentElement.addEventListener('mouseleave', () => { pointerIn = false; });
+  document.documentElement.addEventListener('mouseenter', () => { pointerIn = true; });
+  for (const type of ['focusin', 'input']) document.addEventListener(type, sayHold);
+  document.addEventListener('focusout', () => setTimeout(sayHold, 200));   // a name field left empty goes 150 ms after its focus (one-list.js)
+  return new Promise((ready) => {
+    setTimeout(ready, 200);   // a page that does not answer: the panel picks its place
+    window.addEventListener('message', (e) => {
+      if (e.source !== parent || typeof e.data !== 'object' || e.data === null || !('megaSpace' in e.data)) return;
+      if (typeof e.data.megaSpace === 'string') {
+        toldSpace = undefined;
+        PanelZoom.goTo(e.data.megaSpace);
+        if (state) render();
+      }
+      ready();
+    });
+    tellDrawer('ready');
+  });
+}
+// Something typed that would be lost: a field the user is in, one that holds text the user typed, or an answer not sent yet
+function typedText() {
+  if ([...askDrafts.values()].some((v) => v.trim())) return true;
+  return [...document.querySelectorAll('input, textarea')].some((n) => (n === document.activeElement && document.hasFocus()) || (n.value.trim() && n.value !== n.defaultValue && !n.classList.contains('mood-input')));
+}
+function sayHold() {
+  if (!besideSquares || typedText() === holding) return;
+  holding = !holding;
+  tellDrawer(holding ? 'hold' : 'free');
+  if (!holding && !pointerIn) tellDrawer('out');
+}
+// The space shown, for the mark on its square. Not by postMessage: the page around the frame reads those, and a name is the user's.
+async function tellSpace(space) {
+  if (!besideSquares || space === toldSpace) return;
+  toldSpace = space;
+  const tab = await chrome.tabs.getCurrent();
+  if (tab) await chrome.tabs.sendMessage(tab.id, { megaEdge: 'space', space }).catch(() => {});   // the page is gone: nothing to mark
+}
+
 (async () => {
   localize();
   if (inDrawer) drawerChrome();
@@ -1646,9 +1748,10 @@ function drawerChrome() {
   const listing = Promise.all([OneList.load(), PanelZoom.load()]);
   windowId = Number(new URLSearchParams(location.search).get('window')) || (await chrome.windows.getCurrent()).id;
   await listing;   // before the first draw: it decides the layout
+  if (PanelZoom.on && inDrawer) await squaresPane();
   if (PanelZoom.on) OneList.serve();
   PanelZoom.init();
-  OneList.init({ el, root, windowId, inDrawer, openPage, render: () => { if (!typing()) render(); },
+  OneList.init({ el, root, windowId, inDrawer, openPage, render: drawSoon,
     done: () => { if (inDrawer) tellDrawer('done'); }, fail: (e) => { error = String(e?.message || e); render(); } });
   await drawSaved(reading);   // before anything wakes the worker, and before the listeners below: nothing newer can be on screen yet
   if (inDrawer) mega('drawerPin', { windowId }).then((r) => { drawerPinned = !!r?.pinned; keepLabel(); }, () => {});   // only now is the window known
@@ -1668,47 +1771,51 @@ function drawerChrome() {
         mode = m;
         // a name being typed or a drag in progress is not redrawn under the hand: the new mode shows at the next redraw
         if (state && !(editing || field || askTyping() || drag?.on || document.activeElement?.classList?.contains('mood-input'))) render();
-        else if (document.activeElement?.classList?.contains('mood-input')) modeHeld = true;
+        else { refreshOwed = true; if (document.activeElement?.classList?.contains('mood-input')) modeHeld = true; }
       }
     }
     // a rename (workspaces, written after the folder moved), new space or delete made in another panel: the folder list behind the rail is read again
     if (area === 'local' && (changes.megaNames || changes.workspaces || changes.megaOpened)) {
-      loadInfo().then(() => { if (!typing() && !drag?.on) render(); });
+      loadInfo().then(() => { if (!drag?.on) drawSoon(); });
     }
-    if (!typing()) refresh();
+    readSoon();
   });
   for (const ev of [chrome.tabs.onCreated, chrome.tabs.onRemoved, chrome.windows.onFocusChanged]) {
-    ev.addListener(() => { if (!typing()) refresh(); });
+    ev.addListener(readSoon);
   }
   // Window titles change as pages load; refresh quietly after they settle.
   let titleTimer;
   chrome.tabs.onUpdated.addListener((_id, change) => {
     if (!change.title) return;
     clearTimeout(titleTimer);
-    titleTimer = setTimeout(() => { if (!typing()) refresh(); }, 400);
+    titleTimer = setTimeout(readSoon, 400);
   });
   await send({ type: 'seed' }).catch(() => {});   // first run only: the Me starter space
   await Promise.all([refresh(), loadInfo(), loadSectionsSwitch(), loadAiSwitch(), loadGlanceSwitch(), loadEdgeLine(), loadPinLine()]);
   // the edge switched in Settings (or by the line) redraws the line
   chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.megaEdge) loadEdgeLine().then(render, () => {}); });
+  // a notes folder chosen on the Board or the Set up page (storage.js): "Files are off" goes at once
+  chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.megaFolderAt) loadInfo().then(render, () => {}); });
   render();
   // first run only: three steps, a space, a mega tab, the Board (tour.js); never in the drawer
   const zoomSteps = PanelZoom.on ? PanelZoom.tourSteps() : null;
-  if (!inDrawer && zoomSteps?.length !== 0) Tour.maybeStart(zoomSteps || [
+  const tour = (ready) => zoomSteps?.length === 0 ? null : Tour.maybeStart(zoomSteps || [
     { sel: "#rail .swap", text: tr('tourSpace') },
     { sel: ".mega", text: tr('tourMega') },
     { sel: "button.quiet.board", text: tr('tourBoard') },
-  ]).catch(() => {});
+  ], ready).catch(() => {});
+  // with no space yet it waits until this window shows the first one (refresh)
+  if (!inDrawer) { const ready = state.workspaces.some((w) => !isDefaultName(w.name)); tour(ready); if (!ready) tourWaits = tour; }
   // Room mode follows the active tab of this window and the bubble page's address (a hash change arrives as a url change)
   chrome.tabs.onActivated.addListener((x) => { if (x.windowId === windowId) syncBubble(true); });
   // The page marked as the one in front follows the window (panel switch on; a moved tab changes the order too)
-  for (const ev of [chrome.tabs.onActivated, chrome.tabs.onMoved]) ev.addListener(() => { if (panelOne && !typing()) refresh(); });
+  for (const ev of [chrome.tabs.onActivated, chrome.tabs.onMoved]) ev.addListener(() => { if (panelOne) readSoon(); });
   chrome.tabs.onUpdated.addListener((_id, change, tab) => {
     if (!change.url || tab.windowId !== windowId) return;
     syncBubble();
     // switch on: a page's address is what the list shows, and a reader's hash says which note row is current (a note picked
     // in the reader, or the panel moving the open reader to another note, changes only the hash, never the title)
-    if (panelOne && !typing()) refresh();
+    if (panelOne) readSoon();
   });
   chrome.tabs.onRemoved.addListener(() => syncBubble());
   syncBubble();

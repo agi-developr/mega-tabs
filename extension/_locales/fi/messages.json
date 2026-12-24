@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Tilat tallentavat muistiinpanonsa tavallisina tiedostoina kansioon $1. Chrome tarvitsee pienen apuohjelman niiden lukemiseen ja kirjoittamiseen. Suorita Mega Tabs -kansiossa $2 ja paina Yritä uudelleen."
   },
+  "setupDeveloper": {
+    "message": "Kehittäjille: apuohjelma"
+  },
   "retryChecking": {
     "message": "Tarkistetaan…"
   },
@@ -1020,11 +1023,20 @@
   "welcomeOpenKey": {
     "message": "Avaa Mega Tabs -paneeli napsauttamalla Mega Tabs -kuvaketta tai painamalla $1."
   },
+  "welcomeSpace": {
+    "message": "Tila on yksi projekti: siinä ovat kyseisen projektin megavälilehdet ja muistiinpanot."
+  },
   "welcomeWhat": {
-    "message": "Megavälilehti on välilehtijoukko, johon vaihdat kerralla. Luo sellainen paneelissa painikkeella + Uusi megavälilehti."
+    "message": "Megavälilehti on välilehtijoukko, johon vaihdat kerralla. Aloita paneelin painikkeella ”+ Uusi tila”: tilassa on valmiina sen ensimmäinen megavälilehti."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs säilyttää välilehtiesi osoitteet ja otsikot Chromen tallennustilassa tällä tietokoneella, jotta se voi palauttaa ne, eikä lähetä niitä minnekään."
   },
   "notesNeedFolder": {
-    "message": "Jos haluat tallentaa muistiinpanoja, valitse kansio. Asetukset-kohdan takana oleva apuohjelma on valinnainen, toistaiseksi kehittäjille."
+    "message": "Jos haluat tallentaa muistiinpanoja, valitse kansio tältä tietokoneelta. Uusi, tyhjä kansio on paras. Sitten Chrome kysyy, saako Mega Tabs muokata siellä olevia tiedostoja: paina Salli."
+  },
+  "notesAllowAgain": {
+    "message": "Muistiinpanosi ovat turvassa kansiossa \"$1\". Uudelleenkäynnistyksen jälkeen Chrome kysyy uudelleen: paina painiketta ja sitten Salli."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 lisäehdoilla"
@@ -1101,5 +1113,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 kysymystä sinulle"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs ei ole voinut tallentaa ajankohdan $1 jälkeen. Nyt avaamasi tai siirtämäsi välilehdet katoavat, jos selain sulkeutuu. Vapauta levytilaa ja vie sitten kopio asetuksista."
   }
 }

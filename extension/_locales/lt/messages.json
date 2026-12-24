@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Erdvės užrašus saugo kaip paprastus failus aplanke $1. „Chrome“ reikia mažo pagalbininko jiems skaityti ir rašyti. Aplanke Mega Tabs paleiskite $2 ir paspauskite Bandyti dar kartą."
   },
+  "setupDeveloper": {
+    "message": "Kūrėjams: pagalbinė programa"
+  },
   "retryChecking": {
     "message": "Tikrinama…"
   },
@@ -1029,11 +1032,20 @@
   "welcomeOpenKey": {
     "message": "Spustelėkite Mega Tabs piktogramą arba paspauskite $1, kad atidarytumėte jos skydelį."
   },
+  "welcomeSpace": {
+    "message": "Viena erdvė yra vienas projektas: joje laikomos to projekto megakortelės ir užrašai."
+  },
   "welcomeWhat": {
-    "message": "Megakortelė yra kortelių rinkinys, į kurį persijungiate vienu žingsniu. Sukurkite ją skydelyje paspausdami + Nauja megakortelė."
+    "message": "Megakortelė yra kortelių rinkinys, į kurį persijungiate vienu žingsniu. Pradėkite skydelyje nuo „+ Nauja erdvė“: erdvė sukuriama su pirmąja megakortele."
+  },
+  "welcomeData": {
+    "message": "„Mega Tabs“ saugo jūsų skirtukų adresus ir pavadinimus „Chrome“ saugykloje šiame kompiuteryje, kad galėtų juos sugrąžinti, ir niekur jų nesiunčia."
   },
   "notesNeedFolder": {
-    "message": "Norėdami saugoti užrašus, pasirinkite aplanką. Pagalbininkas už Nustatyti neprivalomas, kol kas skirtas kūrėjams."
+    "message": "Norėdami saugoti užrašus, pasirinkite aplanką šiame kompiuteryje. Geriausia naują, tuščią. Tada „Chrome“ paklaus, ar Mega Tabs gali redaguoti ten esančius failus: paspauskite „Leisti“."
+  },
+  "notesAllowAgain": {
+    "message": "Jūsų užrašai saugūs aplanke „$1“. Paleidus iš naujo „Chrome“ klausia dar kartą: paspauskite mygtuką, tada „Leisti“."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 su papildomomis sąlygomis"
@@ -1116,5 +1128,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 klausimų jums"
+  },
+  "saveFailing": {
+    "message": "„Mega Tabs“ negali išsaugoti nuo $1. Dabar atidaryti ar perkelti skirtukai dings, jei naršyklė užsidarys. Atlaisvinkite vietos diske, tada nustatymuose eksportuokite kopiją."
   }
 }

@@ -151,6 +151,8 @@
   let seq = 0;
   const wait = new Map();
   function host(type, args = {}) {
+    // no permission for the helper (the Store build until it is asked for): answered like a helper that is not installed
+    if (!port && typeof chrome.runtime.connectNative !== 'function') return Promise.reject(Object.assign(new Error('Specified native messaging host not found.'), { code: 'offline' }));
     if (!port) {
       port = chrome.runtime.connectNative(HOST);
       port.onMessage.addListener((m) => {
@@ -656,15 +658,24 @@
     if (id && !(named && (named.x3d?.by === 'ai' || named.x3d?.made))) throw bad(`${id} is not a thing the AI or a maker made`);
     const acts = [...doc.nodes.filter((n) => n.x3d?.by === 'ai').map(actOf), ...doc.edges.filter((e) => e.x3d?.by === 'ai').map(actOf)];
     if (!acts.length && !named) throw bad("nothing of the AI's to undo");
-    const last = named ? actOf(named) : Math.max(...acts);
-    const node = named || doc.nodes.find((n) => n.x3d?.by === 'ai' && actOf(n) === last) || null;
+    // The I key names one thing: that one goes and nothing else, also out of a topic's room, and it goes as X takes a thing out, so U and
+    // "Put back" bring it back with its lines and its stop on the path. Only an undo that names nothing takes the whole last act.
+    if (named) {
+      const hisLine = doc.edges.find((e) => e.x3d?.by === 'him' && (e.fromNode === id || e.toNode === id));
+      if (hisLine) throw bad(`undo would remove a line the user drew, ${hisLine.id}; it stops here`);
+      const title = String(named.x3d?.title ?? named.text ?? named.file?.split('/').pop() ?? id).slice(0, 90);
+      const r = await his(from, doc, { op: 'remove', id }, rev);
+      return { undone: r.removed, act: actOf(named), rev: r.rev, title };
+    }
+    const last = Math.max(...acts);
+    const node = doc.nodes.find((n) => n.x3d?.by === 'ai' && actOf(n) === last) || null;
     // a batch is one act (the door's bubbleUndo): one undo takes out all its things that are still the AI's. One the user moved is the user's (/move) and stays, and a topic's path keeps its stop
     const batch = node?.x3d?.batch;
     const nodes = batch ? doc.nodes.filter((n) => n === node || (n.x3d?.batch === batch && n.x3d.by === 'ai')) : node ? [node] : [];
     const gone = new Set(nodes.map((n) => n.id));
-    const edges = doc.edges.filter((e) => (!named && e.x3d?.by === 'ai' && actOf(e) === last) || gone.has(e.fromNode) || gone.has(e.toNode));
-    const his = edges.find((e) => e.x3d?.by === 'him');
-    if (his) throw bad(`undo would remove a line the user drew, ${his.id}; it stops here`);
+    const edges = doc.edges.filter((e) => (e.x3d?.by === 'ai' && actOf(e) === last) || gone.has(e.fromNode) || gone.has(e.toNode));
+    const hisEdge = edges.find((e) => e.x3d?.by === 'him');
+    if (hisEdge) throw bad(`undo would remove a line the user drew, ${hisEdge.id}; it stops here`);
     doc.nodes = doc.nodes.filter((n) => !gone.has(n.id));
     doc.edges = doc.edges.filter((e) => !edges.includes(e));
     if (batch && doc['x-aidoor'].topic?.batch === batch) {
@@ -788,7 +799,26 @@
   const json = (v, status = 200) => new Response(JSON.stringify(v), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
   const seeding = new Map();
 
+  // The yes to the helper arrives while this room is open (Settings, the notes page or the panel asked): see BubbleStore.adopt. When
+  // Chrome gives a running page no way to the helper, the page starts anew, once nothing is being saved and no line is being drawn
+  let saving = 0;
+  let pressed = false;
+  for (const [type, on] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) addEventListener(type, () => { pressed = on; }, true);
+  chrome.permissions?.onAdded?.addListener(async (p) => {
+    if (!p?.permissions?.includes('nativeMessaging')) return;
+    const has = () => typeof chrome.runtime.connectNative === 'function';
+    for (let i = 0; i < 5 && !has(); i++) await new Promise((r) => setTimeout(r, 100));
+    if (has()) return BubbleStore.adopt(host, held || roomNow()).then(() => dispatchEvent(new Event('megatabs:bubble-pull')), (e) => console.warn('[bubble] going over to the helper', e.message));
+    for (let still = 0; still < 3; still = saving || pressed ? 0 : still + 1) await new Promise((r) => setTimeout(r, 100));
+    location.reload();
+  });
   async function door(url, init) {
+    const post = String(init?.method).toUpperCase() === 'POST';
+    if (post) saving++;
+    try { return await doorOf(url, init); } finally { if (post) saving--; }
+  }
+
+  async function doorOf(url, init) {
     const u = new URL(url);
     const method = (init?.method || 'GET').toUpperCase();
     // the Pro gate (section 2b): a room past the free ones is not read, seeded or written until Pro (402); off: nothing here runs
@@ -991,6 +1021,7 @@
       a.style.cssText = 'position:fixed;inset-inline-end:22px;top:128px;margin:0;font:13px/1.4 -apple-system,Helvetica,sans-serif;color:#8a847a;z-index:20;text-decoration:none';
       document.body.append(a);
     }).catch(() => {});
+    BubbleStore.know(host); // first: without a helper the next line fails, and one installed later is found at a save (bubble-store.js put)
     try {
       globalThis.__MT_SPACES = await loadTree();
       // Where the room lives: on disk beside the AI door when the host has the room ops, else in this browser (said once)

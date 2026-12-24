@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Prostori bilješke spremaju kao obične datoteke u $1. Chromeu treba mali pomoćnik da ih čita i piše. U mapi Mega Tabs pokrenite $2 i pritisnite Pokušaj ponovno."
   },
+  "setupDeveloper": {
+    "message": "Za programere: pomoćni program"
+  },
   "retryChecking": {
     "message": "Provjera…"
   },
@@ -1029,11 +1032,20 @@
   "welcomeOpenKey": {
     "message": "Kliknite ikonu Mega Tabs ili pritisnite $1 da otvorite ploču."
   },
+  "welcomeSpace": {
+    "message": "Prostor je jedan projekt: u njemu su megakartice i bilješke tog projekta."
+  },
   "welcomeWhat": {
-    "message": "Megakartica je skup kartica na koji prelazite odjednom. Napravite je u ploči pomoću + Nova megakartica."
+    "message": "Megakartica je skup kartica na koji prelazite odjednom. Počnite s „+ Novi prostor“ na ploči: prostor dolazi sa svojom prvom megakarticom."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs čuva adrese i naslove vaših kartica u pohrani preglednika Chrome na ovom računalu kako bi ih mogao vratiti i nikamo ih ne šalje."
   },
   "notesNeedFolder": {
-    "message": "Za spremanje bilješki odaberite mapu. Pomoćnik iza Postavi neobavezan je, za sada za programere."
+    "message": "Za spremanje bilješki odaberite mapu na ovom računalu. Najbolja je nova, prazna mapa. Chrome zatim pita smije li Mega Tabs uređivati datoteke u njoj: pritisnite „Dopusti”."
+  },
+  "notesAllowAgain": {
+    "message": "Vaše su bilješke na sigurnom u mapi „$1”. Nakon ponovnog pokretanja Chrome opet pita: pritisnite gumb, a zatim „Dopusti”."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 s dodatnim uvjetima"
@@ -1113,5 +1125,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 pitanja za vas"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs ne može spremati od $1. Kartice koje sada otvorite ili premjestite izgubit će se ako se preglednik zatvori. Oslobodite prostor na disku, a zatim izvezite kopiju u Postavkama."
   }
 }

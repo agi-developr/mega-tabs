@@ -281,6 +281,9 @@
   "homeSetupText": {
     "message": "空间把笔记以普通文件保存在 $1 中。Chrome 需要一个小助手来读写它们。在 Mega Tabs 文件夹中运行 $2，然后点“重试”。"
   },
+  "setupDeveloper": {
+    "message": "面向开发者：小助手程序"
+  },
   "retryChecking": {
     "message": "正在检查…"
   },
@@ -1077,11 +1080,20 @@
   "welcomeOpenKey": {
     "message": "点 Mega Tabs 图标，或按 $1，即可打开它的面板。"
   },
+  "welcomeSpace": {
+    "message": "一个空间就是一个项目：里面是该项目的 Mega Tab 和笔记。"
+  },
   "welcomeWhat": {
-    "message": "Mega Tab 是一组可以整体切换的标签页。在面板中点“+ 新建 Mega Tab”即可新建。"
+    "message": "Mega Tab 是一组可以整体切换的标签页。先点面板里的“+ 新建空间”：新空间自带第一个 Mega Tab。"
+  },
+  "welcomeData": {
+    "message": "Mega Tabs 将标签页的网址和标题保存在本机的 Chrome 存储空间中，以便重新打开，并且不会发送到任何地方。"
   },
   "notesNeedFolder": {
-    "message": "要保存笔记，请选择一个文件夹。“设置”背后的小助手是可选的，目前面向开发者。"
+    "message": "要保存笔记，请选择这台电脑上的一个文件夹。最好用新的空文件夹。随后 Chrome 会询问是否允许 Mega Tabs 修改其中的文件：请点“允许”。"
+  },
+  "notesAllowAgain": {
+    "message": "您的笔记安全地保存在文件夹“$1”中。重启后 Chrome 会再次询问：请点按钮，然后点“允许”。"
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 附加条款"
@@ -1155,5 +1167,8 @@
   },
   "questionsForYou_other": {
     "message": "给你的 $1 个问题"
+  },
+  "saveFailing": {
+    "message": "自 $1 起，Mega Tabs 无法保存。现在打开或移动的标签页会在浏览器关闭后丢失。请先释放一些磁盘空间，然后在“设置”中导出一份副本。"
   }
 }

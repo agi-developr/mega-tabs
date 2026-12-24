@@ -221,6 +221,9 @@
   "homeSetupText": {
     "message": "Os espaços guardam as notas como ficheiros normais em $1. O Chrome precisa de um pequeno auxiliar para os ler e escrever. Na pasta Mega Tabs, execute $2 e prima Tentar novamente."
   },
+  "setupDeveloper": {
+    "message": "Para programadores: o programa auxiliar"
+  },
   "retryChecking": {
     "message": "A verificar…"
   },
@@ -1020,11 +1023,20 @@
   "welcomeOpenKey": {
     "message": "Clique no ícone do Mega Tabs ou prima $1 para abrir o painel."
   },
+  "welcomeSpace": {
+    "message": "Um espaço é um projeto: reúne os mega separadores e as notas desse projeto."
+  },
   "welcomeWhat": {
-    "message": "Um mega separador é um conjunto de separadores para onde muda de uma só vez. Crie um no painel com + Novo mega separador."
+    "message": "Um mega separador é um conjunto de separadores para onde muda de uma só vez. Comece por «+ Novo espaço» no painel: o espaço já traz o seu primeiro mega separador."
+  },
+  "welcomeData": {
+    "message": "O Mega Tabs guarda os endereços e títulos dos seus separadores no armazenamento do Chrome neste computador para os poder repor, e não os envia para lado nenhum."
   },
   "notesNeedFolder": {
-    "message": "Para guardar notas, escolha uma pasta. O auxiliar de Configurar é opcional, por agora para programadores."
+    "message": "Para guardar notas, escolha uma pasta neste computador. O ideal é uma nova e vazia. Depois, o Chrome pergunta se o Mega Tabs pode editar ficheiros nela: prima \"Permitir\"."
+  },
+  "notesAllowAgain": {
+    "message": "As suas notas estão seguras na pasta \"$1\". Depois de reiniciar, o Chrome volta a perguntar: prima o botão e depois \"Permitir\"."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 com termos adicionais"
@@ -1104,5 +1116,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 perguntas para si"
+  },
+  "saveFailing": {
+    "message": "O Mega Tabs não consegue guardar desde $1. Os separadores que abrir ou mover agora perdem-se se o navegador fechar. Liberte espaço no disco e depois exporte uma cópia nas Definições."
   }
 }

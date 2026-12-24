@@ -287,6 +287,9 @@
   "homeSetupText": {
     "message": "Gli spazi tengono le note come semplici file in $1. Chrome ha bisogno di un piccolo programma di supporto per leggerli e scriverli. Nella cartella di Mega Tabs esegui $2, poi premi Riprova."
   },
+  "setupDeveloper": {
+    "message": "Per sviluppatori: il programma di supporto"
+  },
   "retryChecking": {
     "message": "Controllo in corso…"
   },
@@ -1086,11 +1089,20 @@
   "welcomeOpenKey": {
     "message": "Fai clic sull'icona di Mega Tabs, oppure premi $1, per aprire il pannello."
   },
+  "welcomeSpace": {
+    "message": "Uno spazio è un progetto: contiene i mega tab e le note di quel progetto."
+  },
   "welcomeWhat": {
-    "message": "Un mega tab è un gruppo di schede a cui passi in un colpo solo. Creane uno nel pannello con + Nuovo mega tab."
+    "message": "Un mega tab è un gruppo di schede a cui passi in un colpo solo. Inizia con «+ Nuovo spazio» nel pannello: lo spazio arriva con il suo primo mega tab."
+  },
+  "welcomeData": {
+    "message": "Mega Tabs conserva gli indirizzi e i titoli delle tue schede nella memoria di Chrome su questo computer per poterle riaprire, e non li invia da nessuna parte."
   },
   "notesNeedFolder": {
-    "message": "Per tenere le note, scegli una cartella. Il programma di supporto dietro Configura è facoltativo, per ora per gli sviluppatori."
+    "message": "Per tenere le note, scegli una cartella su questo computer. Meglio una nuova e vuota. Poi Chrome chiede se Mega Tabs può modificare i file al suo interno: premi «Consenti»."
+  },
+  "notesAllowAgain": {
+    "message": "Le tue note sono al sicuro nella cartella «$1». Dopo un riavvio Chrome chiede di nuovo: premi il pulsante, poi «Consenti»."
   },
   "settingsLegal": {
     "message": "Mega Tabs · GPL-3.0 con termini aggiuntivi"
@@ -1170,5 +1182,8 @@
   },
   "questionsForYou_other": {
     "message": "$1 domande per te"
+  },
+  "saveFailing": {
+    "message": "Mega Tabs non riesce a salvare da $1. Le schede che apri o sposti ora andranno perse se il browser si chiude. Libera spazio sul disco, poi esporta una copia dalle Impostazioni."
   }
 }

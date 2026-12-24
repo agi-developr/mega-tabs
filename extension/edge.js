@@ -4,7 +4,7 @@
 // The Edge rail is opt-in. With it on, a small script (edge-content.js) runs in web pages and shows a rail of
 // mood-colored squares at the screen edge, one per space, in size S, M or L; with size `hidden` the rail stays
 // away until the pointer rests at the edge, and with size `drawer` the whole panel (sidepanel.html in a frame) comes
-// out of the edge the same way. It needs the optional host permission `<all_urls>` and a
+// out of the edge the same way (with the zoom panel on: a column of squares, and the panel beside it on a click). It needs the optional host permission the manifest lists and a
 // registered content script:
 //
 //   off  -> no content script is registered and no host permission is held (both are removed together)
@@ -17,7 +17,7 @@
 const EDGE_KEY = 'megaEdge';
 const EDGE_SCRIPT_ID = 'megatabs-edge';
 const EDGE_FILE = 'edge-content.js';
-// The host permission the rail asks for: whatever the manifest lists as optional (`<all_urls>`). The
+// The host permission the rail asks for: whatever the manifest lists as optional (`<all_urls>`; http and https in the Store build). The
 // Settings page asks for exactly this list (edgeState gives it), so the manifest is its one home.
 const EDGE_ORIGINS = chrome.runtime.getManifest?.().optional_host_permissions ?? [];
 const EDGE_MATCHES = ['http://*/*', 'https://*/*'];
@@ -31,6 +31,17 @@ const edgeSizeOf = (v) => (EDGE_SIZES.includes(v) ? v : 'm');
 // megaEdge.foldLoose (the panel's "Unsorted" fold, panel-list.js) is on unless set false: a false is carried through
 // every write of the setting below, so changing the side or the size never turns the fold back on
 const edgeFoldOf = (v) => (v?.foldLoose === false ? { foldLoose: false } : {});
+
+// Size drawer comes out as a column of squares while the zoom panel is on (panel-zoom.json in this copy of the extension). A page
+// must know it before the pointer reaches the edge, so the answer waits in storage.local `edgeSquares` beside the setting; with
+// the file absent there is no such key.
+const EDGE_SQUARES_KEY = 'edgeSquares';
+async function edgeSquares() {
+  const on = await fetch(chrome.runtime.getURL('panel-zoom.json'), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((j) => j?.on === true).catch(() => false);
+  const had = (await chrome.storage.local.get(EDGE_SQUARES_KEY))[EDGE_SQUARES_KEY] === true;
+  if (on && !had) await chrome.storage.local.set({ [EDGE_SQUARES_KEY]: true });
+  if (!on && had) await chrome.storage.local.remove(EDGE_SQUARES_KEY);
+}
 
 async function edgeSetting() {
   const { megaEdge } = await chrome.storage.local.get(EDGE_KEY);
@@ -290,5 +301,6 @@ if (chrome.permissions?.onRemoved?.addListener) {
   chrome.permissions.onRemoved.addListener(() => edgeSync().catch((e) => console.warn('[megatabs] edge not synced', e)));
 }
 if (chrome.scripting?.getRegisteredContentScripts) {
+  edgeSquares().catch((e) => console.warn('[megatabs] edge squares not read', e));
   edgeSync().catch((e) => console.warn('[megatabs] edge not synced', e));
 }

@@ -249,7 +249,7 @@ async function openCanvas(key, remember, opts = {}) {
   let handle;
   try {
     await loadCanvasBundle();
-    await mirror.pull(`canvas-draft:${space}/${key}`); // unsaved changes of a closed tab come back
+    await mirror.pull(canvasKey(`canvas-draft:${space}/${key}`)); // unsaved changes of a closed tab come back
     handle = await globalThis.MegatabsCanvas.mount(host, canvasHost(f));
   } catch (e) {
     if (token === canvasToken) canvasNote(e.code === 'offline' ? tr('waitingStorage') : tr('couldNotOpen', key, e.message));

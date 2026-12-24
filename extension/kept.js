@@ -8,7 +8,8 @@
 //                                                                            (hash '?') not text at all, so there are no words to keep
 //   old    [home, space, key, hash]  { what, text, hash, now, at, back? }    what: 'changed' | 'gone' | 'new' (a new note has no text)
 //
-// `home` tells one files folder from another (storage.js). `key` is the note's "Folder/name.md".
+// `home` tells one files folder from another (storage.js). `key` is the note's "Folder/name.md". `space` in a row is the name of the
+// space's FOLDER (storage.js place): without the helper a renamed space keeps its folder, and the words stay with the notes.
 
 (function (g) {
   const DB = 'megatabs-kept';
@@ -117,26 +118,26 @@
 
   // A change made in Mega Tabs starts. -> what to call once it is over: (home, answer) when it worked, nothing when it did not.
   // `plain` is the storage's own request door: what a delete takes away is read just before it, in the same queue, so nothing waits
-  function mine(type, a, plain) {
-    const { space } = a;
+  function mine(type, a, plain, space = a.space) {
     const key = type === 'untrash' ? (() => { const p = String(a.trashId).split('/'); const f = p.pop(); return keyIn(a.to ?? f.slice(0, f.lastIndexOf('.md') + 3), p[0]); })() : keyIn(a.file, a.folder);
     const text = type === 'write' || type === 'create' ? a.text ?? '' : null;
     const id = tell({ space, key, ...(type === 'untrash' ? {} : { text }) }, ...(type === 'rename' ? [{ space, key: keyIn(a.to, a.folder) }] : []));
-    const before = type === 'trash' ? plain('read', refOf(space, key)).catch(() => null) : null;
-    return async (home, r) => {
+    const before = type === 'trash' ? plain('read', refOf(a.space, key)).catch(() => null) : null;
+    const over = async (home, r) => {
       try {
-        if (r && /\.md$/i.test(key)) await own(home, type, a, r, key, before, plain);
+        if (r && /\.md$/i.test(key)) await own(home, type, a, r, key, before, plain, space);
       } finally { done(id); }
     };
+    over.ready = before;
+    return over;
   }
 
-  async function own(home, type, a, r, key, before, plain) {
-    const { space } = a;
+  async function own(home, type, a, r, key, before, plain, space) {
     let next = null;
     let seen = null;
     if (type === 'write' || type === 'create') { next = { hash: r.hash, text: a.text || '' }; seen = a.base || null; }
     if (type === 'trash') { const b = await before; seen = b?.hash; if (b) binned.set(r.trashId, b); }
-    if (type === 'untrash') { next = binned.get(a.trashId) || await plain('read', refOf(space, key)); binned.delete(a.trashId); }
+    if (type === 'untrash') { next = binned.get(a.trashId) || await plain('read', refOf(a.space, key)); binned.delete(a.trashId); }
     const news = await lock(() => step('readwrite', async (n, o) => {
       if (type !== 'rename') return turn(n, o, home, space, key, next, seen);
       const rec = await req(n.get([home, space, key]));
@@ -154,7 +155,8 @@
 
   // Compares the notes just listed with what is remembered. `files`: [{ key, hash, unreadable }]; `all`: false when the list was cut short.
   // One note at a time under the lock, so a save made here is never kept waiting. -> true when there is something new to show.
-  async function look({ home, space, files, all = true, call }) {
+  // `place`: the space's folder, when it is called otherwise
+  async function look({ home, space: named, place: space = named, files, all = true, call }) {
     let news = false;
     const had = await hashes(home, space);
     const started = had.has(''); // the first look only remembers
@@ -164,7 +166,7 @@
       if (noText ? !had.has(f.key) || had.get(f.key) === '?' : !f.hash || had.get(f.key) === f.hash) continue;
       await lock(async () => {
         let r;
-        try { r = await call('read', refOf(space, f.key)); } catch (e) {
+        try { r = await call('read', refOf(named, f.key)); } catch (e) {
           if (e.code !== 'not-utf8' && e.code !== 'too-large') return; // the next look sees it
           r = { hash: '?', text: null };
         }
@@ -187,7 +189,7 @@
     if (all) for (const key of had.keys()) {
       if (!key || listed.has(key)) continue;
       await lock(async () => {
-        try { await call('read', refOf(space, key)); return; } catch (e) { if (!gone(e)) return; }
+        try { await call('read', refOf(named, key)); return; } catch (e) { if (!gone(e)) return; }
         if (isMine(space, key, null)) return;
         if (await step('readwrite', (n, o) => turn(n, o, home, space, key, null, null))) news = true;
       });
@@ -214,8 +216,9 @@
 
   // Puts a row's words back in their note. What the note says now takes the row's place, so this can be turned round again.
   // -> the note's key: its own, or "name (restored).md" / the top of the space when its place is taken or its folder is gone
-  async function putBack(row, call) {
-    const { home, space, key, text } = row;
+  // `space`: whose note it is now; the row only names the folder
+  async function putBack(row, call, space = row.space) {
+    const { home, space: place, key, text } = row;
     const { file } = refOf(space, key);
     let to = key;
     let cur = null;
@@ -239,9 +242,9 @@
     }
     await lock(() => step('readwrite', async (_, o) => {
       await dropOld(o, row);
-      if (cur && cur.hash !== row.hash) await req(o.put({ home, space, key, what: 'changed', text: cur.text, hash: cur.hash, now: row.hash, at: Date.now(), back: true }));
+      if (cur && cur.hash !== row.hash) await req(o.put({ home, space: place, key, what: 'changed', text: cur.text, hash: cur.hash, now: row.hash, at: Date.now(), back: true }));
     }));
-    channel?.postMessage({ news: space });
+    channel?.postMessage({ news: place });
     return to;
   }
 

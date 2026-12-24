@@ -11,7 +11,7 @@ body.settings { display: block; height: auto; min-height: 100%; padding: 48px 56
 .settings .note { min-height: 1.5em; }
 .settings .row { display: flex; align-items: center; gap: 10px; margin: 0; padding: 0; border: 0; line-height: 1.5; }
 .settings .row input[type="checkbox"], .settings .row input[type="radio"] { margin: 0; accent-color: var(--fg); }
-.settings fieldset.choices { gap: 18px; margin-top: 12px; }
+.settings fieldset.choices { flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
 .settings fieldset.choices legend { float: left; padding: 0; margin-right: 18px; color: var(--dim); }
 html[dir=rtl] .settings fieldset.choices legend { float: right; margin-right: 0; margin-left: 18px; }
 .settings fieldset.choices label { display: inline-flex; align-items: center; gap: 6px; }

@@ -46,8 +46,18 @@ async function ensureToken() {
   return token;
 }
 
-async function saveWorkspaces(workspaces) {
-  await chrome.storage.local.set({ workspaces });
+// change(folders), when given, runs under the same lock as every other writer of these keys (space-folder.js) and gives what
+// changes with the names, all in one write: { folders, set: other keys, drop: keys to take away afterwards }
+async function saveWorkspaces(workspaces, change) {
+  await SpaceFolder.alone(async () => {
+    const { workspaces: old } = await chrome.storage.local.get('workspaces');
+    const kept = await SpaceFolder.read();
+    const { folders = kept, set = {}, drop = [] } = (await change?.(kept)) ?? {};
+    const next = megaAppeared(folders, old, workspaces);
+    const changed = JSON.stringify(next) !== JSON.stringify(kept);
+    await chrome.storage.local.set({ ...set, ...(changed ? { [SpaceFolder.KEY]: next } : {}), workspaces });
+    if (drop.length) await Promise.resolve(chrome.storage.local.remove(drop)).catch((e) => console.warn('[megatabs] old room not removed', e));
+  });
   await buildMenus();
 }
 
@@ -229,7 +239,38 @@ async function scan() {
       mains.push(w);
     }
   }
-  return { stash, mains, dups };
+  // the window of a mega tab was closed, its pages wait in the saved state, and its hidden window is an empty shell. For everyone who
+  // asks, that mega tab has no window, as after a browser start. The shell is not closed: Ctrl+Shift+T would bring it back first.
+  const shells = new Map();
+  const { xClosed } = await chrome.storage.local.get('xClosed');
+  if (xClosed || xNow.size) {
+    const { windowWs = {} } = await chrome.storage.session.get('windowWs');
+    for (const ws of new Set([...Object.keys(xClosed || {}), ...xNow])) {
+      const w = stash.get(ws);
+      if (!w || stashTabsOf(w).length || mains.some((m) => windowWs[m.id] === ws)) continue;
+      const full = dups.findIndex((d) => stashWsOf(d) === ws && stashTabsOf(d).length);
+      if (full >= 0) { // a second hidden window holds pages: the mega tab is live there, and the empty one is the copy
+        stash.set(ws, dups[full]);
+        dups[full] = w;
+        continue;
+      }
+      stash.delete(ws);
+      shells.set(ws, w);
+    }
+  }
+  return { stash, mains, dups, shells };
+}
+
+// Marks a mega tab as closed by its window (on) or takes the mark away. xNow: the same in memory, for when storage refuses the write
+const xNow = new Set();
+async function markXClosed(wsId, on) {
+  if (on) xNow.add(wsId);
+  else xNow.delete(wsId);
+  const { xClosed = {} } = await chrome.storage.local.get('xClosed');
+  if (!!xClosed[wsId] === on) return;
+  if (on) xClosed[wsId] = true;
+  else delete xClosed[wsId];
+  await chrome.storage.local.set({ xClosed });
 }
 
 const stashTabsOf = (win) => win.tabs.filter((t) => !isStashTab(t));

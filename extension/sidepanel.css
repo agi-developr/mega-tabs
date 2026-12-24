@@ -266,6 +266,7 @@ input.inline:focus, input.inline:focus-visible { outline: 2px solid var(--accent
 .space-head .compass { display: inline-flex; align-items: center; gap: 4px; }
 /* where the space name would be cut short, the compass alone (sidepanel.js fitHead, T14) */
 .space-head.narrow .compass > span { display: none; }
+.space-head.tight .mood { display: none; }
 .room-crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 2px 0 16px; font-size: 15px; }
 .room-crumbs .sep { color: var(--dim); }
 .room-crumbs .here { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }

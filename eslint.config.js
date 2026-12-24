@@ -22,7 +22,7 @@ const common = ['chrome', 'console', 'fetch', 'history', 'setTimeout', 'clearTim
 const ENV = {
   // ExtPay: set by vendor/ExtPay.js, which background.js imports and the check skips
   worker: [...common, 'importScripts', 'ExtPay'],
-  page: [...common, 'document', 'window', 'location', 'CSS', 'sessionStorage', 'marked', 'DOMPurify', 'OverType', 'globalThis', 'MegatabsStorage', 'performance'],
+  page: [...common, 'document', 'window', 'location', 'CSS', 'sessionStorage', 'localStorage', 'marked', 'DOMPurify', 'OverType', 'globalThis', 'MegatabsStorage', 'performance'],
   // edge-content.js läuft als Content Script in der Seite, in deren eigener Welt (window und document der Seite)
   content: [...common, 'document', 'window', 'location', 'matchMedia'],
   kwin: ['workspace', 'readConfig'],
