@@ -1,0 +1,30 @@
+name: Prüfungen
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      # Quoting- und Portabilitätsfehler in install.sh, auch auf Wegen, die kein Test nimmt
+      - run: shellcheck install.sh
+      # Undefinierte Namen in der Erweiterung und im KWin-Skript, auch in Zweigen, die kein Test nimmt.
+      # Die Skripte einer Umgebung werden zusammen geprüft (eslint.config.js)
+      - run: npx --yes eslint@10.14.0 extension kwin
+      # Syntax jedes Skripts der Erweiterung und des Helfers
+      - run: find extension host kwin -name '*.js' -not -path '*/vendor/*' -print0 | xargs -0 -n 1 node --check
+      # Der Store-Bau prüft Manifest, CSP, Raum-Bundle samt Quellstempel und dass nichts aus dem Netz geladen wird
+      - run: npm install --global bun@1.4.4
+      - run: |
+          bun scripts/release.ts stage --out "$RUNNER_TEMP/export"
+          bun scripts/store-build.ts "$RUNNER_TEMP/export" "$RUNNER_TEMP/store-out"

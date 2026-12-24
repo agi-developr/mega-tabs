@@ -1,0 +1,151 @@
+html, body, #root { margin: 0; height: 100%; background: #ffffff; font-family: "Avenir Next", Avenir, -apple-system, "Helvetica Neue", sans-serif; color: #2b2a27; overflow: hidden; }
+button { font: inherit; }
+.looks { position: fixed; top: 16px; right: 18px; display: flex; gap: 4px; }
+.looks button { all: unset; cursor: pointer; font-size: 13px; padding: 5px 10px; border-radius: 8px; background: rgba(255,255,255,.7); color: #77736a; backdrop-filter: blur(6px); }
+.looks button.on { background: #2b2a27; color: #fdfcf9; }
+.hint { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: 820px; text-align: center; font-size: 16px; line-height: 1.45; color: #5c584f; background: rgba(255,255,255,.8); padding: 9px 16px; border-radius: 10px; backdrop-filter: blur(6px); }
+.count { position: fixed; bottom: 16px; right: 18px; font-size: 12px; color: #8a857b; }
+
+/* where you are */
+.crumbs { position: fixed; top: 16px; left: 22px; font-size: 20px; color: #8a857b; display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+/* on the rooms page Crumbs (panel.tsx) measures the real room left of .looks and sets max-width; the ancestors collapse into one "…" segment, the current room takes the rest and ends in "…". */
+body:has(.looks) .crumbs { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+body:has(.looks) .crumbs > span { flex: none; }
+body:has(.looks) .crumbs > span.crumb-last { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; }
+body:has(.looks) .crumbs > span.crumb-last > i { flex: none; }
+body:has(.looks) .crumbs > span.crumb-last > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.crumbs .crumb-more { cursor: default; padding: 2px 4px; }
+/* below 800px the looks row leaves no room for the trail; the drawer carries the same path */
+@media (max-width: 799px) { body:has(.looks) .crumbs { display: none; } }
+.crumbs i, .drawer-crumbs i { font-style: normal; margin: 0 8px; color: #c4beb2; }
+.crumbs button, .drawer-crumbs button { all: unset; cursor: pointer; color: #8a857b; border-radius: 6px; padding: 2px 4px; }
+.crumbs button:hover, .drawer-crumbs button:hover { color: #2b2a27; background: rgba(0,0,0,.04); }
+.crumbs b { color: #2b2a27; font-weight: 600; }
+/* Room look: the room the user is in is the title (large, dark); the rooms above it are small, quiet links */
+.crumbs b > span { font-size: 15px; font-weight: 500; color: #8a857b; }
+.crumbs b > span.crumb-here { font-size: 22px; font-weight: 650; color: #2b2a27; }
+:focus-visible { outline: 2px solid #2b2a27; outline-offset: 2px; }
+
+/* the full-window reader: the scene stays, dimmed, behind it */
+/* Reading is the whole window: opaque, edge to edge, nothing of the room beside or behind it */
+.reader { position: fixed; inset: 0; background: #ffffff; display: flex; z-index: 20; }
+.reader-sheet { margin: 0; flex: 1; display: grid; grid-template-columns: 280px 1fr; background: #ffffff; overflow: hidden; }
+.rail { border-right: 1px solid #efebe3; overflow: auto; padding: 18px 10px 24px; background: #fcfbf8; }
+.rail-head { font-size: 14px; color: #8a857b; padding: 0 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.rail-head span { font-size: 13px; color: #aaa498; }
+.rail button { all: unset; display: block; box-sizing: border-box; width: 100%; cursor: pointer; font-size: 16px; line-height: 1.35; color: #5c584f; padding: 8px 10px; border-radius: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rail button:hover { background: #f4f1ea; }
+.rail button.on { background: #2b2a27; color: #fdfcf9; }
+.reader-main { display: flex; flex-direction: column; min-height: 0; }
+.reader-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid #efebe3; font-size: 15px; color: #8a857b; }
+.reader-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reader-keys { display: flex; align-items: center; gap: 8px; flex: none; }
+.reader-keys button { all: unset; cursor: pointer; font-size: 15px; color: #5c584f; padding: 4px 10px; border-radius: 7px; background: #f4f1ea; }
+.reader-keys button:disabled { opacity: .35; cursor: default; }
+.reader-body { overflow: auto; flex: 1; }
+.reader-body article { max-width: 820px; margin: 0 auto; padding: 18px 40px 80px; font-size: 20px; line-height: 1.62; color: #2b2a27; }
+.reader-body h1 { font-size: 34px; line-height: 1.2; margin: 22px 0 10px; } .reader-body h2 { font-size: 28px; margin: 28px 0 8px; } .reader-body h3 { font-size: 23px; margin: 22px 0 6px; } .reader-body h4, .reader-body h5 { font-size: 20px; margin: 18px 0 4px; }
+.reader-body p { margin: 10px 0; } .reader-body li { margin: 4px 0; } .reader-body ul, .reader-body ol { padding-left: 26px; }
+.reader-body code { font-size: 17px; background: #f4f1ea; padding: 1px 5px; border-radius: 4px; } .reader-body pre { background: #f8f6f1; padding: 14px 16px; border-radius: 10px; overflow: auto; } .reader-body pre code { background: none; padding: 0; }
+.reader-body table { border-collapse: collapse; margin: 16px 0; font-size: 17px; line-height: 1.45; display: block; overflow-x: auto; }
+.reader-body th, .reader-body td { border: 1px solid #ebe6dc; padding: 7px 12px; text-align: left; vertical-align: top; }
+.reader-body th { background: #faf8f3; font-weight: 600; }
+.reader-body blockquote { margin: 12px 0; padding: 2px 18px; border-left: 3px solid #e4ded2; color: #5c584f; }
+.reader-body a { color: #2b2a27; }
+.reader-body hr { border: none; border-top: 1px solid #ebe6dc; margin: 24px 0; }
+
+/* the left-edge drawer */
+.edge { position: fixed; left: 0; top: 0; bottom: 0; width: 8px; z-index: 9; }
+.drawer { position: fixed; left: 0; top: 0; bottom: 0; width: 320px; z-index: 10; background: rgba(255,255,255,.94); backdrop-filter: blur(12px); box-shadow: 8px 0 40px rgba(60,50,30,.10); transform: translateX(-102%); transition: transform .22s ease; overflow: auto; padding: 16px 14px 30px; box-sizing: border-box; }
+.drawer.open { transform: none; }
+body.slow .drawer { transition: none; }   /* frames are slow: no slide, so it is never seen half out */
+.drawer-top { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid #efebe3; }
+.compass { all: unset; cursor: pointer; flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: #2b2a27; background: #f4f1ea; }
+.compass:hover { background: #ebe6dc; }
+.drawer-crumbs { font-size: 16px; color: #8a857b; display: flex; flex-wrap: wrap; align-items: center; padding-top: 7px; }
+.drawer-crumbs b { color: #2b2a27; }
+/* in the drawer the crumb's links and the rooms one step in are quiet but readable (#6b665d on white: contrast 5.7) */
+.drawer .drawer-crumbs, .drawer .drawer-crumbs button { color: #6b665d; }
+.drawer-deeper { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin-top: 6px; font-size: 14px; color: #6b665d; }
+.drawer-deeper i { font-style: normal; color: #c4beb2; margin-right: 2px; }
+.drawer-deeper button { all: unset; cursor: pointer; border-radius: 6px; padding: 1px 4px; }
+.drawer-deeper button:hover, .drawer .drawer-crumbs button:hover { color: #2b2a27; background: rgba(0,0,0,.04); }
+.drawer h3 { font-size: 13px; font-weight: 600; color: #8a857b; margin: 16px 4px 8px; text-transform: none; }
+.drawer h3 span { font-weight: 400; color: #aaa498; margin-left: 4px; }
+.squares { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.square { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 2px; border-radius: 10px; }
+.square:hover { background: #f4f1ea; }
+.square .sq { width: 54px; height: 54px; border-radius: 9px; background: #ffffff; border: 1px solid #e7e2d8; box-shadow: 0 3px 10px rgba(60,50,30,.07); }
+.square .sq-name { font-size: 13px; color: #5c584f; text-align: center; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notes button { all: unset; display: block; box-sizing: border-box; width: 100%; cursor: pointer; font-size: 15px; color: #5c584f; padding: 6px 8px; border-radius: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.notes button:hover { background: #f4f1ea; color: #2b2a27; }
+.drawer .none { font-size: 14px; color: #aaa498; margin: 4px; }
+.caption { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: 900px; text-align: center; font-size: 18px; line-height: 1.4; color: #4a463f; background: rgba(255,255,255,.82); padding: 10px 18px; border-radius: 12px; backdrop-filter: blur(6px); }
+.homebtn { all: unset; position: fixed; left: 22px; bottom: 22px; cursor: pointer; font-size: 16px; padding: 9px 16px; border-radius: 10px; background: rgba(255,255,255,.88); color: #2b2a27; box-shadow: 0 4px 16px rgba(60,50,30,.10); }
+.homebtn:hover { background: #ffffff; }
+.note-row { display: flex; align-items: center; gap: 4px; } .note-row button:first-child { flex: 1; min-width: 0; }
+.notes .note-row button.read { all: unset; cursor: pointer; flex: none; width: 28px; text-align: center; color: #8a857b; border-radius: 6px; padding: 4px 0; } .notes .note-row button.read:hover { background: #f4f1ea; color: #2b2a27; }
+.drawer:not(.open) { box-shadow: none; }
+/* the room's own drawer is at the RIGHT edge: the left edge is the Mega Tabs drawer's (edge-content.js), on this page too */
+.edge.rt { left: auto; right: 0; }
+.drawer.rt { left: auto; right: 0; transform: translateX(102%); box-shadow: -8px 0 40px rgba(60,50,30,.10); }
+.drawer.rt.open { transform: none; }
+.drawer.rt:not(.open) { box-shadow: none; }
+/* the room's tags, quiet like the crumbs; the one picked is darker */
+.tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 4px 6px; }
+.tag-list .tag { all: unset; cursor: pointer; font-size: 13px; color: #8a857b; padding: 3px 9px; border-radius: 12px; background: #f4f1ea; }
+.tag-list .tag span { color: #aaa498; margin-left: 2px; } .tag-list .tag:hover, .tag-list .tag.on { color: #2b2a27; background: #ebe6db; }
+
+/* the stop's words, and at most 3 notes beside them at reading size (26 px), each joined to the words by a line */
+.walk-body { display: flex; align-items: flex-start; gap: 0; }
+.walk-body article { flex: 1 1 0; min-width: 0; margin: 0; max-width: 820px; }
+.walk-notes { flex: 0 1 420px; margin: 34px 40px 0 0; padding-left: 38px; position: relative; display: flex; flex-direction: column; gap: 26px; }
+.walk-notes::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; border-left: 2px solid #c9c2b3; }
+.walk-note { margin: 0; position: relative; font-size: 26px; line-height: 1.35; color: #2b2a27; background: #faf8f3; border: 1px solid #ebe6dc; border-radius: 12px; padding: 12px 18px; }
+.walk-note::before { content: ""; position: absolute; left: -38px; top: 50%; width: 38px; border-top: 2px solid #c9c2b3; }
+/* learning room: the check after the last stop; question and choices at reading size */
+.walk-check { max-width: 820px; margin: 0; padding: 18px 40px 80px; display: flex; flex-direction: column; gap: 22px; }
+.walk-check h2 { margin: 0; font-size: 34px; line-height: 1.25; color: #2b2a27; font-weight: 600; }
+.check-count, .check-hint { margin: 0; font-size: 20px; color: #8a857b; }
+p.check-q { margin: 0; font-size: 30px; color: #2b2a27; }
+.check-choices { display: flex; flex-direction: column; gap: 12px; }
+.check-choice, .check-go, .check-next { all: unset; cursor: pointer; box-sizing: border-box; font-size: 26px; line-height: 1.3; color: #2b2a27; background: #faf8f3; border: 1px solid #d9d2c3; border-radius: 12px; padding: 14px 20px; }
+.check-choice:hover:not(:disabled), .check-go:hover:not(:disabled), .check-next:hover { background: #efe9dc; } .check-choice:disabled, .check-go:disabled { opacity: .55; cursor: default; }
+.check-choice:focus-visible, .check-go:focus-visible, .check-next:focus-visible, .check-input:focus-visible { outline: 3px solid #5a7bd6; outline-offset: 2px; }
+.check-type { display: flex; gap: 12px; align-items: stretch; }
+.check-input { all: unset; box-sizing: border-box; flex: 1; font-size: 26px; padding: 14px 20px; color: #2b2a27; background: #fff; border: 1px solid #d9d2c3; border-radius: 12px; }
+.check-result { font-size: 26px; line-height: 1.35; color: #2b2a27; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 14px 20px; border-radius: 12px; }
+.check-result.right { background: #e8f2e6; border: 1px solid #b9d4b4; } .check-result.missed { background: #f8e9e4; border: 1px solid #e3bfb5; }
+.check-result .check-next { margin-left: auto; }
+/* F5: a room above the one the user is in, in the header, is a link back up to it; it reads as the words did */
+.crumbs b button.crumb-up { padding: 0; color: inherit; font-weight: inherit; border-radius: 4px; }
+.crumbs b button.crumb-up:hover { background: none; text-decoration: underline; text-underline-offset: 4px; }
+/* F5: the find line, "/" or ⌘K; nothing at rest */
+.bubble-find { position: fixed; inset: 0; z-index: 40; display: flex; justify-content: center; align-items: flex-start; padding-top: 72px; }
+.bubble-find .find-box { width: min(560px, 86vw); background: rgba(255,253,249,.97); border: 1px solid #ddd5c6; border-radius: 14px; box-shadow: 0 10px 34px rgba(60,50,30,.16); overflow: hidden; }
+.bubble-find input { all: unset; box-sizing: border-box; width: 100%; padding: 14px 18px; font-size: 20px; color: #2b2a27; }
+.bubble-find .find-list { border-top: 1px solid #ece6dc; max-height: 60vh; overflow: auto; overscroll-behavior: contain; }
+.bubble-find .find-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between; gap: 14px; width: 100%; padding: 10px 18px; font-size: 18px; color: #2b2a27; }
+.bubble-find .find-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bubble-find .find-row i { font-style: normal; color: #8a857b; font-size: 16px; flex: none; }
+.bubble-find .find-row.on, .bubble-find .find-row:hover { background: #f3eee5; }
+.bubble-find .find-none { padding: 10px 18px 14px; font-size: 17px; color: #8a857b; }
+
+/* Room look: Find a room and the rooms inside this one, under the title at the top left */
+.roomnav { position: fixed; top: 56px; left: 22px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; max-width: min(640px, calc(100vw - 260px)); font-size: 15px; color: #5c584f; }
+.roomnav button { all: unset; cursor: pointer; font-size: 15px; padding: 5px 12px; border-radius: 9px; background: rgba(255,255,255,.88); color: #2b2a27; box-shadow: 0 2px 10px rgba(60,50,30,.10); }
+.roomnav button:hover, .roomnav button:focus-visible { background: #ffffff; box-shadow: 0 2px 10px rgba(60,50,30,.18); }
+.roomnav .roomsin { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.roomnav .roomsin i { font-style: normal; color: #8a857b; margin-right: 2px; }
+
+/* Room look: the top-left controls never sit loose on a card's words: a solid backing */
+body:not(:has(.looks)) .crumbs { background: rgba(253,252,249,.94); padding: 2px 10px; margin: -2px 0 0 -10px; border-radius: 10px; }
+.roomnav { background: rgba(253,252,249,.94); padding: 6px 10px; margin-left: -10px; border-radius: 12px; }
+
+/* Room look: the drawer names the room the user is in the way the crumb does: the room large, the rooms above it small; the way up is its own link above */
+.drawer .drawer-crumbs b { font-size: 22px; font-weight: 650; }
+.drawer .drawer-crumbs button, .drawer .drawer-crumbs > span > span { font-size: 14px; }
+.drawer-up { all: unset; cursor: pointer; display: block; font-size: 14px; color: #6b665d; padding: 2px 4px 10px; border-radius: 6px; }
+.drawer-up:hover { color: #2b2a27; background: rgba(0,0,0,.04); }
+/* rest: the room name, Find a room and Seat stand above the white edge haze (.veil, z-index 5), so they keep full strength at the walk limit (body.hazy is set while the haze is at 0.03 or more; at the seat the haze is about 0.01 and the view is as it was); the haze stays as it is over the room. Below the drawer (10) and its edge (9). */
+body.hazy .crumbs, body.hazy .roomnav, body.hazy .homebtn { z-index: 6; }

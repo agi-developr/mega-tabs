@@ -1,0 +1,63 @@
+name: Release by hand
+
+# Starts only by hand: Actions > Release by hand > Run workflow, on main. No push, tag or timer starts it.
+#   store    builds the store package of the version in the manifest, uploads it and submits it for review
+#   release  creates the tag v<version> and the GitHub release with the notes and the same package; run it once that version is live
+# Both need a section for the version in CHANGELOG.md. The secrets and the write permission exist only in the job that uses them.
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: store = upload and submit for review; release = tag and GitHub release, once the version is live
+        type: choice
+        required: true
+        options: [store, release]
+
+permissions:
+  contents: read
+
+concurrency: store-publish
+
+jobs:
+  store:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.step == 'store'
+    runs-on: ubuntu-latest
+    # Optional: Settings > Environments > chrome-web-store > Required reviewers makes the upload wait for one more click
+    environment: chrome-web-store
+    steps:
+      - uses: actions/checkout@v5
+      # Bun from the official npm package, pinned; no third-party action
+      - run: npm install --global bun@1.4.4
+      # The checkout is the public export; stage checks that and marks a copy of it, store-build.ts then runs all its own checks
+      - run: |
+          bun scripts/release.ts check
+          bun scripts/release.ts stage --out "$RUNNER_TEMP/export"
+          bun scripts/store-build.ts "$RUNNER_TEMP/export" "$RUNNER_TEMP/store-out"
+      - env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+        run: |
+          v="$(bun scripts/release.ts check)"
+          bun scripts/release.ts publish --zip "$RUNNER_TEMP/store-out/mega-tabs-$v-store.zip"
+
+  release:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.step == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - run: npm install --global bun@1.4.4
+      - run: |
+          bun scripts/release.ts check
+          bun scripts/release.ts stage --out "$RUNNER_TEMP/export"
+          bun scripts/store-build.ts "$RUNNER_TEMP/export" "$RUNNER_TEMP/store-out"
+          bun scripts/release.ts notes > "$RUNNER_TEMP/notes.md"
+      # gh release create makes the tag and the release in one step, and fails if the release is already there
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="$(bun scripts/release.ts check)"
+          gh release create "v$v" "$RUNNER_TEMP/store-out/mega-tabs-$v-store.zip" --target "$GITHUB_SHA" --title "v$v" --notes-file "$RUNNER_TEMP/notes.md"

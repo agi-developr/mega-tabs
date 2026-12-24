@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <!-- F3 pick your forms: loads nothing from the network; the pairs come from the Board helper (native messaging), never from this bundle -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pick your forms</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #fbf9f4; color: #2b2a27; font: 16px -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+    body { display: flex; flex-direction: column; }
+    header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 24px 6px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 600; }
+    #count { color: #7d776c; font-size: 14px; }
+    main { flex: 1; min-height: 0; display: flex; gap: 20px; padding: 8px 24px; align-items: center; justify-content: center; }
+    .card { flex: 1 1 0; min-width: 0; max-width: 780px; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 2px solid #e4ddcf; border-radius: 16px; background: #fff; cursor: pointer; font: inherit; color: inherit; text-align: center; }
+    .card:hover, .card:focus-visible { border-color: #b8744c; outline: none; }
+    .card canvas { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 10px; }
+    .card .name { font-size: 16px; font-weight: 600; }
+    footer { display: flex; gap: 16px; align-items: center; justify-content: center; padding: 8px 24px 16px; color: #7d776c; font-size: 14px; }
+    #skip { font: inherit; padding: 8px 20px; border: 1px solid #cfc7b6; border-radius: 10px; background: #fff; color: #2b2a27; cursor: pointer; }
+    #say { padding: 40px; text-align: center; color: #7d776c; }
+    @media (max-width: 900px) { main { flex-direction: column; overflow: auto; } .card { max-width: 560px; flex: none; width: 100%; } }
+  </style>
+</head>
+<body>
+  <header><h1>Which one helps you think better?</h1><span id="count"></span></header>
+  <main id="main"></main>
+  <footer><span>Tap a drawing, or press the left or right arrow.</span><button id="skip" type="button">Skip</button><span>S skips</span></footer>
+  <script src="picks/app.js"></script>
+</body>
+</html>

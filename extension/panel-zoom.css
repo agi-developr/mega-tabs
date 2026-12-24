@@ -1,0 +1,103 @@
+/* The zoom panel (panel-zoom.js). Every rule sits under body.zoom, a class only the switch gives. */
+body.zoom { --z-dim: #5f5f5b; --z-line: #e0e0db; --z-edge: #868681; --z-card: #fff; --z-focus: #1d5fd0; }
+@media (prefers-color-scheme: dark) {
+  body.zoom { --z-dim: #a6a6a2; --z-line: #343437; --z-edge: #7c7c79; --z-card: #29292c; --z-focus: #8ab4ff; }
+}
+body.zoom #rail { display: none; }
+body.zoom #shell, body.zoom #col { width: 100%; min-width: 0; }
+body.zoom main { display: flex; flex-direction: column; overflow: hidden; padding: 0; font-size: 14px; }
+body.zoom .z-body { flex: 1; min-height: 0; overflow: hidden auto; padding: 8px 12px 16px; }
+body.zoom :is(button, input, textarea):focus-visible { outline: 2px solid var(--z-focus); outline-offset: -2px; }
+body.zoom button { font: inherit; }
+.z-cut { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.z-ic { flex: none; stroke-width: 1.4; }
+.z-i-dots { stroke-width: 2.6; }
+[dir="rtl"] :is(.z-i-left, .z-i-right, .z-i-back) { transform: scaleX(-1); }
+
+/* The way out, and the name of the place */
+.z-up { display: flex; align-items: center; gap: 6px; max-width: 100%; min-height: 40px; padding: 0 10px 0 6px; border: 0; border-radius: 9px; background: none; color: var(--z-dim); cursor: pointer; }
+.z-ttl { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 6px; padding-inline-start: 8px; }
+.z-ttl h1 { flex: 1; min-width: 0; margin: 0; font-size: 22px; font-weight: 600; line-height: 1.3; }
+.z-title { display: flex; align-items: center; gap: 6px; max-width: 100%; min-height: 40px; margin-inline-start: -8px; padding: 0 8px; border: 0; border-radius: 9px; background: none; color: inherit; font-size: 22px !important; font-weight: 600 !important; cursor: pointer; }
+.z-ib { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 9px; background: none; color: var(--z-dim); cursor: pointer; }
+.z-h { margin: 14px 0 2px; padding: 0 10px; font-size: 12px; font-weight: 600; color: var(--z-dim); }
+.z-mark { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+:is(.z-up, .z-title, .z-ib, .z-mi, .z-back):hover { background: var(--hover); color: var(--fg); }
+
+/* Questions waiting for the user: one slim line */
+body.zoom .z-ask { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; margin: 0 0 8px; padding: 4px 10px; border: 1px solid var(--z-edge); border-radius: 10px; background: var(--z-card); color: var(--fg); font-size: 14px; font-weight: 600; text-align: start; cursor: pointer; }
+
+/* Big rows: a space, a mega tab */
+body.zoom .z-big { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; margin: 0 0 4px; padding: 4px 10px; border: 0; border-radius: 10px; background: none; color: var(--fg); font-size: 15px; text-align: start; cursor: pointer; }
+body.zoom .z-space { background: color-mix(in srgb, var(--c) 12%, var(--bg)); }
+body.zoom .z-space[data-hue="none"] { background: var(--hover); }
+.z-tx { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.3; }
+.z-end { flex: none; font-size: 12px; color: var(--z-dim); }
+body.zoom .z-big > .z-right { color: var(--z-dim); }
+body.zoom .z-space:hover { background: color-mix(in srgb, var(--c) 20%, var(--bg)); }
+body.zoom .z-space[aria-current] { box-shadow: inset 0 0 0 1px var(--c); font-weight: 600; }
+body.zoom .mega.z-big:hover { background: var(--hover); }
+body.zoom .mega.z-big.current { background: var(--z-card); box-shadow: inset 0 0 0 1px var(--c); color: var(--fg); }
+body.zoom .mega.z-big .name { flex: 1; min-width: 0; min-height: 40px; font-size: 15px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; text-align: start; color: inherit; }
+body.zoom .mega.z-big .count { flex: none; min-width: 0; font-size: 12px; color: var(--z-dim); }
+body.zoom .mega.z-big :is(.close, .archive) { min-width: 32px; min-height: 32px; font-size: 14px; }
+
+/* Rows: a tab, a note, the ones that add */
+body.zoom .item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 40px; padding: 6px 10px; border-radius: 9px; font-size: 14px; color: var(--fg); text-align: start; }
+body.zoom .item::before { content: none; }
+body.zoom .item:hover { background: var(--hover); }
+body.zoom .item > .it { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.zoom .item > .z-ic { color: var(--z-dim); }
+body.zoom .z-new { color: var(--z-dim); }
+body.zoom .z-new > .it { white-space: normal; }
+body.zoom .item.closed-page { padding-inline-start: 38px; color: var(--z-dim); }
+.z-page { position: relative; display: flex; align-items: center; border-radius: 9px; }
+body.zoom .z-page .item { flex: 1; min-width: 0; padding-inline-end: 44px; background: none; }
+.z-page:hover { background: var(--hover); }
+.z-page.active { background: var(--z-card); box-shadow: inset 0 0 0 1px var(--c); }
+body.zoom .z-page.active .item { font-weight: 600; }
+.z-x { position: absolute; inset-inline-end: 2px; opacity: 0; }
+:is(.z-page.active, .z-page:hover, .z-page:focus-within) .z-x { opacity: 1; }
+body.zoom .z-room { margin: 10px 0 0; padding: 6px 0 0; border-top: 1px solid var(--z-line); }
+.z-pair { display: flex; gap: 6px; }
+.z-pair .item { flex: 1; min-width: 0; }
+
+/* Words that were too small to read */
+body.zoom .dim { color: var(--z-dim); font-size: 14px; }
+body.zoom p.dim { margin: 4px 0 10px; padding: 0 10px; line-height: 1.4; }
+body.zoom input.inline { width: 100%; min-height: 40px; font-size: 14px; }
+body.zoom .ol-date { font-size: 12px; color: var(--z-dim); }
+body.zoom :is(.ol-state, .ol-where) { padding: 4px 10px; font-size: 14px; line-height: 1.45; color: var(--z-dim); }
+body.zoom :is(.ol-state, .ol-where, .ol-toast, .asks, .asks-run-view, .loose-asks, .ai-tab) .quiet { min-height: 32px; font-size: 14px; }
+body.zoom .ol-acts .quiet { min-height: 32px; font-size: 12px; }
+body.zoom .ol-toast { inset-inline: 12px; bottom: 68px; font-size: 14px; }
+body.zoom :is(.ask-title, .ask-body, .ask-answer, .asks-run-left, .asks-talk-item) { font-size: 14px; }
+body.zoom :is(.ask-where, .ask-from, .asks-talk-head, .ai-where, .ai-when) { font-size: 12px; color: var(--z-dim); }
+body.zoom .mega .asks-count { min-width: 32px; min-height: 32px; border: 1px solid var(--z-edge); border-radius: 16px; background: var(--z-card); color: var(--fg); font-size: 12px; }
+
+/* Menus */
+.z-menu { position: absolute; z-index: 20; inset-inline-end: 0; top: 100%; width: 260px; max-width: 100%; max-height: 60vh; overflow: auto; padding: 6px; border: 1px solid var(--z-line); border-radius: 12px; background: var(--z-card); box-shadow: 0 8px 28px rgba(0, 0, 0, .18); }
+.z-pick { inset-inline: 0; width: auto; }
+.z-mi { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--fg); font-size: 14px !important; line-height: 1.3; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.z-mi[aria-current] { font-weight: 600 !important; box-shadow: inset 0 0 0 1px var(--c); }
+.z-up-menu { top: auto; bottom: 100%; }
+body.zoom .mood-card { margin: 4px; padding: 0; border: 0; background: none; box-shadow: none; }
+body.zoom .swatches { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+body.zoom .sw { width: 32px; height: 32px; }
+
+/* The foot: one place at every level */
+.z-foot { position: relative; flex: none; display: flex; align-items: center; gap: 6px; min-height: 56px; padding: 0 12px; border-top: 1px solid var(--z-line); background: var(--bg); }
+.z-foot > button { font-size: 14px !important; }
+.z-my { flex: none; display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px; border: 1px solid var(--z-edge); border-radius: 9px; background: var(--z-card); color: var(--fg); cursor: pointer; }
+.z-my:hover { background: var(--hover); }
+button.z-back { flex: 0 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 9px; background: none; color: var(--z-dim); cursor: pointer; }
+.z-sp { flex: 1 0 0; }
+.z-foot .z-menu { inset-inline-end: 12px; max-width: calc(100% - 24px); }
+@media (max-width: 299px) { button.z-back { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .z-in { animation: z-in .17s ease-out; }
+  .z-out { animation: z-out .17s ease-out; }
+}
+@keyframes z-in { from { opacity: 0; transform: scale(.9); } }
+@keyframes z-out { from { opacity: 0; transform: scale(1.09); } }

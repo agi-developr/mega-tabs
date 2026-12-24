@@ -1,0 +1,377 @@
+:root {
+  --bg: #f7f7f5;
+  --fg: #2b2b2b;
+  --dim: #62625e;
+  --line: #e6e6e2;
+  --hover: #ececea;
+  --active-bg: #ffffff;
+  --accent: #3b82f6;
+  /* The calm palette of the spaces: a fill and the ink on it (4.5:1 or better), light and dark */
+  --h-blue: #4a73c4;   --i-blue: #ffffff;
+  --h-green: #3a7d5c;  --i-green: #ffffff;
+  --h-amber: #a3650c;  --i-amber: #ffffff;
+  --h-rose: #b84a61;   --i-rose: #ffffff;
+  --h-violet: #7a5bbd; --i-violet: #ffffff;
+  --h-none: #6b6b67;   --i-none: #ffffff;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1c1e;
+    --fg: #e8e8e6;
+    --dim: #9a9a96;
+    --line: #2c2c2e;
+    --hover: #262628;
+    --active-bg: #2e2e31;
+    --h-blue: #7ea2ec;   --i-blue: #0e1a30;
+    --h-green: #6fbf96;  --i-green: #0b2418;
+    --h-amber: #e0ab52;  --i-amber: #2b1c03;
+    --h-rose: #e48aa0;   --i-rose: #34101b;
+    --h-violet: #a68ae0; --i-violet: #1f1240;
+    --h-none: #9a9a96;   --i-none: #1c1c1e;
+  }
+}
+:where(.swap, .dot, .sw, #col) { --c: var(--h-none); --on: var(--i-none); }
+[data-hue="blue"] { --c: var(--h-blue); --on: var(--i-blue); }
+[data-hue="green"] { --c: var(--h-green); --on: var(--i-green); }
+[data-hue="amber"] { --c: var(--h-amber); --on: var(--i-amber); }
+[data-hue="rose"] { --c: var(--h-rose); --on: var(--i-rose); }
+[data-hue="violet"] { --c: var(--h-violet); --on: var(--i-violet); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+#shell { flex: 1; min-height: 0; display: flex; }
+#col {
+  flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column;
+  /* the mood of the space shown: a soft wash of its colour from the top */
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--c) 11%, transparent), transparent 150px);
+}
+main { flex: 1; overflow-y: auto; padding: 18px 12px 8px; }
+body.notes main { flex: none; overflow: visible; padding-bottom: 6px; }
+body.notes .space { margin-bottom: 0; }
+#notes-frame { display: block; flex: 1; min-height: 0; width: 100%; border: 0; background: transparent; }
+
+/* The side swap: one button per space, its colour and its name; one click shows its last used mega tab */
+#rail {
+  flex: none; width: 68px; display: flex; flex-direction: column; gap: 4px; padding: 14px 6px 10px;
+  overflow-y: auto; border-inline-end: 1px solid var(--line);
+}
+.swap {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; margin: 0; padding: 6px 2px 5px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--dim); font: inherit; font-size: 11px; line-height: 1.2; cursor: pointer;
+}
+.swap:hover { background: var(--hover); }
+.swap .disc {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--c); color: var(--on); font-size: 15px; font-weight: 600; line-height: 1;
+  transition: border-radius .16s ease, box-shadow .16s ease;
+}
+.swap .nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.swap.current { color: var(--fg); font-weight: 600; }
+.swap.current .disc { border-radius: 12px; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--c); }
+.swap.plain .disc { background: transparent; border: 1.5px dashed var(--dim); color: var(--dim); font-weight: 400; font-size: 18px; }
+.swap.all { margin-top: auto; }
+.swap.mine { color: var(--fg); }
+.swap.plain.mine .disc { border-style: solid; color: var(--fg); }   /* "My tabs", first in the drawer: a place to go, not an empty slot */
+/* Drawer mode (edge-content.js): Keep open and Settings at the foot of the spaces column, one spot whatever the lists hold */
+body.drawer #rail { padding-bottom: 184px; }   /* the foot is about 174 px tall: the last space and "All spaces" stay above it */
+/* Panel switch on in Chrome's own side panel: Settings alone at the foot, about 82 px tall */
+body.panel-foot #rail { padding-bottom: 96px; }
+#drawer-foot {
+  position: fixed; inset-inline-start: 0; bottom: 0; width: 68px; display: flex; flex-direction: column; gap: 4px; padding: 8px 6px 12px;
+  border-inline-end: 1px solid var(--line); background: var(--bg);
+}
+.foot {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 6px 2px 5px; border: 0; border-radius: 12px;
+  background: transparent; color: var(--dim); font: inherit; font-size: 11px; line-height: 1.2; cursor: pointer;
+}
+.foot:hover { background: var(--hover); color: var(--fg); }
+.foot:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.foot-ic { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 10px; background: var(--active-bg); color: var(--fg); }
+.foot-nm { max-width: 100%; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .swap .disc { transition: none; } }
+
+.space { margin-bottom: 22px; position: relative; }
+.space-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 8px 6px;
+  font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim);
+}
+/* The space being shown: its colour dot (opens the colour card), its name and label */
+.space-head .who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.space-head .sname {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg);
+}
+.space-head .mood { flex: none; font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--dim); }
+.dot {
+  flex: none; width: 24px; height: 24px; margin: 0 0 0 -6px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; display: grid; place-items: center; cursor: pointer;
+}
+.dot::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.dot:hover, .dot[aria-expanded="true"] { background: var(--hover); }
+
+/* Tabs | Notes: what the panel shows for the space */
+.mode-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 8px 10px; }
+.modes { display: inline-flex; margin: 0; padding: 2px; border-radius: 9px; background: var(--hover); }
+.mode-bar .back { flex: none; font-size: 12px; }
+.mode-bar .back::before, .space-head .back::before { content: "‹ "; }
+[dir="rtl"] .mode-bar .back::before, [dir="rtl"] .space-head .back::before { content: "› "; }
+.mode { margin: 0; padding: 3px 12px; border: 0; border-radius: 7px; background: transparent; color: var(--dim); font: inherit; font-size: 12px; cursor: pointer; }
+.mode[aria-pressed="true"] { background: var(--active-bg); color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
+
+/* The colour card: five calm colours, a way to have none, and a label of the user's own */
+.mood-card { margin: 0 8px 12px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--active-bg); }
+.mood-card input.inline { background: var(--bg); }
+.swatches { display: flex; gap: 8px; margin: 0 0 10px; }
+.sw {
+  position: relative; width: 26px; height: 26px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+  background: var(--c); color: var(--on); font: inherit; font-size: 13px; line-height: 1; cursor: pointer;
+}
+.sw[aria-checked="true"] { box-shadow: 0 0 0 2px var(--active-bg), 0 0 0 4px var(--c); }
+.sw[aria-checked="true"]::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; }
+.sw.none { background: transparent; border: 1.5px dashed var(--dim); color: var(--dim); }
+.sw.none[aria-checked="true"] { box-shadow: 0 0 0 2px var(--active-bg), 0 0 0 4px var(--dim); }
+.space-field { margin: 0 0 12px; }
+.pick { margin: 4px 8px 6px; }
+
+.mega {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; padding: 8px 8px; margin: 1px 0;
+  border: 0; border-radius: 8px; background: transparent; color: inherit;
+  font: inherit; text-align: start; cursor: pointer;
+  position: relative; user-select: none;
+}
+.mega:hover { background: var(--hover); }
+.mega.current, .mega.showing { background: var(--active-bg); box-shadow: 0 0 0 1px var(--line); font-weight: 600; }
+.mega.current::before, .mega.showing::before {
+  content: ""; width: 3px; height: 16px; border-radius: 2px; background: var(--c); margin-inline-start: -4px;
+}
+.mega .name {
+  flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 4px; background: transparent; color: inherit;
+  font: inherit; text-align: start; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mega .count { color: var(--dim); font-size: 12px; font-weight: 400; }
+/* Hidden until the row is hovered or has the keyboard, but never out of the tab order */
+.mega .close { opacity: 0; }
+.mega .archive { order: 1; }
+.mega .close:has(~ .archive) { order: 2; }   /* "close?" stays at the right edge, where the x was */
+.mega:hover .close, .mega:focus-within .close { opacity: 1; }
+
+/* Dragging a mega tab: the row follows nothing, a quiet line shows where it will land */
+.mega.dragging { opacity: .5; }
+.mega.drop-before::after, .mega.drop-after::after {
+  content: ""; position: absolute; left: 8px; right: 8px; height: 2px; border-radius: 1px; background: var(--fg);
+}
+.mega.drop-before::after { top: -2px; }
+.mega.drop-after::after { bottom: -2px; }
+body.sorting { cursor: grabbing; }
+body.sorting * { cursor: grabbing !important; }
+
+.dim { color: var(--dim); font-size: 12px; line-height: 1.5; margin: 10px 8px 0; }
+.dim button.quiet { font-size: 12px; padding: 0 4px; }
+.empty { margin: 12px 8px; }
+.empty button.quiet { padding: 0 4px; }
+button.quiet.add { display: block; margin: 4px 0 0; margin-inline-start: 2px; }
+/* My tabs: a real control, in the panel's own box tokens (as .foot-ic and .ask: --line border, --active-bg fill) */
+button.quiet.my-tabs { display: block; margin: 10px 8px 0; padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--active-bg); color: var(--fg); font-size: 13px; }
+button.quiet.my-tabs:hover { background: var(--hover); }
+
+/* A visible focus ring for the keyboard; the mouse does not draw it */
+.mega .name:focus-visible, .mega .close:focus-visible, button.quiet:focus-visible, .icon:focus-visible,
+.swap:focus-visible, .dot:focus-visible, .sw:focus-visible, .mode:focus-visible, .tile:focus-visible, .home-actions button:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+
+button.quiet, .icon {
+  border: 0; background: transparent; color: var(--dim); font: inherit; cursor: pointer;
+  border-radius: 6px; padding: 2px 6px;
+}
+button.quiet:hover, .icon:hover { color: var(--fg); background: var(--hover); }
+
+input.inline {
+  width: 100%; padding: 7px 8px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--active-bg); color: var(--fg); font: inherit;
+}
+input.inline:focus, input.inline:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+
+.empty { color: var(--dim); padding: 24px 8px; line-height: 1.6; }
+.busy { opacity: .55; pointer-events: none; }
+/* only the closed-tab rows stay clickable while busy: act() keeps the last such click and runs it when busy ends */
+.busy .closed-row, .busy .closed-page { pointer-events: auto; cursor: progress; }
+.error { color: #c0392b; font-size: 12px; padding: 4px 8px; }
+
+/* Open windows: workspaces without a name of their own, shown by their tab title */
+.space.open .mega:not(.current) .name { color: var(--dim); }
+
+/* Space header tools: a quiet "Board" entry, and the + that shows on hover */
+.space-head .tools { display: flex; align-items: center; flex: none; gap: 2px; }
+.space-head .tools .quiet { font-size: 12px; letter-spacing: 0; text-transform: none; }
+
+/* The current mega tab's "how this works" text: dim, at most three lines */
+.how {
+  margin: 1px 8px 8px; margin-inline-start: 19px; color: var(--dim); font-size: 12px; line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* (switch panel-sections.json): the current mega tab's md files in the how line's place, one quiet row each */
+.sec-files { margin: 1px 8px 8px; margin-inline-start: 13px; display: flex; flex-direction: column; }
+.sec-file {
+  display: block; width: 100%; margin: 0; padding: 3px 6px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--dim); font: inherit; font-size: 12.5px; line-height: 1.4; text-align: start; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sec-file:hover { background: var(--hover); color: inherit; }
+
+/* Recently closed: the tabs closed while this space was shown, newest first; a click opens one again in its mega tab */
+.closed { margin: 18px 0 0; }
+.closed h2 { margin: 0 8px 4px; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.closed-row {
+  display: flex; align-items: baseline; gap: 8px; width: 100%; margin: 0; padding: 5px 8px;
+  border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 13px; text-align: start; cursor: pointer;
+}
+.closed-row:hover { background: var(--hover); }
+.closed-row:focus-visible, .closed-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.closed-row .ct { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.closed-row .cm { flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim); font-size: 11px; }
+.closed-more { display: block; margin: 2px 0 0; margin-inline-start: 2px; font-size: 12px; }
+
+/* Panel switch on (panel-list.js): the open mega tab's one list under its row. Notes, then pages, then "N closed";
+   one line each, indented under the row; a note is marked by a small page corner, a page by a dot */
+.mega-list { margin: 2px 0 8px; padding-inline-start: 14px; }
+.item {
+  display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 5px 8px;
+  border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 13px; text-align: start; cursor: pointer;
+}
+.item:hover { background: var(--hover); }
+.item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.item .it { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item::before { content: ""; flex: none; box-sizing: border-box; }
+.item.note::before { width: 9px; height: 11px; border: 1.3px solid var(--dim); border-radius: 1.5px 4px 1.5px 1.5px; }
+.item.page::before { width: 6px; height: 6px; margin: 0 1.5px; border-radius: 50%; background: var(--dim); opacity: .55; }
+.item.page.active { font-weight: 600; }
+.item.page.active::before { background: var(--c); opacity: 1; }
+.item.fold, .item.closed-page { color: var(--dim); font-size: 12px; }
+.item.room::before { width: 9px; height: 9px; border: 1.3px solid var(--dim); border-radius: 50%; }
+.item.fold::before { width: 9px; height: 0; border-top: 1.3px solid var(--dim); }
+.item.closed-page::before { width: 9px; }
+
+/* Room mode: where the user is in the bubble page; crumbs, then the rooms inside as small squares */
+/* The way into a room: a word like its neighbours Board and Settings, the small compass before it */
+.space-head .compass { display: inline-flex; align-items: center; gap: 4px; }
+/* where the space name would be cut short, the compass alone (sidepanel.js fitHead, T14) */
+.space-head.narrow .compass > span { display: none; }
+.room-crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin: 2px 0 16px; font-size: 15px; }
+.room-crumbs .sep { color: var(--dim); }
+.room-crumbs .here { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.room-crumbs .crumb { font-size: 15px; padding: 2px 4px; }
+.room-crumbs .crumb-plain { font-size: 15px; padding: 2px 4px; cursor: default; color: var(--dim); }
+.room-crumbs .room-back { font-size: 18px; line-height: 1; padding: 2px 8px; }
+.room-kids { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 96px)); gap: 8px; }
+.room-kid { aspect-ratio: 1; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--fg); font: inherit; font-size: 13px; padding: 6px; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.room-kid:hover { background: var(--hover); }
+.room-more { align-self: center; justify-self: start; color: var(--dim, var(--fg)); font-size: 13px; padding: 4px 8px; }
+.room-kid:focus-visible, .room-crumbs button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+
+/* AI asks: a small count on the mega tab's row; the asks open under it. Nothing is drawn when none wait. */
+.mega .asks-count {
+  min-width: 18px; height: 18px; padding: 0 5px; border: 0; border-radius: 9px;
+  background: var(--c, var(--dim)); color: var(--on, #fff); font: inherit; font-size: 11px; font-weight: 600; line-height: 18px; cursor: pointer;
+}
+.asks { margin: 2px 0 6px 12px; display: grid; gap: 6px; }
+.ask { padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--active-bg); display: grid; gap: 4px; }
+.ask-title { font-weight: 600; overflow-wrap: anywhere; }
+.ask-body { color: var(--dim); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ask-from { color: var(--dim); font-size: 11px; }
+.ask-answer { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; font-size: 12px; padding: 4px 6px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: inherit; }
+.ask-send { justify-self: end; }
+.ask-pay { display: grid; gap: 4px; padding: 6px; border-radius: 6px; border: 1px dashed var(--line); }
+.ask-pay-amount { font-weight: 600; }
+.ask-pay-link { font-size: 12px; overflow-wrap: anywhere; color: inherit; text-decoration: underline; }
+.ask-paid { justify-self: start; }
+.ask-unlocks { font-size: 12px; overflow-wrap: anywhere; }
+.ask-link { font-size: 12px; overflow-wrap: anywhere; color: inherit; text-decoration: underline; }
+/* speed run: one quiet line while asks wait; the run shows one card, where it waits, how many are left */
+button.quiet.asks-run { display: block; width: 100%; box-sizing: border-box; text-align: start; margin: 0 0 6px; padding: 6px 12px; font-size: 13px; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; background: var(--active-bg); }   /* a real control, in the panel's box tokens (as .my-tabs, .ask) */
+button.quiet.asks-run:hover { background: var(--hover); }
+.asks-run-head { display: flex; align-items: center; justify-content: space-between; }
+.asks-run-left { color: var(--dim); font-size: 12px; }
+.asks-talk { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--line, rgba(128,128,128,.25)); }
+.asks-talk-head { color: var(--dim); font-size: 11px; margin-bottom: 4px; }
+.asks-talk-open { display: block; width: 100%; text-align: start; font-size: 12px; color: var(--dim); }
+.ask-where { color: var(--dim); font-size: 11px; margin: 0 0 4px; overflow-wrap: anywhere; }
+
+/* project glance (switch glance.json): one dim line under the head; a quiet marker beside the name, no animation, no sound */
+.glance { margin: 2px 8px 6px; margin-inline-start: 19px; }
+.glance .g-blocked { color: var(--fg); }
+.space-head .glance-alarm { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--fg); }
+
+/* The AI mega tab: one calm line per row */
+.ai-tab .ai-how { margin: 2px 0 6px; }
+.ai-row { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: "kind title when" ". where where"; gap: 0 8px; align-items: baseline; width: 100%; text-align: left; padding: 5px 8px; border-radius: 8px; border: 0; background: transparent; color: var(--fg); font: inherit; font-size: 13px; cursor: pointer; }
+.ai-row:hover:not(:disabled) { background: var(--hover); }
+.ai-row:disabled { cursor: default; }
+.ai-row:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+.ai-kind { grid-area: kind; font-size: 11px; color: var(--dim); min-width: 52px; }
+.ai-title { grid-area: title; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ai-when { grid-area: when; font-size: 11px; color: var(--dim); }
+.ai-where { grid-area: where; font-size: 11px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Panel one: where the user is in the room, nested under the Room entry of the list */
+.item.room.current { font-weight: 600; }
+.item.room.current::before { background: var(--c); border-color: var(--c); }
+.mega-list .room-mode { margin: 0 0 6px; padding-inline-start: 8px; }
+/* A window of no mega tab, switch on: dim, its page title in italics, no weight of a named mega tab */
+.mega.loose-window .name { font-style: italic; color: var(--dim); font-weight: 400; }
+.mega.loose-window.current { font-weight: 400; }
+/* opened, the rows sit under it */
+section.space.open.folded .mega.loose-window { margin-inline-start: 14px; }
+/* a small ▸ closed, ▾ open, and the count right-aligned */
+.item.loose-fold::before { content: "\25B8"; width: 12px; height: auto; border: 0; font-size: 1.5em; line-height: 1; text-align: center; color: var(--dim); }
+.item.loose-fold[aria-expanded="true"]::before { content: "\25BE"; }
+.item.loose-fold .n { flex: none; color: var(--dim); }
+.item.note.current { font-weight: 600; }
+.item.note.current::before { border-color: var(--c); }
+.mega-list.space-room { margin-top: 0; }
+
+/* First-run tour (tour.js): a ring on the thing a step names, a small card beside it */
+.tour-ring { position: fixed; border: 2px solid var(--accent, #3b82f6); border-radius: 8px; pointer-events: none; z-index: 40; }
+.tour-card { position: fixed; left: 8px; right: 8px; z-index: 41; padding: 10px 12px; border-radius: 10px; background: var(--card, Canvas); color: inherit; box-shadow: 0 4px 18px rgba(0,0,0,.25); font-size: 13px; }
+.tour-text { margin: 0 0 8px; line-height: 1.35; }
+.tour-row { display: flex; align-items: center; gap: 8px; }
+.tour-count { margin-right: auto; font-size: 12px; }
+
+/* EDGELINE (behind a switch): one line on top that turns the left-edge pop-up on */
+.pin-line { margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--accent, #3b82f6); border-radius: 8px; }
+.edge-line { display: block; width: 100%; margin: 0 0 8px; padding: 8px 10px; border: 1px solid var(--accent, #3b82f6); border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.edge-line:hover, .edge-line:focus-visible { background: color-mix(in srgb, var(--accent, #3b82f6) 12%, transparent); }
+
+/* One place to navigate (one-list.js, one-list.json): the Board page's list inside the panel's list */
+body.one-list main { display: flex; flex-direction: column; }
+body.one-list main > * { flex: none; }
+.ol-search { margin: 0 0 8px; }
+.ol-rooms { align-self: flex-start; margin: 0 8px 8px; }
+.ol-state { margin: 0 8px 8px; color: var(--dim); font-size: 12px; line-height: 1.5; }
+.ol-state .quiet { font-size: 12px; color: var(--fg); }
+.ol-row { position: relative; }
+.ol-row .item.current { background: var(--active-bg); box-shadow: inset 0 0 0 1px var(--c); }
+.ol-date { flex: none; color: var(--dim); font-size: 11px; font-weight: 400; }
+.ol-acts { position: absolute; inset-inline-end: 4px; top: 3px; display: flex; gap: 2px; border-radius: 8px; background: var(--bg); opacity: 0; pointer-events: none; }
+.ol-acts .quiet { font-size: 11px; padding: 2px 3px; }
+.ol-row:hover .ol-acts, .ol-row:focus-within .ol-acts { opacity: 1; pointer-events: auto; }
+.ol-hit .it .ol-line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim); font-size: 12px; font-weight: 400; }
+.ol-name { padding: 2px 4px; }
+.item.ol-add { color: var(--dim); }
+.item.ol-add::before { content: "+"; width: 9px; text-align: center; }
+.item.ol-folder::before { content: "\25B8"; width: 9px; color: var(--dim); }
+.item.ol-folder[aria-expanded="true"]::before { content: "\25BE"; }
+.ol-unfold { flex: none; font-size: 11px; }
+.ol-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 8px 2px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.ol-where { margin: auto 8px 0; padding-top: 12px; color: var(--dim); font-size: 12px; }
+.ol-toast { position: fixed; z-index: 20; inset-inline: 76px 10px; bottom: 34px; display: flex; flex-direction: column; gap: 6px; }
+.ol-toast-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--active-bg); box-shadow: 0 6px 24px rgba(0, 0, 0, .12); font-size: 13px; }
+.ol-toast-item .quiet { color: var(--fg); font-weight: 600; }

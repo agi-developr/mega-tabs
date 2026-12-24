@@ -1,0 +1,24 @@
+extension/board-data/
+canvas/node_modules/
+extension/bubble.next/
+# Switches for trying a feature locally (never committed; the Store build refuses them)
+extension/vol-table.json
+extension/form-picker.json
+extension/big-table.json
+extension/image-cells.json
+extension/glance.json
+extension/panel-sections.json
+extension/one-list.json
+extension/edge-left.json
+extension/make.json
+extension/note-ask.json
+extension/spaces-why.json
+extension/model-drawn.json
+extension/system-vol.json
+extension/forms-vol.json
+extension/preview-card.json
+extension/picks.json
+extension/learn.json
+extension/ai-tab.json
+extension/pro-gate.json
+extension/models.json
